@@ -32,12 +32,10 @@ export default function TimeOffWidget({ animate = true }: TimeOffWidgetProps) {
   const [processingIds, setProcessingIds] = useState<Set<number>>(new Set());
   const [actionError, setActionError] = useState<string | null>(null);
 
-  // Fetch data for upcoming time off
   const { data: myApprovedTimeOff, isLoading: myApprovedLoading } =
     useMyTimeOffRequests("approved");
   const { data: teamTimeOff, isLoading: teamLoading } = useTeamTimeOff();
 
-  // Fetch data for pending requests
   const { data: myPendingTimeOff, isLoading: myPendingLoading } =
     useMyTimeOffRequests("pending");
   const { data: teamPendingTimeOff, isLoading: teamPendingLoading } =
@@ -46,14 +44,12 @@ export default function TimeOffWidget({ animate = true }: TimeOffWidgetProps) {
   const reviewMutation = useReviewTimeOffRequest();
   const cancelMutation = useCancelTimeOffRequest();
 
-  // Reset page when switching tabs
   const handleTabChange = (tab: TabType) => {
     setActiveTab(tab);
     setPage(1);
     setSelectedRequests(new Set());
   };
 
-  // Upcoming time off data
   const upcomingTimeOff = useMemo(() => {
     const today = startOfDay(new Date());
     let requests: TimeOffRequest[] = [];
@@ -77,7 +73,6 @@ export default function TimeOffWidget({ animate = true }: TimeOffWidgetProps) {
       );
   }, [isSupervisorOrAdmin, myApprovedTimeOff, teamTimeOff]);
 
-  // Pending requests data
   const pendingRequests = useMemo(() => {
     if (isSupervisorOrAdmin) {
       return teamPendingTimeOff || [];
@@ -85,14 +80,12 @@ export default function TimeOffWidget({ animate = true }: TimeOffWidgetProps) {
     return myPendingTimeOff || [];
   }, [isSupervisorOrAdmin, myPendingTimeOff, teamPendingTimeOff]);
 
-  // Loading states
   const upcomingLoading = isSupervisorOrAdmin ? teamLoading : myApprovedLoading;
   const pendingLoading = isSupervisorOrAdmin
     ? teamPendingLoading
     : myPendingLoading;
   const isLoading = activeTab === "upcoming" ? upcomingLoading : pendingLoading;
 
-  // Current data based on active tab
   const currentData =
     activeTab === "upcoming" ? upcomingTimeOff : pendingRequests;
   const totalPages = Math.ceil(currentData.length / PAGINATION.TIME_OFF);
@@ -102,7 +95,6 @@ export default function TimeOffWidget({ animate = true }: TimeOffWidgetProps) {
     startIndex + PAGINATION.TIME_OFF,
   );
 
-  // Selection handlers for supervisors/admins (pending tab only)
   const toggleRequestSelection = (id: number) => {
     setSelectedRequests((prev) => {
       const next = new Set(prev);

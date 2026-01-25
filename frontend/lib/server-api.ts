@@ -1,5 +1,5 @@
 import "server-only";
-import { auth0 } from "./auth-wrapper";
+import { serverFetch } from "./server-fetch";
 import {
   User,
   Squad,
@@ -9,43 +9,28 @@ import {
   OrgTreeNode,
   OrgChartDraft,
   Invitation,
+  CalendarEventsResponse,
 } from "@/lib/types";
 
-const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:8080";
-
-const get = async <T>(path: string): Promise<T> => {
-  const result = await auth0.getAccessToken();
-  const accessToken = result?.token;
-  if (!accessToken) throw new Error("Unauthorized");
-
-  const res = await fetch(`${BACKEND_URL}/api${path}`, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
-    cache: "no-store",
-  });
-
-  if (!res.ok)
-    throw new Error(await res.text().catch(() => `Failed to fetch ${path}`));
-  return res.json();
-};
-
-export const getUserByIdServer = (id: number) => get<User>(`/users/${id}`);
-export const getCurrentUserServer = () => get<User>("/me");
-export const getEmployeesServer = () => get<User[]>("/employees");
-export const getAllUsersServer = () => get<User[]>("/users");
+export const getUserByIdServer = (id: number) => serverFetch<User>(`/users/${id}`);
+export const getCurrentUserServer = () => serverFetch<User>("/me");
+export const getEmployeesServer = () => serverFetch<User[]>("/employees");
+export const getAllUsersServer = () => serverFetch<User[]>("/users");
 export const getMyTimeOffRequestsServer = () =>
-  get<TimeOffRequest[]>("/time-off");
+  serverFetch<TimeOffRequest[]>("/time-off");
 export const getPendingTimeOffRequestsServer = () =>
-  get<TimeOffRequest[]>("/time-off/pending");
-export const getJiraSettingsServer = () => get<JiraSettings>("/jira/settings");
+  serverFetch<TimeOffRequest[]>("/time-off/pending");
+export const getJiraSettingsServer = () => serverFetch<JiraSettings>("/jira/settings");
 export const getJiraUsersServer = () =>
-  get<JiraUserWithMapping[]>("/jira/users");
+  serverFetch<JiraUserWithMapping[]>("/jira/users");
 export const getOrgTreeServer = () =>
-  get<OrgTreeNode | OrgTreeNode[]>("/orgchart/tree");
+  serverFetch<OrgTreeNode | OrgTreeNode[]>("/orgchart/tree");
 export const getOrgChartDraftsServer = () =>
-  get<OrgChartDraft[]>("/orgchart/drafts");
-export const getSquadsServer = () => get<Squad[]>("/squads");
-export const getDepartmentsServer = () => get<string[]>("/departments");
-export const getInvitationsServer = () => get<Invitation[]>("/invitations");
+  serverFetch<OrgChartDraft[]>("/orgchart/drafts");
+export const getSquadsServer = () => serverFetch<Squad[]>("/squads");
+export const getDepartmentsServer = () => serverFetch<string[]>("/departments");
+export const getInvitationsServer = () => serverFetch<Invitation[]>("/invitations");
+export const getCalendarEventsServer = (start: Date, end: Date) =>
+  serverFetch<CalendarEventsResponse>(
+    `/calendar/events?start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`,
+  );

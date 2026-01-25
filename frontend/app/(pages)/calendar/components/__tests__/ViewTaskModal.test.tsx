@@ -7,7 +7,6 @@ import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import ViewTaskModal from "../ViewTaskModal";
 
-// Mock date-fns
 jest.mock("date-fns", () => ({
   format: (date: Date, formatStr: string) => {
     const month = [
@@ -40,7 +39,6 @@ jest.mock("date-fns", () => ({
   },
 }));
 
-// Mock actions - component uses getTask, updateTaskAction, deleteTaskAction
 const mockGetTask = jest.fn();
 const mockUpdateTaskAction = jest.fn();
 const mockDeleteTaskAction = jest.fn();
@@ -52,7 +50,6 @@ jest.mock("../../actions", () => ({
   deleteTaskAction: (id: number) => mockDeleteTaskAction(id),
 }));
 
-// Mock OrganizationProvider
 jest.mock("@/providers/OrganizationProvider", () => ({
   useOrganization: () => ({
     allUsers: [{ id: 1, first_name: "John", last_name: "Doe" }],
@@ -61,7 +58,6 @@ jest.mock("@/providers/OrganizationProvider", () => ({
   }),
 }));
 
-// Mock CurrentUserProvider
 jest.mock("@/providers/CurrentUserProvider", () => ({
   useCurrentUser: () => ({
     currentUser: { id: 1, role: "admin" },

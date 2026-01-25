@@ -8,7 +8,6 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import TimeOffRequestCard from "../TimeOffRequestCard";
 import { TimeOffRequest } from "../../types";
 
-// Mock date-fns to have consistent date formatting across timezones
 jest.mock("date-fns", () => ({
   format: (date: Date, formatStr: string) => {
     const month = [

@@ -8,8 +8,8 @@ import {
 } from "../types";
 import { Squad } from "@/lib/types/user";
 import { fetchWithProxy, handleResponse } from "@/lib/api";
+import { extractErrorMessage } from "@/lib/api-utils";
 
-// Org Chart Drafts
 export const getOrgChartDrafts = async (): Promise<OrgChartDraft[]> => {
   const response = await fetchWithProxy("/orgchart/drafts");
   return handleResponse<OrgChartDraft[]>(
@@ -57,7 +57,9 @@ export const deleteOrgChartDraft = async (id: number): Promise<void> => {
   const response = await fetchWithProxy(`/orgchart/drafts/${id}`, {
     method: "DELETE",
   });
-  if (!response.ok) throw new Error("Failed to delete org chart draft");
+  if (!response.ok) {
+    throw new Error(await extractErrorMessage(response, "Failed to delete org chart draft"));
+  }
 };
 
 export const addDraftChange = async (
@@ -81,17 +83,20 @@ export const removeDraftChange = async (
       method: "DELETE",
     },
   );
-  if (!response.ok) throw new Error("Failed to remove draft change");
+  if (!response.ok) {
+    throw new Error(await extractErrorMessage(response, "Failed to remove draft change"));
+  }
 };
 
 export const publishDraft = async (draftId: number): Promise<void> => {
   const response = await fetchWithProxy(`/orgchart/drafts/${draftId}/publish`, {
     method: "POST",
   });
-  if (!response.ok) throw new Error("Failed to publish draft");
+  if (!response.ok) {
+    throw new Error(await extractErrorMessage(response, "Failed to publish draft"));
+  }
 };
 
-// Org Tree
 export const getOrgTree = async (): Promise<OrgTreeNode | OrgTreeNode[]> => {
   const response = await fetchWithProxy("/orgchart/tree");
   return handleResponse<OrgTreeNode | OrgTreeNode[]>(
@@ -100,7 +105,6 @@ export const getOrgTree = async (): Promise<OrgTreeNode | OrgTreeNode[]> => {
   );
 };
 
-// Squads
 export const getSquads = async (): Promise<Squad[]> => {
   const response = await fetchWithProxy("/squads");
   return handleResponse<Squad[]>(response, "Failed to fetch squads");
@@ -116,7 +120,9 @@ export const createSquad = async (name: string): Promise<Squad> => {
 
 export const deleteSquad = async (id: number): Promise<void> => {
   const response = await fetchWithProxy(`/squads/${id}`, { method: "DELETE" });
-  if (!response.ok) throw new Error("Failed to delete squad");
+  if (!response.ok) {
+    throw new Error(await extractErrorMessage(response, "Failed to delete squad"));
+  }
 };
 
 // Departments
@@ -132,5 +138,7 @@ export const deleteDepartment = async (name: string): Promise<void> => {
       method: "DELETE",
     },
   );
-  if (!response.ok) throw new Error("Failed to delete department");
+  if (!response.ok) {
+    throw new Error(await extractErrorMessage(response, "Failed to delete department"));
+  }
 };

@@ -7,7 +7,6 @@ export type {
 } from "./modals/BaseModal";
 export { CreateEmployeeModal } from "./modals/CreateEmployeeModal";
 
-// Filter Components
 export {
   FilterSection,
   FilterCheckbox,
@@ -23,7 +22,6 @@ export type {
   SearchableFilterListProps,
 } from "./filters";
 
-// UI Components
 export {
   FormField,
   InputField,

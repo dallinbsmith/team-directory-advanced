@@ -8,7 +8,6 @@ import { render, screen } from "@testing-library/react";
 import EmployeeCard from "../EmployeeCard";
 import { User } from "@/lib/types/user";
 
-// Mock next/link
 jest.mock("next/link", () => {
   return function MockLink({
     href,
@@ -27,7 +26,6 @@ jest.mock("next/link", () => {
   };
 });
 
-// Mock Avatar component
 jest.mock("@/components/ui/Avatar", () => {
   return function MockAvatar({
     firstName,

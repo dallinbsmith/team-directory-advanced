@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { AuthSession } from "@/app/api/auth/me/route";
 import { UseAuthResult } from "./utils/types";
+import { STALE_TIMES, GC_TIMES } from "@/lib/constants";
 
 const fetchAuthSession = async (): Promise<AuthSession> => {
   const response = await fetch("/api/auth/me", {
@@ -18,8 +19,8 @@ export const useAuth = (): UseAuthResult => {
   const { data, isLoading, error } = useQuery({
     queryKey: ["auth", "session"],
     queryFn: fetchAuthSession,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
+    staleTime: STALE_TIMES.STANDARD,
+    gcTime: GC_TIMES.STANDARD,
     retry: false,
   });
 

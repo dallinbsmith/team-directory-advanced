@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { parseAsStringLiteral, parseAsString, useQueryState } from "nuqs";
 import { useCurrentUser } from "@/providers/CurrentUserProvider";
 import { useOrganization } from "@/providers/OrganizationProvider";
-import { SelectionType } from "./types";
+import { SelectionType, TeamsPageClientProps } from "./types";
 import TeamSelector from "./components/TeamSelector";
 import TeamTimeOffWidget from "./components/TeamTimeOffWidget";
 import TeamTasksWidget from "./components/TeamTasksWidget";
@@ -15,21 +15,29 @@ import { ShieldAlert } from "lucide-react";
 
 const selectionTypes = ["squad", "department"] as const;
 
-export default function TeamsPageClient() {
+export default function TeamsPageClient({
+  initialCurrentUser,
+  initialSquads = [],
+  initialDepartments = [],
+  initialAllUsers = [],
+}: TeamsPageClientProps = {}) {
   const router = useRouter();
-  const { currentUser, loading: userLoading } = useCurrentUser();
+  const { currentUser: providerUser, loading: userLoading } = useCurrentUser();
   const {
-    squads,
-    departments,
-    allUsers,
+    squads: providerSquads,
+    departments: providerDepartments,
+    allUsers: providerAllUsers,
     loading: orgLoading,
   } = useOrganization();
 
-  // Check effective user's role (respects impersonation)
+  const currentUser = providerUser ?? initialCurrentUser;
+  const squads = providerSquads?.length ? providerSquads : initialSquads;
+  const departments = providerDepartments?.length ? providerDepartments : initialDepartments;
+  const allUsers = providerAllUsers?.length ? providerAllUsers : initialAllUsers;
+
   const effectiveIsSupervisorOrAdmin =
     currentUser?.role === "supervisor" || currentUser?.role === "admin";
 
-  // URL state for selection type and ID
   const [selectionType, setSelectionType] = useQueryState(
     "type",
     parseAsStringLiteral(selectionTypes).withDefault("squad"),
@@ -39,7 +47,6 @@ export default function TeamsPageClient() {
     parseAsString.withDefault(""),
   );
 
-  // Set default selection when data is loaded
   useEffect(() => {
     if (!orgLoading && !selectedId) {
       if (selectionType === "squad" && squads?.length > 0) {
@@ -62,12 +69,11 @@ export default function TeamsPageClient() {
     setSelectedId(id);
   };
 
-  // Loading state
-  if (userLoading || orgLoading) {
+  const hasInitialData = initialCurrentUser && initialSquads.length > 0;
+  if ((userLoading || orgLoading) && !hasInitialData) {
     return <FullPageSpinner />;
   }
 
-  // Permission check - only supervisors and admins can access
   if (!effectiveIsSupervisorOrAdmin) {
     return (
       <div className="flex flex-col items-center justify-center py-16">
@@ -91,7 +97,6 @@ export default function TeamsPageClient() {
     );
   }
 
-  // Get selected label for display
   const getSelectedLabel = () => {
     if (!selectedId) return "Select a team";
     if (selectionType === "squad") {

@@ -8,7 +8,6 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import TimeOffWidget from "../TimeOffWidget";
 import { TimeOffRequest } from "@/lib/types";
 
-// Mock next/link
 jest.mock("next/link", () => {
   return function MockLink({
     children,
@@ -21,13 +20,11 @@ jest.mock("next/link", () => {
   };
 });
 
-// Mock CurrentUserProvider
 const mockUseCurrentUser = jest.fn();
 jest.mock("@/providers/CurrentUserProvider", () => ({
   useCurrentUser: () => mockUseCurrentUser(),
 }));
 
-// Mock time-off hooks
 const mockUseMyTimeOffRequests = jest.fn();
 const mockUseTeamTimeOff = jest.fn();
 const mockUsePendingTimeOffRequests = jest.fn();
@@ -42,7 +39,6 @@ jest.mock("@/app/(pages)/time-off/hooks", () => ({
   useCancelTimeOffRequest: () => mockUseCancelTimeOffRequest(),
 }));
 
-// Mock Avatar
 jest.mock("@/components/ui/Avatar", () => {
   return function MockAvatar({
     firstName,
@@ -60,7 +56,6 @@ jest.mock("@/components/ui/Avatar", () => {
   };
 });
 
-// Mock Pagination
 jest.mock("@/components/ui/Pagination", () => {
   return function MockPagination({
     currentPage,
@@ -79,14 +74,12 @@ jest.mock("@/components/ui/Pagination", () => {
   };
 });
 
-// Mock constants
 jest.mock("@/lib/constants", () => ({
   PAGINATION: {
     TIME_OFF: 5,
   },
 }));
 
-// Mock date-fns to control date comparisons
 const mockToday = new Date("2024-12-15");
 jest.mock("date-fns", () => {
   const actualDateFns = jest.requireActual("date-fns");

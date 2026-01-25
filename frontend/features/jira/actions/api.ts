@@ -9,7 +9,6 @@ import {
 } from "../utils/types";
 import { fetchWithProxy, handleResponse } from "@/lib/api";
 
-// Settings
 export const getJiraSettings = async (): Promise<JiraSettings> => {
   const response = await fetchWithProxy("/jira/settings");
   return handleResponse<JiraSettings>(
@@ -95,7 +94,6 @@ export const getJiraOAuthAuthorizeURL =
     );
   };
 
-// User Mapping
 export const getJiraUsers = async (): Promise<JiraUserWithMapping[]> => {
   const response = await fetchWithProxy("/jira/users");
   return handleResponse<JiraUserWithMapping[]>(

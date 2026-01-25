@@ -12,11 +12,9 @@ import * as api from "@/lib/api";
 import { User } from "@/lib/types/user";
 import { queryKeys } from "@/lib/query-keys";
 
-// Mock the Auth0 hook
 jest.mock("@auth0/nextjs-auth0/client");
 const mockUseUser = useUser as jest.MockedFunction<typeof useUser>;
 
-// Mock the API
 jest.mock("@/lib/api", () => ({
   getEmployees: jest.fn(),
   getEmployeeGraphQL: jest.fn(),
@@ -28,7 +26,6 @@ const mockGetEmployeeGraphQL = api.getEmployeeGraphQL as jest.MockedFunction<
   typeof api.getEmployeeGraphQL
 >;
 
-// Test fixtures
 const createMockUser = (overrides: Partial<User> = {}): User => ({
   id: 1,
   auth0_id: "auth0|123",
@@ -57,7 +54,6 @@ const singleEmployee = createMockUser({
   last_name: "Employee",
 });
 
-// Create a fresh QueryClient for each test
 const createTestQueryClient = () =>
   new QueryClient({
     defaultOptions: {
@@ -68,7 +64,6 @@ const createTestQueryClient = () =>
     },
   });
 
-// Wrapper component with QueryClient
 const createWrapper = (queryClient: QueryClient) => {
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>

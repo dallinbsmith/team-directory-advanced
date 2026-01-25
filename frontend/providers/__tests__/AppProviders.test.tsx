@@ -7,7 +7,6 @@ import React from "react";
 import { render, screen } from "@testing-library/react";
 import { AppProviders } from "../AppProviders";
 
-// Mock all the child providers
 jest.mock("@auth0/nextjs-auth0", () => ({
   Auth0Provider: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="auth0-provider">{children}</div>

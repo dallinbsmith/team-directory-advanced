@@ -5,7 +5,6 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { useAuth } from "../useAuth";
 import { createWrapper } from "@/lib/test-utils";
 
-// Mock fetch
 const mockFetch = jest.fn();
 global.fetch = mockFetch;
 

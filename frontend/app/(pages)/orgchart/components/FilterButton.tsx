@@ -10,17 +10,14 @@ import {
 } from "@/components";
 
 export type FilterButtonProps = {
-  // Filter state
   isOpen: boolean;
   roleFilters: Role[];
   departmentFilters: string[];
   squadFilters: string[];
 
-  // Available options
   departments: string[];
   squads: string[];
 
-  // Actions
   onToggle: () => void;
   onClose: () => void;
   onRoleFiltersChange: (roles: Role[]) => void;
@@ -43,7 +40,6 @@ export default function FilterButton({
   onSquadFiltersChange,
   onClearAll,
 }: FilterButtonProps) {
-  // Accordion state for filter sections
   const [expandedSections, setExpandedSections] = useState({
     role: true,
     department: false,
@@ -54,7 +50,6 @@ export default function FilterButton({
     setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
-  // Calculate active filter count
   const activeFilterCount =
     roleFilters.length + departmentFilters.length + squadFilters.length;
 

@@ -38,10 +38,7 @@ export default function EditEmployeeModal({
   onClose,
   onSave,
 }: EditEmployeeModalProps) {
-  // Use centralized data from OrganizationProvider
   const { squads: availableSquads } = useOrganization();
-
-  // Mutation hook for updating employee - handles cache invalidation automatically
   const updateEmployeeMutation = useUpdateEmployee();
 
   const [formData, setFormData] = useState({
@@ -69,7 +66,6 @@ export default function EditEmployeeModal({
 
   useEffect(() => {
     if (isOpen) {
-      // Filter out any squad IDs that no longer exist
       const validSquadIds = (employee.squads?.map((s) => s.id) || []).filter(
         (id) => availableSquads.some((s) => s.id === id),
       );
@@ -103,7 +99,6 @@ export default function EditEmployeeModal({
     e.preventDefault();
     setError(null);
 
-    // Sanitize department input
     const sanitizedDepartment = sanitizeName(formData.department);
 
     const updateData: UpdateUserRequest = {};
@@ -121,7 +116,6 @@ export default function EditEmployeeModal({
       updateData.department = sanitizedDepartment;
     }
 
-    // Compare squad IDs
     const originalSquadIds = employee.squads?.map((s) => s.id).sort() || [];
     const newSquadIds = [...formData.squadIds].sort();
     const squadsChanged =
@@ -141,7 +135,6 @@ export default function EditEmployeeModal({
       updateData.supervisor_id = formData.supervisor_id;
     }
 
-    // Check if date_started changed
     const originalDateStarted = employee.date_started
       ? employee.date_started.split("T")[0]
       : "";
@@ -149,13 +142,11 @@ export default function EditEmployeeModal({
       updateData.date_started = formData.date_started || null;
     }
 
-    // No changes - just close
     if (Object.keys(updateData).length === 0) {
       onClose();
       return;
     }
 
-    // Use mutation - cache invalidation happens automatically
     updateEmployeeMutation.mutate(
       { id: employee.id, data: updateData },
       {

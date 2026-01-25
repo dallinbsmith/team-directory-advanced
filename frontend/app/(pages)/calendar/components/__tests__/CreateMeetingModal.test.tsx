@@ -9,7 +9,6 @@ import userEvent from "@testing-library/user-event";
 import CreateMeetingModal from "../CreateMeetingModal";
 import { User } from "@/lib/types/user";
 
-// Mock date-fns
 jest.mock("date-fns", () => ({
   format: () => "2024-01-15",
   addHours: (date: Date) => date,
@@ -19,7 +18,6 @@ jest.mock("date-fns", () => ({
   startOfHour: (date: Date) => date,
 }));
 
-// Mock OrganizationProvider
 const mockAllUsers: User[] = [
   {
     id: 1,
@@ -58,7 +56,6 @@ jest.mock("@/providers/OrganizationProvider", () => ({
   }),
 }));
 
-// Mock actions
 const mockCreateMeetingAction = jest.fn();
 jest.mock("../../actions", () => ({
   createMeetingAction: (req: unknown) => mockCreateMeetingAction(req),

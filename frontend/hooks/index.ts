@@ -6,7 +6,6 @@ export type {
   UseAsyncOperationReturn,
 } from "./useAsyncOperation";
 
-// React Query hooks
 export {
   useCurrentUserQuery,
   useEmployeesQuery,
@@ -30,7 +29,6 @@ export type {
   UseDepartmentsQueryResult,
 } from "./queries";
 
-// React Query mutations
 export {
   useUpdateEmployee,
   useDeactivateEmployee,

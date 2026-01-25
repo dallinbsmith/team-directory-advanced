@@ -32,14 +32,12 @@ export default function TeamSelector({
     setMounted(true);
   }, []);
 
-  // Sync active tab with selected type when dropdown opens
   useEffect(() => {
     if (isOpen) {
       setActiveTab(selectedType);
     }
   }, [isOpen, selectedType]);
 
-  // Close on click outside
   useEffect(() => {
     if (!isOpen) return;
 
@@ -66,7 +64,6 @@ export default function TeamSelector({
     };
   }, [isOpen]);
 
-  // Close on escape
   useEffect(() => {
     function handleEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -80,7 +77,6 @@ export default function TeamSelector({
     }
   }, [isOpen]);
 
-  // Get selected label
   const getSelectedLabel = () => {
     if (!selectedId) return "Select team...";
     if (selectedType === "squad") {
@@ -181,7 +177,6 @@ const SelectorDropdown = ({
     left: Math.min(buttonRect.left, window.innerWidth - 300 - 16),
   };
 
-  // Filter items by search based on active tab
   const filteredSquads = (squads || []).filter((squad) =>
     squad.name.toLowerCase().includes(search.toLowerCase()),
   );

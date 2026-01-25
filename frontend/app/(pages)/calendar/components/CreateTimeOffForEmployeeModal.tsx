@@ -57,7 +57,6 @@ export default function CreateTimeOffForEmployeeModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Helper to update individual form fields
   const updateField = useCallback(
     <K extends keyof TimeOffFormData>(field: K, value: TimeOffFormData[K]) => {
       setFormData((prev) => ({ ...prev, [field]: value }));
@@ -65,8 +64,6 @@ export default function CreateTimeOffForEmployeeModal({
     [],
   );
 
-  // Filter users based on current user's role
-  // Supervisors see their direct reports, admins see all users
   const users = useMemo(() => {
     if (!currentUser) return [];
 
@@ -75,7 +72,6 @@ export default function CreateTimeOffForEmployeeModal({
         (u) => u.supervisor_id === currentUser.id && u.id !== currentUser.id,
       );
     } else if (isAdmin) {
-      // Admins can create for anyone except themselves
       return allUsers.filter((u) => u.id !== currentUser.id);
     }
 

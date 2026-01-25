@@ -65,7 +65,6 @@ export default function ViewTimeOffModal({
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [reviewNotes, setReviewNotes] = useState("");
 
-  // Load time-off data
   useEffect(() => {
     if (isOpen && timeOffId) {
       setLoading(true);
@@ -87,7 +86,6 @@ export default function ViewTimeOffModal({
     timeOff.user_id === currentUser?.id &&
     timeOff.status === "pending";
 
-  // Can review if supervisor/admin and request is pending (and not their own)
   const canReview =
     timeOff &&
     effectiveIsSupervisorOrAdmin &&
@@ -175,7 +173,6 @@ export default function ViewTimeOffModal({
           <p>Time-off request not found</p>
         </div>
       ) : showCancelConfirm ? (
-        // Cancel confirmation
         <div className="space-y-4">
           <div className="p-4 bg-red-900/30 border border-red-500/30 rounded">
             <p className="text-red-300 font-medium">
@@ -204,7 +201,6 @@ export default function ViewTimeOffModal({
           </div>
         </div>
       ) : showReviewForm ? (
-        // Review form
         <div className="space-y-4">
           <div className="p-4 bg-theme-elevated rounded-lg">
             <p className="text-sm text-theme-text-muted mb-1">
@@ -269,7 +265,6 @@ export default function ViewTimeOffModal({
           </div>
         </div>
       ) : (
-        // View mode
         <div className="space-y-6">
           {error && (
             <div className="p-3 bg-red-900/30 border border-red-500/30 text-red-400 text-sm">

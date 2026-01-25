@@ -11,7 +11,6 @@ import {
 } from "../ImpersonationProvider";
 import { User } from "@/lib/types/user";
 
-// Mock sessionStorage
 const mockSessionStorage = (() => {
   let store: Record<string, string> = {};
   return {
@@ -32,7 +31,6 @@ Object.defineProperty(window, "sessionStorage", {
   value: mockSessionStorage,
 });
 
-// Test fixtures
 const createMockUser = (overrides: Partial<User> = {}): User => ({
   id: 42,
   auth0_id: "auth0|123",
@@ -49,7 +47,6 @@ const createMockUser = (overrides: Partial<User> = {}): User => ({
   ...overrides,
 });
 
-// Test component that uses the hook
 function TestConsumer({
   onRender,
 }: {

@@ -8,7 +8,6 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import CalendarWidget from "../CalendarWidget";
 import { CalendarEvent } from "../../types";
 
-// Mock next/link
 jest.mock("next/link", () => {
   return function MockLink({
     children,
@@ -21,14 +20,12 @@ jest.mock("next/link", () => {
   };
 });
 
-// Mock CurrentUserProvider
 jest.mock("@/providers/CurrentUserProvider", () => ({
   useCurrentUser: () => ({
     currentUser: { id: 1 },
   }),
 }));
 
-// Mock calendar actions
 const mockGetCalendarEvents = jest.fn();
 const mockRespondToMeeting = jest.fn();
 
@@ -38,7 +35,6 @@ jest.mock("../../actions", () => ({
     mockRespondToMeeting(meetingId, response),
 }));
 
-// Mock date-fns to have consistent dates in tests
 jest.mock("date-fns", () => ({
   ...jest.requireActual("date-fns"),
   startOfDay: jest.fn(() => new Date("2024-01-15T00:00:00Z")),

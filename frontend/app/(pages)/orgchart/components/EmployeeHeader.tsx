@@ -48,18 +48,14 @@ export default function EmployeeHeader({
     const updatedUser = await response.json();
     setAvatarUrl(updatedUser.avatar_url);
 
-    // Notify parent component about the avatar change
     if (onAvatarUpdate) {
       onAvatarUpdate(updatedUser.avatar_url);
     }
 
-    // Refetch all user data to update avatars everywhere
     await Promise.all([
-      // If uploading own avatar, refetch current user to update sidebar
       currentUser && currentUser.id === employee.id
         ? refetch()
         : Promise.resolve(),
-      // Refetch employee lists to update cards, direct reports, etc.
       refetchEmployees(),
       refetchAllUsers(),
     ]);

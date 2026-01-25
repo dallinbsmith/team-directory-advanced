@@ -136,7 +136,6 @@ export type CalendarEventsResponse = {
   time_off_count: number;
 };
 
-// Component prop types
 export type ModalType =
   | "task"
   | "event"
@@ -150,6 +149,7 @@ export type ModalType =
 
 export type CalendarPageClientProps = {
   initialCurrentUser: User;
+  initialEvents?: CalendarEventsResponse;
 };
 
 export type CalendarComponentEvent = {
@@ -172,6 +172,7 @@ export type CalendarProps = {
   onViewMeeting?: (meetingId: number) => void;
   onViewTimeOff?: (timeOffId: number) => void;
   compact?: boolean;
+  initialEvents?: CalendarEventsResponse;
 };
 
 export type CalendarWidgetProps = {

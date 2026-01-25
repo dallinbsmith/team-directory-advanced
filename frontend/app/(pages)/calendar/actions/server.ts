@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import {
   Task,
   Meeting,
@@ -11,165 +10,59 @@ import {
   ResponseStatus,
 } from "../types";
 import {
-  ActionResult,
-  authPost,
-  authPut,
-  authDelete,
-  extractErrorMessage,
-  success,
-  failure,
-} from "@/lib/server-actions";
+  createPostAction,
+  createPutAction,
+  createDeleteAction,
+  createPostWithIdVoidAction,
+} from "@/lib/action-factory";
 
-export const createTaskAction = async (
-  data: CreateTaskRequest,
-): Promise<ActionResult<Task>> => {
-  try {
-    const res = await authPost("/api/calendar/tasks", data);
+const calendarPaths = ["/calendar", "/"];
 
-    if (!res.ok) {
-      const error = await extractErrorMessage(res, "Failed to create task");
-      return failure(error);
-    }
+export const createTaskAction = createPostAction<CreateTaskRequest, Task>(
+  "/api/calendar/tasks",
+  "Failed to create task",
+  calendarPaths,
+);
 
-    const task = await res.json();
-    revalidatePath("/calendar");
-    revalidatePath("/"); // Dashboard shows calendar widget
-    return success(task);
-  } catch (e) {
-    console.error("createTaskAction error:", e);
-    return failure(e instanceof Error ? e.message : "Failed to create task");
-  }
-};
+export const updateTaskAction = createPutAction<UpdateTaskRequest, Task>(
+  "/api/calendar/tasks/:id",
+  "Failed to update task",
+  calendarPaths,
+);
 
-export const updateTaskAction = async (
-  id: number,
-  data: UpdateTaskRequest,
-): Promise<ActionResult<Task>> => {
-  try {
-    const res = await authPut(`/api/calendar/tasks/${id}`, data);
+export const deleteTaskAction = createDeleteAction(
+  "/api/calendar/tasks/:id",
+  "Failed to delete task",
+  calendarPaths,
+);
 
-    if (!res.ok) {
-      const error = await extractErrorMessage(res, "Failed to update task");
-      return failure(error);
-    }
+export const createMeetingAction = createPostAction<CreateMeetingRequest, Meeting>(
+  "/api/calendar/meetings",
+  "Failed to create meeting",
+  calendarPaths,
+);
 
-    const task = await res.json();
-    revalidatePath("/calendar");
-    revalidatePath("/");
-    return success(task);
-  } catch (e) {
-    console.error("updateTaskAction error:", e);
-    return failure(e instanceof Error ? e.message : "Failed to update task");
-  }
-};
+export const updateMeetingAction = createPutAction<UpdateMeetingRequest, Meeting>(
+  "/api/calendar/meetings/:id",
+  "Failed to update meeting",
+  calendarPaths,
+);
 
-export const deleteTaskAction = async (
-  id: number,
-): Promise<ActionResult<void>> => {
-  try {
-    const res = await authDelete(`/api/calendar/tasks/${id}`);
+export const deleteMeetingAction = createDeleteAction(
+  "/api/calendar/meetings/:id",
+  "Failed to delete meeting",
+  calendarPaths,
+);
 
-    if (!res.ok) {
-      const error = await extractErrorMessage(res, "Failed to delete task");
-      return failure(error);
-    }
+type RespondToMeetingRequest = { response: ResponseStatus };
 
-    revalidatePath("/calendar");
-    revalidatePath("/");
-    return success(undefined);
-  } catch (e) {
-    console.error("deleteTaskAction error:", e);
-    return failure(e instanceof Error ? e.message : "Failed to delete task");
-  }
-};
+const _respondToMeetingAction = createPostWithIdVoidAction<RespondToMeetingRequest>(
+  "/api/calendar/meetings/:id/respond",
+  "Failed to respond to meeting",
+  calendarPaths,
+);
 
-export const createMeetingAction = async (
-  data: CreateMeetingRequest,
-): Promise<ActionResult<Meeting>> => {
-  try {
-    const res = await authPost("/api/calendar/meetings", data);
-
-    if (!res.ok) {
-      const error = await extractErrorMessage(res, "Failed to create meeting");
-      return failure(error);
-    }
-
-    const meeting = await res.json();
-    revalidatePath("/calendar");
-    revalidatePath("/");
-    return success(meeting);
-  } catch (e) {
-    console.error("createMeetingAction error:", e);
-    return failure(e instanceof Error ? e.message : "Failed to create meeting");
-  }
-};
-
-export const updateMeetingAction = async (
-  id: number,
-  data: UpdateMeetingRequest,
-): Promise<ActionResult<Meeting>> => {
-  try {
-    const res = await authPut(`/api/calendar/meetings/${id}`, data);
-
-    if (!res.ok) {
-      const error = await extractErrorMessage(res, "Failed to update meeting");
-      return failure(error);
-    }
-
-    const meeting = await res.json();
-    revalidatePath("/calendar");
-    revalidatePath("/");
-    return success(meeting);
-  } catch (e) {
-    console.error("updateMeetingAction error:", e);
-    return failure(e instanceof Error ? e.message : "Failed to update meeting");
-  }
-};
-
-export const deleteMeetingAction = async (
-  id: number,
-): Promise<ActionResult<void>> => {
-  try {
-    const res = await authDelete(`/api/calendar/meetings/${id}`);
-
-    if (!res.ok) {
-      const error = await extractErrorMessage(res, "Failed to delete meeting");
-      return failure(error);
-    }
-
-    revalidatePath("/calendar");
-    revalidatePath("/");
-    return success(undefined);
-  } catch (e) {
-    console.error("deleteMeetingAction error:", e);
-    return failure(e instanceof Error ? e.message : "Failed to delete meeting");
-  }
-};
-
-export const respondToMeetingAction = async (
+export const respondToMeetingAction = (
   meetingId: number,
   response: ResponseStatus,
-): Promise<ActionResult<void>> => {
-  try {
-    const res = await authPost(`/api/calendar/meetings/${meetingId}/respond`, {
-      response,
-    });
-
-    if (!res.ok) {
-      const error = await extractErrorMessage(
-        res,
-        "Failed to respond to meeting",
-      );
-      return failure(error);
-    }
-
-    revalidatePath("/calendar");
-    revalidatePath("/");
-    return success(undefined);
-  } catch (e) {
-    console.error("respondToMeetingAction error:", e);
-    return failure(
-      e instanceof Error ? e.message : "Failed to respond to meeting",
-    );
-  }
-};
+) => _respondToMeetingAction(meetingId, { response });

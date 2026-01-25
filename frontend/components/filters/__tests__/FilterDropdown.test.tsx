@@ -1,7 +1,3 @@
-/**
- * Tests for components/filters/FilterDropdown.tsx
- */
-
 import React from "react";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import FilterDropdown from "../FilterDropdown";

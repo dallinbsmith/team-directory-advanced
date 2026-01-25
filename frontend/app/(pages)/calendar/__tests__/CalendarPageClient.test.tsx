@@ -23,7 +23,6 @@ jest.mock("@/providers/CurrentUserProvider", () => ({
   })),
 }));
 
-// Mock Calendar component
 jest.mock("../components/Calendar", () => {
   return function MockCalendar({
     onCreateTask,
@@ -77,7 +76,6 @@ jest.mock("../components/Calendar", () => {
   };
 });
 
-// Mock modals
 jest.mock("../components/CreateTaskModal", () => {
   return function MockCreateTaskModal({
     isOpen,

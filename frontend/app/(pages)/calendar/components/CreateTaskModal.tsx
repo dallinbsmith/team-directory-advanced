@@ -72,7 +72,6 @@ export default function CreateTaskModal({
       assignment_type: effectiveIsSupervisorOrAdmin ? assignmentType : "user",
     };
 
-    // Only include assignment fields for supervisors/admins
     if (effectiveIsSupervisorOrAdmin) {
       if (assignmentType === "user" && assignedUserId) {
         request.assigned_user_id = assignedUserId;

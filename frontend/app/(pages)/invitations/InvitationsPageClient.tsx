@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Invitation, CreateInvitationRequest } from "./types";
+import { Invitation, CreateInvitationRequest, InvitationStatus } from "./types";
 import { createInvitationAction, revokeInvitationAction } from "./actions";
 import { useOrganization } from "@/providers/OrganizationProvider";
 import { parseSquadErrorMessage } from "@/lib/errors";
+import { cn } from "@/lib/utils";
 import { ConfirmModal, ErrorAlert, FormError } from "@/components";
 import { Squad } from "@/lib/types/user";
 import {
@@ -20,7 +21,31 @@ import {
   ChevronDown,
   X,
   Plus,
+  LucideIcon,
 } from "lucide-react";
+
+const STATUS_CONFIG: Record<InvitationStatus, { Icon: LucideIcon; iconColor: string; badgeColor: string }> = {
+  pending: {
+    Icon: Clock,
+    iconColor: "text-yellow-500",
+    badgeColor: "bg-yellow-900/40 text-yellow-300 border-yellow-500/30",
+  },
+  accepted: {
+    Icon: CheckCircle,
+    iconColor: "text-green-500",
+    badgeColor: "bg-green-900/40 text-green-300 border-green-500/30",
+  },
+  expired: {
+    Icon: AlertCircle,
+    iconColor: "text-gray-500",
+    badgeColor: "bg-gray-700/40 text-gray-400 border-gray-500/30",
+  },
+  revoked: {
+    Icon: XCircle,
+    iconColor: "text-red-500",
+    badgeColor: "bg-red-900/40 text-red-300 border-red-500/30",
+  },
+};
 
 type InvitationsPageClientProps = {
   initialInvitations: Invitation[];
@@ -33,14 +58,12 @@ export const InvitationsPageClient = ({
   initialSquads,
   initialDepartments,
 }: InvitationsPageClientProps) => {
-  // Use organization provider for mutations (addSquad), fall back to initial data for display
   const {
     squads: providerSquads,
     addSquad,
     departments: providerDepartments,
   } = useOrganization();
 
-  // Use provider data if available, otherwise use initial server data
   const squads = providerSquads?.length > 0 ? providerSquads : initialSquads;
   const departments =
     providerDepartments?.length > 0 ? providerDepartments : initialDepartments;
@@ -60,18 +83,12 @@ export const InvitationsPageClient = ({
     null,
   );
 
-  // Department selection state
   const [departmentDropdownOpen, setDepartmentDropdownOpen] = useState(false);
-
-  // Squad selection state
   const [squadDropdownOpen, setSquadDropdownOpen] = useState(false);
   const [newSquadName, setNewSquadName] = useState("");
   const [creatingSquad, setCreatingSquad] = useState(false);
 
-  // Revoke confirmation state
   const [confirmRevokeId, setConfirmRevokeId] = useState<number | null>(null);
-
-  // Filter state - show only pending by default
   const [showOnlyPending, setShowOnlyPending] = useState(true);
 
   const handleCreateInvitation = async (e: React.FormEvent) => {
@@ -119,37 +136,6 @@ export const InvitationsPageClient = ({
     });
   };
 
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case "pending":
-        return <Clock className="w-4 h-4 text-yellow-500" />;
-      case "accepted":
-        return <CheckCircle className="w-4 h-4 text-green-500" />;
-      case "expired":
-        return <AlertCircle className="w-4 h-4 text-gray-500" />;
-      case "revoked":
-        return <XCircle className="w-4 h-4 text-red-500" />;
-      default:
-        return null;
-    }
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "pending":
-        return "bg-yellow-900/40 text-yellow-300 border-yellow-500/30";
-      case "accepted":
-        return "bg-green-900/40 text-green-300 border-green-500/30";
-      case "expired":
-        return "bg-gray-700/40 text-gray-400 border-gray-500/30";
-      case "revoked":
-        return "bg-red-900/40 text-red-300 border-red-500/30";
-      default:
-        return "bg-gray-700/40 text-gray-400 border-gray-500/30";
-    }
-  };
-
-  // Squad selection helpers
   const toggleSquad = (squadId: number) => {
     const currentIds = newInvitation.squad_ids || [];
     const newIds = currentIds.includes(squadId)
@@ -279,14 +265,15 @@ export const InvitationsPageClient = ({
                           <Shield className="w-3 h-3" />
                           {invitation.role}
                         </span>
-                        <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium border ${getStatusColor(
-                            invitation.status,
-                          )}`}
-                        >
-                          {getStatusIcon(invitation.status)}
-                          {invitation.status}
-                        </span>
+                        {(() => {
+                          const { Icon, iconColor, badgeColor } = STATUS_CONFIG[invitation.status];
+                          return (
+                            <span className={cn("inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium border", badgeColor)}>
+                              <Icon className={cn("w-4 h-4", iconColor)} />
+                              {invitation.status}
+                            </span>
+                          );
+                        })()}
                       </div>
                     </div>
                   </div>

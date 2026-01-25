@@ -15,7 +15,6 @@ import * as api from "@/lib/api";
 import * as queryUtils from "@/lib/query-utils";
 import { queryKeys } from "@/lib/query-keys";
 
-// Mock the API
 jest.mock("@/lib/api", () => ({
   createDepartment: jest.fn(),
   deleteDepartment: jest.fn(),
@@ -31,7 +30,6 @@ const mockRenameDepartment = api.renameDepartment as jest.MockedFunction<
   typeof api.renameDepartment
 >;
 
-// Mock queryUtils
 jest.mock("@/lib/query-utils", () => ({
   refetchQueries: jest.fn().mockResolvedValue(undefined),
   queryKeyGroups: {
@@ -44,10 +42,8 @@ const mockRefetchQueries = queryUtils.refetchQueries as jest.MockedFunction<
   typeof queryUtils.refetchQueries
 >;
 
-// Test fixtures
 const mockDepartments = ["Engineering", "Product", "Design", "Marketing"];
 
-// Create a fresh QueryClient for each test
 const createTestQueryClient = () =>
   new QueryClient({
     defaultOptions: {
@@ -61,7 +57,6 @@ const createTestQueryClient = () =>
     },
   });
 
-// Wrapper component with QueryClient
 const createWrapper = (queryClient: QueryClient) => {
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>

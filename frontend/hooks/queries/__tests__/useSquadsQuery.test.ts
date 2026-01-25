@@ -5,7 +5,6 @@ import { renderHook, waitFor, act } from "@testing-library/react";
 import { useSquadsQuery } from "../useSquadsQuery";
 import { createWrapper, mockSquad } from "@/lib/test-utils";
 
-// Mock the API module
 jest.mock("@/lib/api", () => ({
   getSquads: jest.fn(),
   createSquad: jest.fn(),
@@ -13,7 +12,6 @@ jest.mock("@/lib/api", () => ({
   renameSquad: jest.fn(),
 }));
 
-// Mock the auth hook
 jest.mock("@/hooks/useAuth", () => ({
   useAuth: jest.fn(() => ({
     isAuthenticated: true,
@@ -22,7 +20,6 @@ jest.mock("@/hooks/useAuth", () => ({
   })),
 }));
 
-// Mock query-utils
 jest.mock("@/lib/query-utils", () => ({
   refetchQueries: jest.fn().mockResolvedValue(undefined),
   queryKeyGroups: {

@@ -40,7 +40,6 @@ export default function TeamTimeOffWidget({
     setRefreshing(false);
   };
 
-  // Loading state
   if (isLoading) {
     return (
       <div className="bg-theme-surface border border-theme-border overflow-hidden">

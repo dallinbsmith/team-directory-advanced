@@ -7,7 +7,6 @@ import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import FilterButton from "../FilterButton";
 
-// Mock the filter components
 jest.mock("@/components", () => ({
   FilterDropdown: ({
     children,

@@ -15,11 +15,9 @@ import {
 import { useCurrentUserQuery } from "@/hooks";
 import { User } from "@/lib/types/user";
 
-// Mock Auth0
 jest.mock("@auth0/nextjs-auth0/client");
 const mockUseUser = useUser as jest.MockedFunction<typeof useUser>;
 
-// Mock useCurrentUserQuery hook
 jest.mock("@/hooks", () => ({
   useCurrentUserQuery: jest.fn(),
 }));
@@ -27,12 +25,10 @@ const mockUseCurrentUserQuery = useCurrentUserQuery as jest.MockedFunction<
   typeof useCurrentUserQuery
 >;
 
-// Mock API
 jest.mock("@/lib/api", () => ({
   getUserById: jest.fn(),
 }));
 
-// Test fixtures
 const createMockUser = (overrides: Partial<User> = {}): User => ({
   id: 1,
   auth0_id: "auth0|123",
@@ -61,7 +57,6 @@ const employeeUser = createMockUser({
   first_name: "Employee",
 });
 
-// Create a fresh QueryClient for each test
 const createTestQueryClient = () =>
   new QueryClient({
     defaultOptions: {
@@ -72,7 +67,6 @@ const createTestQueryClient = () =>
     },
   });
 
-// Test component that consumes the context
 function TestConsumer() {
   const {
     currentUser,
@@ -105,7 +99,6 @@ function TestConsumer() {
   );
 }
 
-// Wrapper with all providers
 function createWrapper(queryClient: QueryClient) {
   return function Wrapper({ children }: { children: React.ReactNode }) {
     return (

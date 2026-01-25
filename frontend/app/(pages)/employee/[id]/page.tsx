@@ -42,7 +42,6 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
       );
     }
 
-    // Re-throw other errors to be handled by error boundary
     throw error;
   }
 }

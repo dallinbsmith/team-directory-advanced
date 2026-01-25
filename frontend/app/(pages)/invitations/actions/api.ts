@@ -25,7 +25,9 @@ export const revokeInvitation = async (id: number): Promise<void> => {
   const response = await fetchWithProxy(`/invitations/${id}`, {
     method: "DELETE",
   });
-  if (!response.ok) throw new Error("Failed to revoke invitation");
+  if (!response.ok) {
+    throw new Error(await extractErrorMessage(response, "Failed to revoke invitation"));
+  }
 };
 
 // Public invitation endpoints (no auth - direct to backend)
@@ -49,7 +51,9 @@ export const validateInvitation = async (
   const response = await fetch(
     `${BACKEND_URL}/api/invitations/validate/${token}`,
   );
-  if (!response.ok) throw new Error("Invalid invitation");
+  if (!response.ok) {
+    throw new Error(await extractErrorMessage(response, "Invalid invitation"));
+  }
   return response.json();
 };
 

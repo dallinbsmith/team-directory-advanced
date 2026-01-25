@@ -13,11 +13,9 @@ import * as queryUtils from "@/lib/query-utils";
 import { Squad } from "@/lib/types/user";
 import { queryKeys } from "@/lib/query-keys";
 
-// Mock the Auth0 hook
 jest.mock("@auth0/nextjs-auth0/client");
 const mockUseUser = useUser as jest.MockedFunction<typeof useUser>;
 
-// Mock the API
 jest.mock("@/lib/api", () => ({
   getSquads: jest.fn(),
   createSquad: jest.fn(),
@@ -37,7 +35,6 @@ const mockDeleteSquad = api.deleteSquad as jest.MockedFunction<
   typeof api.deleteSquad
 >;
 
-// Mock the queryUtils
 jest.mock("@/lib/query-utils", () => ({
   refetchQueries: jest.fn().mockResolvedValue(undefined),
   queryKeyGroups: {
@@ -48,14 +45,12 @@ const mockRefetchQueries = queryUtils.refetchQueries as jest.MockedFunction<
   typeof queryUtils.refetchQueries
 >;
 
-// Test fixtures
 const mockSquads: Squad[] = [
   { id: 1, name: "Frontend Team" },
   { id: 2, name: "Backend Team" },
   { id: 3, name: "DevOps Team" },
 ];
 
-// Create a fresh QueryClient for each test
 const createTestQueryClient = () =>
   new QueryClient({
     defaultOptions: {
@@ -69,7 +64,6 @@ const createTestQueryClient = () =>
     },
   });
 
-// Wrapper component with QueryClient
 const createWrapper = (queryClient: QueryClient) => {
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>

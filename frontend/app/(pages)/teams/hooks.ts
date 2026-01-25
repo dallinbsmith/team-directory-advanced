@@ -61,13 +61,11 @@ export const useTeamTimeOff = ({
     staleTime: STALE_TIMES.STANDARD,
   });
 
-  // Filter time-off by team
   const filteredTimeOff = useMemo(() => {
     if (!id) return [];
     return filterTimeOffByTeam(allTimeOff, allUsers, type, id);
   }, [allTimeOff, allUsers, type, id]);
 
-  // Separate into currently on leave and upcoming
   const { currentlyOnLeave, upcoming } = useMemo(() => {
     const now = new Date();
     now.setHours(0, 0, 0, 0);
@@ -90,7 +88,6 @@ export const useTeamTimeOff = ({
         }
       });
 
-    // Sort upcoming by start date
     upcomingList.sort(
       (a, b) =>
         new Date(a.start_date).getTime() - new Date(b.start_date).getTime(),
@@ -152,13 +149,11 @@ export const useTeamTasks = ({
     staleTime: STALE_TIMES.STANDARD,
   });
 
-  // Filter tasks by team
   const filteredTasks = useMemo(() => {
     if (!id) return [];
     return filterTasksByTeam(allTasks, allUsers, type, id);
   }, [allTasks, allUsers, type, id]);
 
-  // Categorize tasks
   const categorized = useMemo(
     () => categorizeTasks(filteredTasks),
     [filteredTasks],

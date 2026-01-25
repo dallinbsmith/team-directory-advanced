@@ -29,7 +29,6 @@ export default function ManageSquadsModal({
   onClose,
   onSquadsChanged,
 }: ManageSquadsModalProps) {
-  // Use squads query hook which includes mutations with automatic cache invalidation
   const {
     squads,
     isLoading: squadsLoading,
@@ -45,16 +44,13 @@ export default function ManageSquadsModal({
     null,
   );
 
-  // Edit mode
   const [editingSquad, setEditingSquad] = useState<Squad | null>(null);
   const [editedName, setEditedName] = useState("");
 
-  // Users view
   const [selectedSquad, setSelectedSquad] = useState<Squad | null>(null);
   const [squadUsers, setSquadUsers] = useState<User[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
 
-  // Reset state when modal closes
   useEffect(() => {
     if (!isOpen) {
       setNewSquadName("");
@@ -66,7 +62,6 @@ export default function ManageSquadsModal({
     }
   }, [isOpen]);
 
-  // Load users when a squad is selected
   useEffect(() => {
     if (selectedSquad) {
       setLoadingUsers(true);
@@ -171,7 +166,6 @@ export default function ManageSquadsModal({
 
   if (!isOpen) return null;
 
-  // Sort squads alphabetically for display
   const sortedSquads = [...squads].sort((a, b) => a.name.localeCompare(b.name));
 
   return (

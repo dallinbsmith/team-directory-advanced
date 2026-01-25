@@ -11,7 +11,6 @@ import ManageSquadsModal from "../ManageSquadsModal";
 import * as api from "@/lib/api";
 import { User, Squad } from "@/lib/types/user";
 
-// Mock the hooks
 jest.mock("@/hooks", () => ({
   useSquadsQuery: jest.fn(),
 }));
@@ -20,7 +19,6 @@ const mockUseSquadsQuery = useSquadsQuery as jest.MockedFunction<
   typeof useSquadsQuery
 >;
 
-// Mock API
 jest.mock("@/lib/api", () => ({
   getUsersBySquad: jest.fn(),
 }));
@@ -28,14 +26,12 @@ const mockGetUsersBySquad = api.getUsersBySquad as jest.MockedFunction<
   typeof api.getUsersBySquad
 >;
 
-// Mock Avatar component
 jest.mock("@/components/ui/Avatar", () => {
   return function MockAvatar() {
     return <div data-testid="avatar">Avatar</div>;
   };
 });
 
-// Mock ConfirmModal from @/components
 jest.mock("@/components", () => ({
   ...jest.requireActual("@/components"),
   ConfirmModal: ({
@@ -63,7 +59,6 @@ jest.mock("@/components", () => ({
   },
 }));
 
-// Test fixtures
 const mockSquads: Squad[] = [
   { id: 1, name: "Frontend Team" },
   { id: 2, name: "Backend Team" },
@@ -101,7 +96,6 @@ const mockUsers: User[] = [
   }),
 ];
 
-// Create QueryClient for tests
 const createTestQueryClient = () =>
   new QueryClient({
     defaultOptions: {

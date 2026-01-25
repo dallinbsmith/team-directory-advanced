@@ -9,7 +9,6 @@ import { OrgChartPageClient } from "../OrgChartPageClient";
 import { OrgTreeNode } from "../types";
 import { User, Squad } from "@/lib/types/user";
 
-// Mock next/navigation
 jest.mock("next/navigation", () => ({
   useRouter: () => ({
     push: jest.fn(),
@@ -17,7 +16,6 @@ jest.mock("next/navigation", () => ({
   }),
 }));
 
-// Mock Toast/useToast
 jest.mock("@/components/ui/Toast", () => ({
   useToast: () => ({
     showToast: jest.fn(),
@@ -26,14 +24,12 @@ jest.mock("@/components/ui/Toast", () => ({
   }),
 }));
 
-// Mock OrganizationProvider
 jest.mock("@/providers/OrganizationProvider", () => ({
   useOrganization: () => ({
     refetchSquads: jest.fn(),
   }),
 }));
 
-// Mock server actions
 jest.mock("../actions", () => ({
   createDraftAction: jest.fn().mockResolvedValue({
     success: true,
@@ -45,7 +41,6 @@ jest.mock("../actions", () => ({
   removeDraftChangeAction: jest.fn().mockResolvedValue({ success: true }),
 }));
 
-// Mock API functions
 jest.mock("@/lib/api", () => ({
   getOrgTree: jest.fn().mockResolvedValue([]),
   getOrgChartDrafts: jest.fn().mockResolvedValue([]),
@@ -55,7 +50,6 @@ jest.mock("@/lib/api", () => ({
   getDepartments: jest.fn().mockResolvedValue(["Engineering", "Product"]),
 }));
 
-// Mock Avatar component
 jest.mock("@/components/ui/Avatar", () => {
   return function MockAvatar({
     firstName,
@@ -79,7 +73,6 @@ jest.mock("@/components/ui/Avatar", () => {
   };
 });
 
-// Mock modals
 jest.mock("../components/ManageSquadsModal", () => {
   return function MockManageSquadsModal({ isOpen }: { isOpen: boolean }) {
     return isOpen ? (

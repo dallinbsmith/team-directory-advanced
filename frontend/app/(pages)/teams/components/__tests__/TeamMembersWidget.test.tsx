@@ -8,7 +8,6 @@ import { render, screen, fireEvent, within } from "@testing-library/react";
 import TeamMembersWidget from "../TeamMembersWidget";
 import { User } from "@/lib/types/user";
 
-// Mock next/link
 jest.mock("next/link", () => {
   return function MockLink({
     children,
@@ -21,7 +20,6 @@ jest.mock("next/link", () => {
   };
 });
 
-// Mock Avatar
 jest.mock("@/components/ui/Avatar", () => {
   return function MockAvatar({
     firstName,
@@ -39,7 +37,6 @@ jest.mock("@/components/ui/Avatar", () => {
   };
 });
 
-// Mock Pagination
 jest.mock("@/components/ui/Pagination", () => {
   return function MockPagination({
     currentPage,
@@ -68,7 +65,6 @@ jest.mock("@/components/ui/Pagination", () => {
   };
 });
 
-// Mock constants
 jest.mock("@/lib/constants", () => ({
   PAGINATION: {
     TEAM_MEMBERS: 4,

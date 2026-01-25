@@ -15,7 +15,6 @@ export default async function SettingsPage() {
   const isAdmin = currentUser.role === "admin";
   const isConnected = jiraSettings?.org_configured;
 
-  // Only fetch Jira users if admin and connected
   const [jiraUsers, allUsers] = await Promise.all([
     isAdmin && isConnected ? getJiraUsersServer() : Promise.resolve([]),
     isAdmin && isConnected ? getAllUsersServer() : Promise.resolve([]),

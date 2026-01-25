@@ -1,26 +1,3 @@
-/**
- * Mock for @auth0/nextjs-auth0/client
- * Provides mocked authentication hooks for testing
- *
- * @example
- * ```ts
- * import { useUser } from '@auth0/nextjs-auth0/client';
- * import { mockUser, mockAuthLoading, mockAuthError } from '@/__mocks__/@auth0/nextjs-auth0/client';
- *
- * jest.mock('@auth0/nextjs-auth0/client');
- *
- * test('shows user name when authenticated', () => {
- *   mockUser({ name: 'John Doe', email: 'john@example.com' });
- *   // ... render component
- * });
- *
- * test('shows loading state', () => {
- *   mockAuthLoading();
- *   // ... render component
- * });
- * ```
- */
-
 import React, { ReactNode } from "react";
 
 export interface UserProfile {
@@ -42,7 +19,6 @@ export interface UserContext {
   checkSession: () => Promise<void>;
 }
 
-// Default mock state
 let mockState: UserContext = {
   user: undefined,
   error: undefined,
@@ -50,23 +26,12 @@ let mockState: UserContext = {
   checkSession: jest.fn().mockResolvedValue(undefined),
 };
 
-/**
- * Mock useUser hook
- */
 export const useUser = jest.fn((): UserContext => mockState);
 
-/**
- * Mock UserProvider component - just renders children
- */
 export const UserProvider = ({ children }: { children: ReactNode }) => {
   return React.createElement(React.Fragment, null, children);
 };
 
-// ============ Helper Functions ============
-
-/**
- * Mock an authenticated user
- */
 export const mockUser = (user: Partial<UserProfile> = {}) => {
   const defaultUser: UserProfile = {
     sub: "auth0|123456789",
@@ -89,9 +54,6 @@ export const mockUser = (user: Partial<UserProfile> = {}) => {
   return mockState;
 };
 
-/**
- * Mock loading state (auth check in progress)
- */
 export const mockAuthLoading = () => {
   mockState = {
     user: undefined,
@@ -104,9 +66,6 @@ export const mockAuthLoading = () => {
   return mockState;
 };
 
-/**
- * Mock unauthenticated state (no user)
- */
 export const mockUnauthenticated = () => {
   mockState = {
     user: undefined,
@@ -119,9 +78,6 @@ export const mockUnauthenticated = () => {
   return mockState;
 };
 
-/**
- * Mock authentication error
- */
 export const mockAuthError = (message = "Authentication failed") => {
   mockState = {
     user: undefined,
@@ -134,9 +90,6 @@ export const mockAuthError = (message = "Authentication failed") => {
   return mockState;
 };
 
-/**
- * Reset all Auth0 mocks to default state
- */
 export const resetAuthMocks = () => {
   mockState = {
     user: undefined,

@@ -9,7 +9,6 @@ import { TimeOffPageClient } from "../TimeOffPageClient";
 import { User } from "@/lib/types/user";
 import { TimeOffRequest } from "../types";
 
-// Mock nuqs (ESM-only package)
 jest.mock("nuqs", () => ({
   parseAsStringLiteral: () => ({
     withDefault: () => ({
@@ -19,7 +18,6 @@ jest.mock("nuqs", () => ({
   useQueryState: () => [null, jest.fn()],
 }));
 
-// Mock next/navigation
 jest.mock("next/navigation", () => ({
   useRouter: () => ({
     push: jest.fn(),
@@ -27,13 +25,11 @@ jest.mock("next/navigation", () => ({
   }),
 }));
 
-// Mock CurrentUserProvider
 const mockUseCurrentUser = jest.fn();
 jest.mock("@/providers/CurrentUserProvider", () => ({
   useCurrentUser: () => mockUseCurrentUser(),
 }));
 
-// Mock TimeOffRequestList
 jest.mock("../components/TimeOffRequestList", () => {
   return function MockTimeOffRequestList({
     requests,
@@ -80,7 +76,6 @@ jest.mock("../components/TimeOffRequestList", () => {
   };
 });
 
-// Mock TimeOffRequestForm
 jest.mock("../components/TimeOffRequestForm", () => {
   return function MockTimeOffRequestForm({
     onSuccess,
@@ -102,7 +97,6 @@ jest.mock("../components/TimeOffRequestForm", () => {
   };
 });
 
-// Mock TimeOffReviewModal
 jest.mock("../components/TimeOffReviewModal", () => {
   return function MockTimeOffReviewModal({
     request,
@@ -127,7 +121,6 @@ jest.mock("../components/TimeOffReviewModal", () => {
   };
 });
 
-// Mock actions
 const mockCancelTimeOffRequestAction = jest.fn();
 const mockGetMyTimeOffRequests = jest.fn();
 const mockGetPendingTimeOffRequests = jest.fn();

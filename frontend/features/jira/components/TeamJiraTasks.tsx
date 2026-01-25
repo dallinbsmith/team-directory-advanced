@@ -42,26 +42,22 @@ export default function TeamJiraTasks({ compact = false }: TeamJiraTasksProps) {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Filter state
   const [filterOpen, setFilterOpen] = useState(false);
   const [sprintFilters, setSprintFilters] = useState<string[]>([]);
   const [epicFilter, setEpicFilter] = useState(false);
   const [individualFilters, setIndividualFilters] = useState<string[]>([]);
 
-  // Expanded sections for filter accordion
   const [expandedSections, setExpandedSections] = useState({
     sprint: true,
     epic: false,
     individual: false,
   });
 
-  // URL-synced view mode state
   const [viewMode, setViewMode] = useQueryState(
     "teamView",
     parseAsStringLiteral(viewModes).withDefault("list"),
   );
 
-  // Extract unique sprints and individuals from tasks
   const { sprints, individuals } = useMemo(() => {
     const sprintSet = new Set<string>();
     const individualMap = new Map<number, { id: number; name: string }>();
@@ -86,21 +82,17 @@ export default function TeamJiraTasks({ compact = false }: TeamJiraTasksProps) {
     };
   }, [tasks]);
 
-  // Filter tasks based on current filters
   const filteredTasks = useMemo(() => {
     return tasks.filter((task) => {
-      // Sprint filter (multi-select)
       if (sprintFilters.length > 0) {
         const taskSprint = task.sprint?.name || "No Sprint";
         if (!sprintFilters.includes(taskSprint)) return false;
       }
 
-      // Epic filter (only show epics)
       if (epicFilter && task.issue_type !== "Epic") {
         return false;
       }
 
-      // Individual filter (multi-select by name)
       if (individualFilters.length > 0) {
         const employeeName = `${task.employee.first_name} ${task.employee.last_name}`;
         if (!individualFilters.includes(employeeName)) return false;
@@ -110,7 +102,6 @@ export default function TeamJiraTasks({ compact = false }: TeamJiraTasksProps) {
     });
   }, [tasks, sprintFilters, epicFilter, individualFilters]);
 
-  // Calculate active filter count
   const activeFilterCount = [
     sprintFilters.length,
     epicFilter ? 1 : 0,
@@ -179,7 +170,6 @@ export default function TeamJiraTasks({ compact = false }: TeamJiraTasksProps) {
     );
   }
 
-  // Only show for supervisors and admins
   if (!effectiveIsSupervisorOrAdmin) {
     return null;
   }

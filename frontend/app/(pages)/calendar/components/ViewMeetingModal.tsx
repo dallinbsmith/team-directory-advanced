@@ -58,7 +58,6 @@ export default function ViewMeetingModal({
   const [isEditing, setIsEditing] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-  // Edit form state
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -67,7 +66,6 @@ export default function ViewMeetingModal({
   const [endTime, setEndTime] = useState("");
   const [attendeeIds, setAttendeeIds] = useState<number[]>([]);
 
-  // Load meeting data
   useEffect(() => {
     if (isOpen && meetingId) {
       setLoading(true);
@@ -75,7 +73,6 @@ export default function ViewMeetingModal({
       getMeeting(meetingId)
         .then((data) => {
           setMeeting(data);
-          // Initialize edit form
           setTitle(data.title);
           setDescription(data.description || "");
           const start = new Date(data.start_time);
@@ -173,7 +170,6 @@ export default function ViewMeetingModal({
     startTransition(async () => {
       const result = await respondToMeetingAction(meeting.id, response);
       if (result.success) {
-        // Refresh meeting data
         const updated = await getMeeting(meeting.id);
         setMeeting(updated);
         onUpdated();
@@ -217,7 +213,6 @@ export default function ViewMeetingModal({
           <p>Meeting not found</p>
         </div>
       ) : isEditing ? (
-        // Edit mode
         <div className="space-y-4">
           {error && (
             <div className="p-3 bg-red-900/30 border border-red-500/30 text-red-400 text-sm">
@@ -335,7 +330,6 @@ export default function ViewMeetingModal({
           </div>
         </div>
       ) : showDeleteConfirm ? (
-        // Delete confirmation
         <div className="space-y-4">
           <div className="p-4 bg-red-900/30 border border-red-500/30 rounded">
             <p className="text-red-300 font-medium">
@@ -364,7 +358,6 @@ export default function ViewMeetingModal({
           </div>
         </div>
       ) : (
-        // View mode
         <div className="space-y-6">
           {error && (
             <div className="p-3 bg-red-900/30 border border-red-500/30 text-red-400 text-sm">

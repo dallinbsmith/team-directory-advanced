@@ -7,7 +7,6 @@ import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import Avatar from "../Avatar";
 
-// Mock next/image
 jest.mock("next/image", () => ({
   __esModule: true,
   default: ({

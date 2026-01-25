@@ -8,7 +8,6 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import TeamsPageClient from "../TeamsPageClient";
 import { User, Squad } from "@/lib/types/user";
 
-// Mock nuqs (ESM-only package)
 const mockSetSelectionType = jest.fn();
 const mockSetSelectedId = jest.fn();
 let mockSelectionType = "squad";
@@ -28,7 +27,6 @@ jest.mock("nuqs", () => ({
   },
 }));
 
-// Mock next/navigation
 jest.mock("next/navigation", () => ({
   useRouter: () => ({
     push: jest.fn(),
@@ -38,7 +36,6 @@ jest.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-// Mock CurrentUserProvider
 const mockCurrentUser = {
   id: 1,
   auth0_id: "auth0|123",
@@ -59,7 +56,6 @@ jest.mock("@/providers/CurrentUserProvider", () => ({
   useCurrentUser: () => mockUseCurrentUser(),
 }));
 
-// Mock OrganizationProvider
 const mockSquads: Squad[] = [
   { id: 1, name: "Frontend Team" },
   { id: 2, name: "Backend Team" },
@@ -103,7 +99,6 @@ jest.mock("@/providers/OrganizationProvider", () => ({
   useOrganization: () => mockUseOrganization(),
 }));
 
-// Mock TeamSelector
 jest.mock("../components/TeamSelector", () => {
   return function MockTeamSelector({
     squads,
@@ -145,7 +140,6 @@ jest.mock("../components/TeamSelector", () => {
   };
 });
 
-// Mock TeamMembersWidget
 jest.mock("../components/TeamMembersWidget", () => {
   return function MockTeamMembersWidget({
     selectionType,
@@ -169,7 +163,6 @@ jest.mock("../components/TeamMembersWidget", () => {
   };
 });
 
-// Mock TeamTimeOffWidget
 jest.mock("../components/TeamTimeOffWidget", () => {
   return function MockTeamTimeOffWidget({
     selectionType,
@@ -186,7 +179,6 @@ jest.mock("../components/TeamTimeOffWidget", () => {
   };
 });
 
-// Mock TeamTasksWidget
 jest.mock("../components/TeamTasksWidget", () => {
   return function MockTeamTasksWidget({
     selectionType,

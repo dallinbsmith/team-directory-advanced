@@ -38,7 +38,6 @@ import { CALENDAR_COLORS } from "@/lib/constants";
 import CalendarToolbar from "./CalendarToolbar";
 import EventTypeFilterButton from "./EventTypeFilterButton";
 
-// Event type colors configuration (imported from constants)
 const EVENT_TYPE_COLORS = CALENDAR_COLORS.EVENT_TYPES;
 const PENDING_TIME_OFF_COLOR = CALENDAR_COLORS.PENDING_TIME_OFF;
 
@@ -84,6 +83,30 @@ const epicToCalendarEvent = (epic: JiraIssue): CalendarEvent | null => {
   };
 };
 
+const transformEventsToComponentFormat = (
+  calendarEvents: CalendarEvent[],
+): CalendarComponentEvent[] => {
+  return calendarEvents.map((event) => {
+    let title = event.title;
+    if (event.type === "time_off" && event.time_off_request?.user) {
+      const user = event.time_off_request.user;
+      const name = `${user.first_name} ${user.last_name}`.trim();
+      if (name) {
+        title = `${name}: ${title}`;
+      }
+    }
+
+    return {
+      id: event.id,
+      title,
+      start: new Date(event.start),
+      end: event.end ? new Date(event.end) : new Date(event.start),
+      allDay: event.all_day,
+      resource: event,
+    };
+  });
+};
+
 export default function Calendar({
   onCreateTask,
   onCreateEvent,
@@ -95,10 +118,15 @@ export default function Calendar({
   onViewMeeting,
   onViewTimeOff,
   compact = false,
+  initialEvents,
 }: CalendarProps) {
   const { effectiveIsSupervisorOrAdmin } = useCurrentUser();
-  const [events, setEvents] = useState<CalendarComponentEvent[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [events, setEvents] = useState<CalendarComponentEvent[]>(() =>
+    initialEvents?.events
+      ? transformEventsToComponentFormat(initialEvents.events)
+      : [],
+  );
+  const [loading, setLoading] = useState(!initialEvents);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<View>("month");
@@ -123,7 +151,6 @@ export default function Calendar({
     });
   }, []);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (

@@ -98,6 +98,10 @@ export const useSquadsQuery = (
     await queryRefetch();
   }, [queryRefetch]);
 
+  const invalidate = useCallback(async () => {
+    await queryClient.invalidateQueries({ queryKey: queryKeys.squads.all() });
+  }, [queryClient]);
+
   const addSquad = useCallback(
     async (name: string): Promise<Squad> => {
       return addMutation.mutateAsync(name);
@@ -128,6 +132,7 @@ export const useSquadsQuery = (
         : "Failed to fetch squads"
       : null,
     refetch,
+    invalidate,
     addSquad,
     updateSquad,
     removeSquad,

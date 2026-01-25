@@ -63,6 +63,7 @@ export const useDepartmentsQuery = (
 ): UseDepartmentsQueryResult => {
   const { staleTime = STALE_TIMES.STANDARD } = options;
   const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const queryClient = useQueryClient();
 
   const {
     data: departments = [],
@@ -80,6 +81,10 @@ export const useDepartmentsQuery = (
     await queryRefetch();
   }, [queryRefetch]);
 
+  const invalidate = useCallback(async () => {
+    await queryClient.invalidateQueries({ queryKey: queryKeys.departments.all() });
+  }, [queryClient]);
+
   return {
     departments,
     isLoading: authLoading || queryLoading,
@@ -89,6 +94,7 @@ export const useDepartmentsQuery = (
         : "Failed to fetch departments"
       : null,
     refetch,
+    invalidate,
   };
 };
 

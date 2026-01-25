@@ -20,7 +20,6 @@ export default function CalendarError({ error, reset }: ErrorProps) {
     console.error("Calendar error:", error);
   }, [error]);
 
-  // Determine error type for contextual messaging
   const isJiraError = error.message?.toLowerCase().includes("jira");
   const isNetworkError =
     error.message?.toLowerCase().includes("fetch") ||

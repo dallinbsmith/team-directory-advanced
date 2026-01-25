@@ -10,7 +10,6 @@ import { CreateEmployeeModal } from "../modals/CreateEmployeeModal";
 import * as graphql from "@/lib/graphql";
 import { User, Squad } from "@/lib/types/user";
 
-// Mock the GraphQL API
 jest.mock("@/lib/graphql", () => ({
   createEmployeeGraphQL: jest.fn(),
 }));
@@ -18,7 +17,6 @@ const mockCreateEmployee = graphql.createEmployeeGraphQL as jest.MockedFunction<
   typeof graphql.createEmployeeGraphQL
 >;
 
-// Mock the error parsing
 jest.mock("@/lib/errors", () => ({
   parseErrorMessage: (e: unknown) =>
     e instanceof Error ? e.message : String(e),
@@ -26,7 +24,6 @@ jest.mock("@/lib/errors", () => ({
     e instanceof Error ? e.message : String(e),
 }));
 
-// Test fixtures
 const createMockUser = (overrides: Partial<User> = {}): User => ({
   id: 1,
   auth0_id: "auth0|123",

@@ -11,11 +11,9 @@ import { OrganizationProvider, useOrganization } from "../OrganizationProvider";
 import * as hooks from "@/hooks";
 import * as queryUtils from "@/lib/query-utils";
 
-// Mock Auth0
 jest.mock("@auth0/nextjs-auth0/client");
 const mockUseUser = useUser as jest.MockedFunction<typeof useUser>;
 
-// Mock hooks
 jest.mock("@/hooks", () => ({
   useEmployeesQuery: jest.fn(),
   useAllUsersQuery: jest.fn(),
@@ -23,7 +21,6 @@ jest.mock("@/hooks", () => ({
   useDepartmentsQuery: jest.fn(),
 }));
 
-// Mock queryUtils
 jest.mock("@/lib/query-utils", () => ({
   refetchQueries: jest.fn().mockResolvedValue(undefined),
   queryKeyGroups: {
@@ -55,7 +52,6 @@ const mockRefetchQueries = queryUtils.refetchQueries as jest.MockedFunction<
   typeof queryUtils.refetchQueries
 >;
 
-// Test fixtures
 const mockEmployees = [
   {
     id: 1,
@@ -91,7 +87,6 @@ const mockSquads = [
 
 const mockDepartments = ["Engineering", "Design"];
 
-// Create test wrapper
 const createWrapper = () => {
   const queryClient = new QueryClient({
     defaultOptions: {

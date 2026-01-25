@@ -5,13 +5,11 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { useEmployeesQuery, useEmployeeQuery } from "../useEmployeesQuery";
 import { createWrapper, mockEmployee, mockSupervisor } from "@/lib/test-utils";
 
-// Mock the API module
 jest.mock("@/lib/api", () => ({
   getEmployees: jest.fn(),
   getEmployeeGraphQL: jest.fn(),
 }));
 
-// Mock the auth hook
 jest.mock("@/hooks/useAuth", () => ({
   useAuth: jest.fn(() => ({
     isAuthenticated: true,

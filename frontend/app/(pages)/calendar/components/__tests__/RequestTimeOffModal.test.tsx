@@ -13,7 +13,6 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-// Mock date-fns for consistent dates
 jest.mock("date-fns", () => ({
   format: (date: Date, formatStr: string) => {
     if (formatStr === "yyyy-MM-dd") {
@@ -29,7 +28,6 @@ jest.mock("date-fns", () => ({
   },
 }));
 
-// Mock createTimeOffRequestAction
 const mockCreateTimeOffRequestAction = jest.fn();
 jest.mock("../../../time-off/actions", () => ({
   createTimeOffRequestAction: (req: unknown) =>

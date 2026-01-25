@@ -16,7 +16,6 @@ import { User, Squad } from "@/lib/types/user";
 import { OrgTreeNode, DraftChange } from "../../types";
 import { DndContext } from "@dnd-kit/core";
 
-// Mock Avatar component
 jest.mock("@/components/ui/Avatar", () => {
   return function MockAvatar({
     firstName,
@@ -40,7 +39,6 @@ jest.mock("@/components/ui/Avatar", () => {
   };
 });
 
-// Mock dnd-kit hooks
 jest.mock("@dnd-kit/core", () => ({
   ...jest.requireActual("@dnd-kit/core"),
   useDraggable: () => ({

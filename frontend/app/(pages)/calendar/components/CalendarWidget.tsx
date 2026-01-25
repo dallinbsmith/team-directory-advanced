@@ -61,7 +61,6 @@ export default function CalendarWidget({
   );
   const addMenuRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -102,7 +101,6 @@ export default function CalendarWidget({
 
         const calendarEvents = await getCalendarEvents(start, end);
 
-        // Sort by start date
         const sorted = (calendarEvents || []).sort(
           (a, b) => new Date(a.start).getTime() - new Date(b.start).getTime(),
         );
@@ -131,7 +129,6 @@ export default function CalendarWidget({
       setRespondingMeetingId(meetingId);
       try {
         await respondToMeeting(meetingId, response);
-        // Refresh events to get updated response status
         await fetchEvents();
       } catch (e) {
         console.error("Failed to respond to meeting:", e);
@@ -340,7 +337,6 @@ export default function CalendarWidget({
       ) : (
         <div className="flex-1 divide-y divide-theme-border">
           {events.map((event) => {
-            // Determine if this event is clickable and what handler to use
             const isClickable =
               (event.type === "task" && event.task && onViewTask) ||
               (event.type === "meeting" && event.meeting && onViewMeeting) ||
@@ -366,7 +362,6 @@ export default function CalendarWidget({
               }
             };
 
-            // Check if user is an attendee with pending response for meetings
             const meetingAttendee =
               event.type === "meeting" &&
               event.meeting?.attendees?.find(
@@ -377,7 +372,6 @@ export default function CalendarWidget({
             const isRespondingToThisMeeting =
               event.meeting && respondingMeetingId === event.meeting.id;
 
-            // For time_off events, include the employee name in the display title
             let displayTitle = event.title;
             if (event.type === "time_off" && event.time_off_request?.user) {
               const user = event.time_off_request.user;

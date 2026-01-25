@@ -41,14 +41,12 @@ interface JiraTasksProps {
 
 const viewModes = ["grid", "list"] as const;
 
-// Source filter can be: my tasks, all team, specific department, or specific squad
 type SourceFilter =
   | { type: "my" }
   | { type: "team" }
   | { type: "department"; value: string }
   | { type: "squad"; value: number };
 
-// Unified task type for display
 interface DisplayTask {
   id: string;
   key: string;
@@ -77,7 +75,6 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
     allUsers: allUsersInput,
   } = useOrganization();
 
-  // Memoize organization data to prevent useMemo dependency warnings
   const allUsers = useMemo(() => allUsersInput || [], [allUsersInput]);
   const departments = useMemo(() => departmentsInput || [], [departmentsInput]);
   const squads = useMemo(() => squadsInput || [], [squadsInput]);
@@ -88,7 +85,6 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Filter state
   const [filterOpen, setFilterOpen] = useState(false);
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>({
     type: "my",
@@ -97,7 +93,6 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
   const [epicFilter, setEpicFilter] = useState("all");
   const [individualFilters, setIndividualFilters] = useState<string[]>([]);
 
-  // Expanded sections for filter accordion
   const [expandedSections, setExpandedSections] = useState({
     source: true,
     status: false,
@@ -105,13 +100,11 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
     individual: false,
   });
 
-  // URL-synced view mode state
   const [viewMode, setViewMode] = useQueryState(
     "myView",
     parseAsStringLiteral(viewModes).withDefault("list"),
   );
 
-  // Convert tasks to unified display format based on source filter
   const displayTasks: DisplayTask[] = useMemo(() => {
     if (sourceFilter.type === "my") {
       return myTasks.map((task) => ({
@@ -127,19 +120,15 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
         time_off_impact: task.time_off_impact,
       }));
     } else {
-      // For team, department, or squad - start with all team tasks
       let filteredTeamTasks = teamTasks;
 
-      // Filter by department if selected
       if (sourceFilter.type === "department") {
         filteredTeamTasks = teamTasks.filter(
           (task) => task.employee?.department === sourceFilter.value,
         );
       }
 
-      // Filter by squad if selected
       if (sourceFilter.type === "squad") {
-        // Find user IDs that belong to this squad
         const squadUserIds = new Set(
           allUsers
             .filter((user) =>
@@ -168,7 +157,6 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
     }
   }, [sourceFilter, myTasks, teamTasks, allUsers]);
 
-  // Extract unique statuses, epics, and individuals from tasks
   const { statuses, epics, individuals } = useMemo(() => {
     const statusSet = new Set<string>();
     const epicMap = new Map<string, { key: string; summary: string }>();
@@ -203,18 +191,14 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
     };
   }, [displayTasks]);
 
-  // Filter tasks based on current filters
   const filteredTasks = useMemo(() => {
     return displayTasks.filter((task) => {
-      // Status filter (multi-select)
       if (statusFilters.length > 0 && !statusFilters.includes(task.status)) {
         return false;
       }
 
-      // Epic filter
       if (epicFilter !== "all") {
         if (epicFilter === "no-epic") {
-          // Show tasks without an epic
           if (task.epic) {
             return false;
           }
@@ -223,7 +207,6 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
         }
       }
 
-      // Individual filter (only applies to non-"my" sources, multi-select by name)
       if (sourceFilter.type !== "my" && individualFilters.length > 0) {
         const employeeName = task.employee
           ? `${task.employee.first_name} ${task.employee.last_name}`
@@ -243,7 +226,6 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
     individualFilters,
   ]);
 
-  // Calculate active filter count (include source if not default "my")
   const activeFilterCount = [
     sourceFilter.type !== "my" ? 1 : 0,
     statusFilters.length,
@@ -264,7 +246,6 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
 
   const handleSourceChange = (newSource: SourceFilter) => {
     setSourceFilter(newSource);
-    // Reset individual filter when switching sources
     setIndividualFilters([]);
   };
 
@@ -280,7 +261,6 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
         setSettings(jiraSettings);
 
         if (jiraSettings.org_configured) {
-          // Fetch both my tasks and team tasks
           const [myIssues, teamIssues] = await Promise.all([
             getMyJiraTasks(
               compact

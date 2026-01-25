@@ -34,10 +34,8 @@ export default function ManageDepartmentsModal({
   onClose,
   onDepartmentsChanged,
 }: ManageDepartmentsModalProps) {
-  // Use centralized data from OrganizationProvider
   const { departments, loading } = useOrganization();
 
-  // Mutation hooks
   const createDepartmentMutation = useCreateDepartment();
   const deleteDepartmentMutation = useDeleteDepartment();
   const renameDepartmentMutation = useRenameDepartment();
@@ -48,20 +46,17 @@ export default function ManageDepartmentsModal({
     string | null
   >(null);
 
-  // Edit mode
   const [editingDepartment, setEditingDepartment] = useState<string | null>(
     null,
   );
   const [editedName, setEditedName] = useState("");
 
-  // Users view
   const [selectedDepartment, setSelectedDepartment] = useState<string | null>(
     null,
   );
   const [departmentUsers, setDepartmentUsers] = useState<User[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
 
-  // Reset state when modal closes
   useEffect(() => {
     if (!isOpen) {
       setNewDepartmentName("");
@@ -73,7 +68,6 @@ export default function ManageDepartmentsModal({
     }
   }, [isOpen]);
 
-  // Load users when a department is selected
   useEffect(() => {
     if (selectedDepartment) {
       setLoadingUsers(true);
@@ -190,7 +184,6 @@ export default function ManageDepartmentsModal({
 
   if (!isOpen) return null;
 
-  // Sort departments alphabetically for display
   const sortedDepartments = [...departments].sort((a, b) => a.localeCompare(b));
 
   return (

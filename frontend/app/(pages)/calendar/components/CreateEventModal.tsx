@@ -57,7 +57,6 @@ export default function CreateEventModal({
     onClose();
   };
 
-  // When start date changes, update end date if it's before start date
   const handleStartDateChange = (newStartDate: string) => {
     setStartDate(newStartDate);
     if (newStartDate > endDate) {
@@ -65,10 +64,8 @@ export default function CreateEventModal({
     }
   };
 
-  // When start time changes, update end time to be 1 hour later (same day)
   const handleStartTimeChange = (newStartTime: string) => {
     setStartTime(newStartTime);
-    // Auto-adjust end time to be 1 hour after start if on same day
     if (startDate === endDate) {
       const [hours, minutes] = newStartTime.split(":").map(Number);
       const endHours = (hours + 1) % 24;
@@ -102,24 +99,20 @@ export default function CreateEventModal({
     let dueDate: string;
 
     if (isAllDay) {
-      // For all-day events, use dates at midnight
       startDateTime = new Date(`${startDate}T00:00:00`).toISOString();
       endDateTime = new Date(`${endDate}T23:59:59`).toISOString();
       dueDate = endDateTime;
     } else {
-      // For timed events, use the specified times
       startDateTime = new Date(`${startDate}T${startTime}`).toISOString();
       endDateTime = new Date(`${endDate}T${endTime}`).toISOString();
       dueDate = endDateTime;
 
-      // Validate end is after start
       if (new Date(endDateTime) <= new Date(startDateTime)) {
         setError("End time must be after start time");
         return;
       }
     }
 
-    // Create as a task assigned to the current user
     const request: CreateTaskRequest = {
       title: title.trim(),
       description: description.trim() || undefined,

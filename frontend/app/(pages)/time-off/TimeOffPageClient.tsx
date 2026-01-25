@@ -32,11 +32,9 @@ export const TimeOffPageClient = ({
   initialPendingRequests,
   isSupervisorOrAdmin: serverIsSupervisorOrAdmin,
 }: TimeOffPageClientProps) => {
-  // Use effective user from context (respects impersonation)
   const { currentUser: effectiveUser, effectiveIsSupervisorOrAdmin } =
     useCurrentUser();
 
-  // Use context values if available, otherwise fall back to server-provided values
   const isSupervisorOrAdmin = effectiveUser
     ? effectiveIsSupervisorOrAdmin
     : serverIsSupervisorOrAdmin;
@@ -54,7 +52,6 @@ export const TimeOffPageClient = ({
     null,
   );
 
-  // URL-synced filter status
   const [filterStatus, setFilterStatus] = useQueryState(
     "status",
     parseAsStringLiteral(timeOffStatuses),
@@ -83,7 +80,6 @@ export const TimeOffPageClient = ({
     }
   }, [isSupervisorOrAdmin]);
 
-  // Re-fetch data when impersonation changes
   useEffect(() => {
     if (effectiveUser) {
       fetchData();

@@ -15,7 +15,6 @@ type OrgChartContentProps = {
  * Wrap this in Suspense to enable streaming.
  */
 export const OrgChartContent = async ({ canEdit }: OrgChartContentProps) => {
-  // Fetch all org chart data in parallel
   const [treeResult, drafts, squads, departments] = await Promise.all([
     getOrgTreeServer(),
     getOrgChartDraftsServer(),
@@ -23,8 +22,6 @@ export const OrgChartContent = async ({ canEdit }: OrgChartContentProps) => {
     getDepartmentsServer(),
   ]);
 
-  // Handle both single tree (supervisor) and array of trees (admin)
-  // Also handle null/undefined responses defensively
   let orgTrees: OrgTreeNode[];
   if (!treeResult) {
     orgTrees = [];

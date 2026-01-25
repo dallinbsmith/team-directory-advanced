@@ -28,25 +28,21 @@ export default function AvatarUpload({
       setError(null);
       setSuccess(false);
 
-      // Validate file type
       if (!file.type.startsWith("image/")) {
         setError("Please select an image file");
         return;
       }
 
-      // Validate file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
         setError("Image must be less than 5MB");
         return;
       }
 
-      // Create preview
       const reader = new FileReader();
       reader.onload = async (e) => {
         const dataUrl = e.target?.result as string;
         setPreviewUrl(dataUrl);
 
-        // Upload the image
         setIsUploading(true);
         try {
           await onUpload(dataUrl);

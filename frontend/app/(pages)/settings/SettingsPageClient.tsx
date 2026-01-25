@@ -45,7 +45,6 @@ export const SettingsPageClient = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [showDisconnectModal, setShowDisconnectModal] = useState(false);
 
-  // Async operations using the reusable hook
   const fetchJiraUsersOp = useAsyncOperation(
     async () => {
       if (!jiraSettings?.org_configured) return [];
@@ -106,11 +105,9 @@ export const SettingsPageClient = ({
     },
   );
 
-  // Combine success messages from operations
   const displaySuccess =
     success || autoMatchOp.success || updateMappingOp.success;
 
-  // Handle OAuth callback params
   useEffect(() => {
     const jiraConnected = searchParams.get("jira_connected");
     const jiraSite = searchParams.get("jira_site");
@@ -128,7 +125,6 @@ export const SettingsPageClient = ({
     }
   }, [searchParams]);
 
-  // Clear success messages after delay
   useEffect(() => {
     if (updateMappingOp.success) {
       const timer = setTimeout(() => updateMappingOp.clearSuccess(), 2000);

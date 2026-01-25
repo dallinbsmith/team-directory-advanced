@@ -36,15 +36,12 @@ export const EmployeePageClient = ({
   const [removeError, setRemoveError] = useState<string | null>(null);
   const { startImpersonation, isImpersonating } = useImpersonation();
 
-  // Admin can impersonate any active user except themselves
   const canImpersonate =
     currentUser?.role === "admin" &&
     currentUser?.id !== employee.id &&
     !isImpersonating &&
     employee.is_active;
 
-  // Admin can remove any active user except themselves
-  // Supervisor can remove their active direct reports
   const canRemove =
     employee.is_active &&
     currentUser?.id !== employee.id &&

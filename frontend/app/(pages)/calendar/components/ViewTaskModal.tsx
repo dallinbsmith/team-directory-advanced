@@ -48,7 +48,6 @@ export default function ViewTaskModal({
   const [isEditing, setIsEditing] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-  // Edit form state
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState<TaskStatus>("pending");
@@ -58,7 +57,6 @@ export default function ViewTaskModal({
   const [assignedSquadId, setAssignedSquadId] = useState<number | undefined>();
   const [assignedDepartment, setAssignedDepartment] = useState<string>("");
 
-  // Load task data
   useEffect(() => {
     if (isOpen && taskId) {
       setLoading(true);
@@ -66,7 +64,6 @@ export default function ViewTaskModal({
       getTask(taskId)
         .then((data) => {
           setTask(data);
-          // Initialize edit form
           setTitle(data.title);
           setDescription(data.description || "");
           setStatus(data.status);
@@ -197,7 +194,6 @@ export default function ViewTaskModal({
           <p>Task not found</p>
         </div>
       ) : isEditing ? (
-        // Edit mode
         <div className="space-y-4">
           {error && (
             <div className="p-3 bg-red-900/30 border border-red-500/30 text-red-400 text-sm">
@@ -358,7 +354,6 @@ export default function ViewTaskModal({
           </div>
         </div>
       ) : showDeleteConfirm ? (
-        // Delete confirmation
         <div className="space-y-4">
           <div className="p-4 bg-red-900/30 border border-red-500/30 rounded">
             <p className="text-red-300 font-medium">
@@ -387,7 +382,6 @@ export default function ViewTaskModal({
           </div>
         </div>
       ) : (
-        // View mode
         <div className="space-y-6">
           {error && (
             <div className="p-3 bg-red-900/30 border border-red-500/30 text-red-400 text-sm">

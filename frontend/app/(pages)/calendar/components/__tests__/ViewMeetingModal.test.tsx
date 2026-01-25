@@ -7,7 +7,6 @@ import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import ViewMeetingModal from "../ViewMeetingModal";
 
-// Mock date-fns
 jest.mock("date-fns", () => ({
   format: (date: Date, formatStr: string) => {
     const month = [
@@ -43,7 +42,6 @@ jest.mock("date-fns", () => ({
   },
 }));
 
-// Mock actions
 const mockGetMeeting = jest.fn();
 const mockUpdateMeetingAction = jest.fn();
 const mockDeleteMeetingAction = jest.fn();
@@ -58,7 +56,6 @@ jest.mock("../../actions", () => ({
     mockRespondToMeetingAction(id, response),
 }));
 
-// Mock OrganizationProvider
 jest.mock("@/providers/OrganizationProvider", () => ({
   useOrganization: () => ({
     allUsers: [
@@ -68,7 +65,6 @@ jest.mock("@/providers/OrganizationProvider", () => ({
   }),
 }));
 
-// Mock CurrentUserProvider
 jest.mock("@/providers/CurrentUserProvider", () => ({
   useCurrentUser: () => ({
     currentUser: { id: 1, role: "admin" },

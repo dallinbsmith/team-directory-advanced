@@ -1,7 +1,3 @@
-/**
- * Tests for components/filters/FilterCheckbox.tsx
- */
-
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import FilterCheckbox from "../FilterCheckbox";

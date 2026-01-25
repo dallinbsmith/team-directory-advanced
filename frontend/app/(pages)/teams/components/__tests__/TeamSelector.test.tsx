@@ -8,7 +8,6 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import TeamSelector from "../TeamSelector";
 import { Squad } from "@/lib/types/user";
 
-// Mock createPortal to render content inline for testing
 jest.mock("react-dom", () => ({
   ...jest.requireActual("react-dom"),
   createPortal: (node: React.ReactNode) => node,

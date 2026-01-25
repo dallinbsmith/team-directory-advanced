@@ -75,12 +75,10 @@ export default function TeamTasksWidget({
     setRefreshing(false);
   };
 
-  // Get tasks for active category
   const activeTasks = useMemo(() => {
     return categorized[activeCategory] || [];
   }, [categorized, activeCategory]);
 
-  // Loading state
   if (isLoading) {
     return (
       <div className="bg-theme-surface border border-theme-border overflow-hidden">

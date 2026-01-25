@@ -149,7 +149,6 @@ export const DashboardPageClient = ({
         </Suspense>
       </div>
 
-      {/* Create Modals */}
       <CreateEmployeeModal
         isOpen={modal.type === "createEmployee"}
         onClose={() => setModal({ type: null })}
@@ -164,7 +163,6 @@ export const DashboardPageClient = ({
       <RequestTimeOffModal isOpen={modal.type === "timeOff"} onClose={() => setModal({ type: null })} onCreated={closeModal} />
       <CreateTimeOffForEmployeeModal isOpen={modal.type === "timeOffForEmployee"} onClose={() => setModal({ type: null })} onCreated={closeModal} />
 
-      {/* View Modals */}
       {modal.viewId && modal.type === "viewTask" && (
         <ViewTaskModal isOpen onClose={closeModal} taskId={modal.viewId} onUpdated={closeModal} />
       )}

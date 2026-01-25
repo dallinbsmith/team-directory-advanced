@@ -11,11 +11,9 @@ import { useCurrentUserQuery } from "../useCurrentUserQuery";
 import * as api from "@/lib/api";
 import { User } from "@/lib/types/user";
 
-// Mock the Auth0 hook
 jest.mock("@auth0/nextjs-auth0/client");
 const mockUseUser = useUser as jest.MockedFunction<typeof useUser>;
 
-// Mock the API
 jest.mock("@/lib/api", () => ({
   getCurrentUser: jest.fn(),
 }));
@@ -23,7 +21,6 @@ const mockGetCurrentUser = api.getCurrentUser as jest.MockedFunction<
   typeof api.getCurrentUser
 >;
 
-// Test fixtures
 const createMockUser = (overrides: Partial<User> = {}): User => ({
   id: 1,
   auth0_id: "auth0|123",
@@ -44,7 +41,6 @@ const adminUser = createMockUser({ role: "admin" });
 const supervisorUser = createMockUser({ role: "supervisor" });
 const employeeUser = createMockUser({ role: "employee" });
 
-// Create a fresh QueryClient for each test
 const createTestQueryClient = () =>
   new QueryClient({
     defaultOptions: {
@@ -55,7 +51,6 @@ const createTestQueryClient = () =>
     },
   });
 
-// Wrapper component with QueryClient
 const createWrapper = (queryClient: QueryClient) => {
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>

@@ -15,7 +15,6 @@ import {
 import { badgeRounded, cardBase } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
-// Helper function to apply draft changes to the org tree for preview
 export const applyDraftChangesToTree = (
   trees: OrgTreeNode[],
   changes: DraftChange[],
@@ -25,10 +24,8 @@ export const applyDraftChangesToTree = (
     return trees;
   }
 
-  // Deep clone the trees
   let clonedTrees = JSON.parse(JSON.stringify(trees)) as OrgTreeNode[];
 
-  // Build a map of user ID to their node for quick lookup
   const nodeMap = new Map<number, OrgTreeNode>();
   const parentMap = new Map<number, OrgTreeNode | null>();
 
@@ -40,18 +37,15 @@ export const applyDraftChangesToTree = (
 
   clonedTrees.forEach((tree) => buildMaps(tree, null));
 
-  // Build squad lookup map
   const squadMap = new Map<number, Squad>();
   squads.forEach((squad) => squadMap.set(squad.id, squad));
 
-  // Apply each change
   for (const change of changes) {
     const userId = change.user_id;
     const node = nodeMap.get(userId);
 
     if (!node) continue;
 
-    // Apply supervisor change
     if (
       change.new_supervisor_id !== undefined &&
       change.new_supervisor_id !== change.original_supervisor_id
@@ -60,40 +54,32 @@ export const applyDraftChangesToTree = (
         ? nodeMap.get(change.new_supervisor_id)
         : null;
 
-      // Remove from current parent
       const currentParent = parentMap.get(userId);
       if (currentParent) {
         currentParent.children = currentParent.children.filter(
           (child) => child.user.id !== userId,
         );
       } else {
-        // Node is at root level - remove from clonedTrees array
         clonedTrees = clonedTrees.filter((tree) => tree.user.id !== userId);
       }
 
-      // Add to new supervisor
       if (newSupervisor) {
         newSupervisor.children.push(node);
         parentMap.set(userId, newSupervisor);
       }
     }
 
-    // Apply department change - preserve original for comparison
     if (change.new_department !== undefined) {
-      (
-        node.user as unknown as { originalDepartment: string }
-      ).originalDepartment = node.user.department || "";
+      (node.user as unknown as { originalDepartment: string }).originalDepartment =
+        node.user.department || "";
       node.user.department = change.new_department;
     }
 
-    // Apply role change
     if (change.new_role !== undefined) {
       node.user.role = change.new_role;
     }
 
-    // Apply squad changes - preserve original squads for comparison
     if (change.new_squad_ids !== undefined) {
-      // Store original squads before overwriting
       (node.user as unknown as { originalSquads: Squad[] }).originalSquads =
         node.user.squads || [];
       node.user.squads = change.new_squad_ids
@@ -105,7 +91,6 @@ export const applyDraftChangesToTree = (
   return clonedTrees;
 };
 
-// Draggable employee card
 export const DraggableEmployeeCard = ({
   node,
   pendingChange,
@@ -128,7 +113,6 @@ export const DraggableEmployeeCard = ({
   const hasChange = !!pendingChange;
 
   const handleClick = (e: React.MouseEvent) => {
-    // Only handle click if in draft mode and not dragging
     if (isDraftMode && !isDragging && onEditClick) {
       e.stopPropagation();
       onEditClick(node.user);
@@ -218,7 +202,6 @@ export const DraggableEmployeeCard = ({
   );
 };
 
-// Droppable supervisor zone
 export const DroppableSupervisorZone = ({
   node,
   children,
@@ -316,7 +299,6 @@ export const DroppableSupervisorZone = ({
   );
 };
 
-// Recursive tree renderer
 export const OrgTreeRenderer = ({
   node,
   level,
@@ -366,7 +348,6 @@ export const OrgTreeRenderer = ({
   );
 };
 
-// Drag overlay - shows the card being dragged
 export const DragOverlayCard = ({ user }: { user: User }) => {
   return (
     <div

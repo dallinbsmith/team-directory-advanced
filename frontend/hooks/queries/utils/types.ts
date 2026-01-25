@@ -69,6 +69,7 @@ export type UseDepartmentsQueryResult = {
   isLoading: boolean;
   error: string | null;
   refetch: () => Promise<void>;
+  invalidate: () => Promise<void>;
 };
 
 // useSquadsQuery types
@@ -81,6 +82,7 @@ export type UseSquadsQueryResult = {
   isLoading: boolean;
   error: string | null;
   refetch: () => Promise<void>;
+  invalidate: () => Promise<void>;
   addSquad: (name: string) => Promise<Squad>;
   updateSquad: (id: number, newName: string) => Promise<Squad>;
   removeSquad: (id: number) => Promise<void>;

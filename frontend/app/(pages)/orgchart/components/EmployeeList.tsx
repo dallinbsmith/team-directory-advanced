@@ -48,7 +48,6 @@ export default function EmployeeList({
     clearFilters,
   } = useEmployeeList(employees);
 
-  // Group all employees by department for department view (one department per page)
   const allDepartmentsWithEmployees = useMemo(() => {
     const grouped: Record<string, User[]> = {};
     sortedEmployees.forEach((employee) => {
@@ -58,7 +57,6 @@ export default function EmployeeList({
       }
       grouped[dept].push(employee);
     });
-    // Sort departments alphabetically, but put "Unassigned" last
     const sortedKeys = Object.keys(grouped).sort((a, b) => {
       if (a === "Unassigned") return 1;
       if (b === "Unassigned") return -1;
@@ -70,11 +68,9 @@ export default function EmployeeList({
     }));
   }, [sortedEmployees]);
 
-  // For department view: get the current department (one per page)
   const departmentTotalPages = allDepartmentsWithEmployees.length;
   const currentDepartment = allDepartmentsWithEmployees[state.currentPage - 1];
 
-  // Build active filter chips
   const activeFilters = [
     ...state.roleFilters.map((role) => ({
       type: "Role",
@@ -93,7 +89,6 @@ export default function EmployeeList({
     })),
   ];
 
-  // Loading state
   if (isLoading) {
     return (
       <div className="space-y-4 sm:space-y-6">
@@ -112,7 +107,6 @@ export default function EmployeeList({
     );
   }
 
-  // Error state
   if (error) {
     return (
       <div className="bg-red-900/30 border border-red-500/30 rounded-lg p-8 text-center">

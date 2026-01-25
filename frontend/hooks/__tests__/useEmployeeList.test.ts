@@ -7,7 +7,6 @@ import { renderHook, act } from "@testing-library/react";
 import { useEmployeeList, ITEMS_PER_PAGE_OPTIONS } from "../useEmployeeList";
 import { User } from "@/lib/types/user";
 
-// Test fixtures
 const createMockUser = (overrides: Partial<User> = {}): User => ({
   id: 1,
   auth0_id: "auth0|123",

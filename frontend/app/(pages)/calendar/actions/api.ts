@@ -10,8 +10,8 @@ import {
   ResponseStatus,
 } from "../types";
 import { fetchWithProxy, handleResponse } from "@/lib/api";
+import { extractErrorMessage } from "@/lib/api-utils";
 
-// Calendar Events
 export const getCalendarEvents = async (
   start: Date,
   end: Date,
@@ -39,7 +39,6 @@ export const getCalendarEventsWithMetadata = async (
   );
 };
 
-// Tasks
 export const createTask = async (data: CreateTaskRequest): Promise<Task> => {
   const response = await fetchWithProxy("/calendar/tasks", {
     method: "POST",
@@ -68,10 +67,11 @@ export const deleteTask = async (id: number): Promise<void> => {
   const response = await fetchWithProxy(`/calendar/tasks/${id}`, {
     method: "DELETE",
   });
-  if (!response.ok) throw new Error("Failed to delete task");
+  if (!response.ok) {
+    throw new Error(await extractErrorMessage(response, "Failed to delete task"));
+  }
 };
 
-// Meetings
 export const createMeeting = async (
   data: CreateMeetingRequest,
 ): Promise<Meeting> => {
@@ -102,7 +102,9 @@ export const deleteMeeting = async (id: number): Promise<void> => {
   const response = await fetchWithProxy(`/calendar/meetings/${id}`, {
     method: "DELETE",
   });
-  if (!response.ok) throw new Error("Failed to delete meeting");
+  if (!response.ok) {
+    throw new Error(await extractErrorMessage(response, "Failed to delete meeting"));
+  }
 };
 
 export const respondToMeeting = async (
@@ -113,5 +115,7 @@ export const respondToMeeting = async (
     method: "POST",
     body: JSON.stringify({ response }),
   });
-  if (!res.ok) throw new Error("Failed to respond to meeting");
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, "Failed to respond to meeting"));
+  }
 };

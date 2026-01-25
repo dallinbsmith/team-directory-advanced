@@ -11,7 +11,6 @@ import ManageDepartmentsModal from "../ManageDepartmentsModal";
 import * as api from "@/lib/api";
 import { User } from "@/lib/types/user";
 
-// Mock the hooks
 jest.mock("@/providers/OrganizationProvider", () => ({
   useOrganization: jest.fn(),
 }));
@@ -40,7 +39,6 @@ const mockUseRenameDepartment = useRenameDepartment as jest.MockedFunction<
   typeof useRenameDepartment
 >;
 
-// Mock API
 jest.mock("@/lib/api", () => ({
   getUsersByDepartment: jest.fn(),
 }));
@@ -49,14 +47,12 @@ const mockGetUsersByDepartment =
     typeof api.getUsersByDepartment
   >;
 
-// Mock Avatar component
 jest.mock("@/components/ui/Avatar", () => {
   return function MockAvatar() {
     return <div data-testid="avatar">Avatar</div>;
   };
 });
 
-// Mock ConfirmModal
 jest.mock("@/components", () => ({
   ...jest.requireActual("@/components"),
   ConfirmModal: ({
@@ -84,7 +80,6 @@ jest.mock("@/components", () => ({
   },
 }));
 
-// Test fixtures
 const mockDepartments = ["Engineering", "Product", "Design"];
 
 const createMockUser = (overrides: Partial<User> = {}): User => ({
@@ -118,7 +113,6 @@ const mockUsers: User[] = [
   }),
 ];
 
-// Create QueryClient for tests
 const createTestQueryClient = () =>
   new QueryClient({
     defaultOptions: {

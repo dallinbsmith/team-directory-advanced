@@ -85,7 +85,6 @@ export const OrgChartPageClient = ({
   } | null>(null);
   const [showSidebar, setShowSidebar] = useState(true);
 
-  // Auto-expand all nodes
   const [expandedNodes, setExpandedNodes] = useState<Set<number>>(() => {
     const allNodeIds = new Set<number>();
     const collectIds = (node: OrgTreeNode) => {
@@ -96,7 +95,6 @@ export const OrgChartPageClient = ({
     return allNodeIds;
   });
 
-  // Configure sensors for drag detection
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -105,7 +103,6 @@ export const OrgChartPageClient = ({
     }),
   );
 
-  // Build pending changes map from current draft
   const pendingChanges = new Map<number, DraftChange>();
   if (currentDraft?.changes) {
     currentDraft.changes.forEach((change) => {
@@ -113,7 +110,6 @@ export const OrgChartPageClient = ({
     });
   }
 
-  // Handle drag start
   const handleDragStart = (event: DragStartEvent) => {
     const { active } = event;
     if (active.data.current?.user) {
@@ -121,7 +117,6 @@ export const OrgChartPageClient = ({
     }
   };
 
-  // Handle drag end
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveUser(null);
@@ -137,7 +132,6 @@ export const OrgChartPageClient = ({
     await handleMoveEmployee(draggedUser.id, targetSupervisor.id);
   };
 
-  // Create a new draft
   const handleCreateDraft = async (name: string) => {
     setActionLoading(true);
     startTransition(async () => {
@@ -152,7 +146,6 @@ export const OrgChartPageClient = ({
     });
   };
 
-  // Select a draft
   const handleSelectDraft = async (draft: OrgChartDraft | null) => {
     if (!draft) {
       setCurrentDraft(null);
@@ -170,17 +163,14 @@ export const OrgChartPageClient = ({
     }
   };
 
-  // Delete a draft - show confirmation modal
   const handleDeleteDraft = (id: number) => {
     setConfirmAction({ type: "delete", id });
   };
 
-  // Publish a draft - show confirmation modal
   const handlePublish = (id: number) => {
     setConfirmAction({ type: "publish", id });
   };
 
-  // Execute the confirmed action
   const handleConfirmAction = async () => {
     if (!confirmAction) return;
 
@@ -202,7 +192,6 @@ export const OrgChartPageClient = ({
       } else if (type === "publish") {
         const result = await publishDraftAction(id);
         if (result.success) {
-          // Refresh data after successful publish
           const [treeResult, draftsList] = await Promise.all([
             getOrgTree(),
             getOrgChartDrafts(),
@@ -220,7 +209,6 @@ export const OrgChartPageClient = ({
     });
   };
 
-  // Add a change (move employee)
   const handleMoveEmployee = async (
     userId: number,
     newSupervisorId: number,
@@ -246,7 +234,6 @@ export const OrgChartPageClient = ({
     });
   };
 
-  // Remove a change
   const handleRemoveChange = async (userId: number) => {
     if (!currentDraft) return;
 
@@ -263,7 +250,6 @@ export const OrgChartPageClient = ({
     });
   };
 
-  // Handle department, squad, and role change
   const handleDepartmentAndSquadChange = async (
     userId: number,
     newDepartment: string,
@@ -300,7 +286,6 @@ export const OrgChartPageClient = ({
     });
   };
 
-  // Collect all users from org trees
   const allUsers = useMemo(() => {
     const users: User[] = [];
     const collectUsers = (node: OrgTreeNode) => {
@@ -311,7 +296,6 @@ export const OrgChartPageClient = ({
     return users;
   }, [orgTrees]);
 
-  // Toggle expand/collapse
   const toggleExpand = (userId: number) => {
     setExpandedNodes((prev) => {
       const next = new Set(prev);
@@ -324,7 +308,6 @@ export const OrgChartPageClient = ({
     });
   };
 
-  // Refresh departments list from API
   const refreshDepartments = async () => {
     try {
       const departments = await getDepartments();

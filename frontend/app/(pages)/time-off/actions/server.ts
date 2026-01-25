@@ -1,95 +1,34 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import {
   TimeOffRequest,
   CreateTimeOffRequest,
   ReviewTimeOffRequest,
 } from "../types";
 import {
-  ActionResult,
-  authPost,
-  authPut,
-  authDelete,
-  extractErrorMessage,
-  success,
-  failure,
-} from "@/lib/server-actions";
+  createPostAction,
+  createPutAction,
+  createDeleteAction,
+} from "@/lib/action-factory";
 
-export const createTimeOffRequestAction = async (
-  data: CreateTimeOffRequest,
-): Promise<ActionResult<TimeOffRequest>> => {
-  try {
-    const res = await authPost("/api/time-off", data);
+const timeOffPaths = ["/time-off", "/"];
 
-    if (!res.ok) {
-      const error = await extractErrorMessage(
-        res,
-        "Failed to create time off request",
-      );
-      return failure(error);
-    }
+export const createTimeOffRequestAction = createPostAction<
+  CreateTimeOffRequest,
+  TimeOffRequest
+>("/api/time-off", "Failed to create time off request", timeOffPaths);
 
-    const request = await res.json();
-    revalidatePath("/time-off");
-    revalidatePath("/");
-    return success(request);
-  } catch (e) {
-    console.error("createTimeOffRequestAction error:", e);
-    return failure(
-      e instanceof Error ? e.message : "Failed to create time off request",
-    );
-  }
-};
+export const cancelTimeOffRequestAction = createDeleteAction(
+  "/api/time-off/:id",
+  "Failed to cancel time off request",
+  timeOffPaths,
+);
 
-export const cancelTimeOffRequestAction = async (
-  id: number,
-): Promise<ActionResult<void>> => {
-  try {
-    const res = await authDelete(`/api/time-off/${id}`);
-
-    if (!res.ok) {
-      const error = await extractErrorMessage(
-        res,
-        "Failed to cancel time off request",
-      );
-      return failure(error);
-    }
-
-    revalidatePath("/time-off");
-    revalidatePath("/");
-    return success(undefined);
-  } catch (e) {
-    console.error("cancelTimeOffRequestAction error:", e);
-    return failure(
-      e instanceof Error ? e.message : "Failed to cancel time off request",
-    );
-  }
-};
-
-export const reviewTimeOffRequestAction = async (
-  id: number,
-  review: ReviewTimeOffRequest,
-): Promise<ActionResult<TimeOffRequest>> => {
-  try {
-    const res = await authPut(`/api/time-off/${id}/review`, review);
-
-    if (!res.ok) {
-      const error = await extractErrorMessage(
-        res,
-        "Failed to review time off request",
-      );
-      return failure(error);
-    }
-
-    const request = await res.json();
-    revalidatePath("/time-off");
-    revalidatePath("/");
-    return success(request);
-  } catch (e) {
-    console.error("reviewTimeOffRequestAction error:", e);
-    return failure(
-      e instanceof Error ? e.message : "Failed to review time off request",
-    );
-  }
-};
+export const reviewTimeOffRequestAction = createPutAction<
+  ReviewTimeOffRequest,
+  TimeOffRequest
+>(
+  "/api/time-off/:id/review",
+  "Failed to review time off request",
+  timeOffPaths,
+);

@@ -7,7 +7,6 @@ import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import ImpersonationBanner from "../ImpersonationBanner";
 
-// Mock the ImpersonationProvider
 const mockEndImpersonation = jest.fn();
 let mockImpersonationState = {
   isImpersonating: false,

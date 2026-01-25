@@ -7,7 +7,6 @@ import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { ErrorBoundary, QueryErrorFallback } from "../ErrorBoundary";
 
-// Component that throws an error
 const ThrowError = ({ shouldThrow = true }: { shouldThrow?: boolean }) => {
   if (shouldThrow) {
     throw new Error("Test error message");
@@ -15,7 +14,6 @@ const ThrowError = ({ shouldThrow = true }: { shouldThrow?: boolean }) => {
   return <div data-testid="child-content">Child content</div>;
 };
 
-// Suppress console.error during tests for cleaner output
 const originalConsoleError = console.error;
 
 describe("ErrorBoundary", () => {

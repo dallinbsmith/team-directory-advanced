@@ -2,6 +2,13 @@ import { User, Squad } from "@/lib/types/user";
 import { TimeOffRequest } from "@/app/(pages)/time-off/types";
 import { TeamTask } from "@/features/jira/utils/types";
 
+export type TeamsPageClientProps = {
+  initialCurrentUser?: User;
+  initialSquads?: Squad[];
+  initialDepartments?: string[];
+  initialAllUsers?: User[];
+};
+
 export type SelectionType = "squad" | "department";
 
 export type TeamSelection = {

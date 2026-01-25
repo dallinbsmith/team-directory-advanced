@@ -1,11 +1,40 @@
-import { Suspense } from "react";
+import {
+  getCurrentUserServer,
+  getSquadsServer,
+  getDepartmentsServer,
+  getAllUsersServer,
+} from "@/lib/server-api";
 import TeamsPageClient from "./TeamsPageClient";
-import { FullPageSpinner } from "@/components";
 
-export default function TeamsPage() {
+export default async function TeamsPage() {
+  const currentUser = await getCurrentUserServer();
+
+  const isSupervisorOrAdmin =
+    currentUser.role === "admin" || currentUser.role === "supervisor";
+
+  if (!isSupervisorOrAdmin) {
+    return (
+      <TeamsPageClient
+        initialCurrentUser={currentUser}
+        initialSquads={[]}
+        initialDepartments={[]}
+        initialAllUsers={[]}
+      />
+    );
+  }
+
+  const [squads, departments, allUsers] = await Promise.all([
+    getSquadsServer(),
+    getDepartmentsServer(),
+    getAllUsersServer(),
+  ]);
+
   return (
-    <Suspense fallback={<FullPageSpinner />}>
-      <TeamsPageClient />
-    </Suspense>
+    <TeamsPageClient
+      initialCurrentUser={currentUser}
+      initialSquads={squads}
+      initialDepartments={departments}
+      initialAllUsers={allUsers}
+    />
   );
 }

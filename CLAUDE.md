@@ -5,11 +5,27 @@ This document captures the coding standards and best practices for this codebase
 ## Code Style
 
 ### Comments
-- **No JSX comments** - Do not add comments like `{/* Header */}` or `{/* Content */}` to describe UI sections
-- **Comments are for complexity only** - Only add comments to explain genuinely complex logic that isn't self-evident from the code
-- **Use sparingly** - If you need a comment, consider if the code could be refactored to be self-documenting instead
-- **No section dividers** - Avoid `// ============` style dividers or file header comments
-- **No JSDoc for obvious functions** - Don't document what the function name already tells you
+**Default: No comments.** Code should be self-documenting through clear naming.
+
+**Never add comments that:**
+- Label state variables: `// Department selection state`, `// Edit mode`, `// Pagination`
+- Label sections of code: `// Queries`, `// Mutations`, `// Helpers`, `// Component prop types`
+- Label exported functions: `// Draggable employee card`, `// Recursive tree renderer`
+- Describe what code does: `// Filter tasks by team`, `// Sort alphabetically`, `// Collect all users from org trees`
+- Describe obvious conditionals: `// Only fetch if admin and connected`, `// Check if user is admin`
+- Explain standard operations: `// Validate file type`, `// Sanitize department input`, `// Compare squad IDs`
+- Narrate data flow: `// Refresh data after successful publish`, `// Notify parent component`
+- Describe hook behavior: `// Auto-switch to changes tab when first change is made`
+- Use JSX section markers: `{/* Header */}`, `{/* Drafts Tab */}`
+- Add file headers or section dividers: `// ============`
+
+**Only add comments when:**
+- Explaining non-obvious security decisions (CSRF token handling, auth flows)
+- Documenting complex algorithms that can't be simplified
+- Warning about gotchas or edge cases that aren't apparent from reading the code
+- Required eslint-disable with explanation
+
+**If you're tempted to write a comment, first ask:** Can I rename a variable or extract a function to make this clear instead?
 
 ### Functions
 - **Arrow functions over function declarations** - Use `const fn = () => {}` instead of `function fn() {}`

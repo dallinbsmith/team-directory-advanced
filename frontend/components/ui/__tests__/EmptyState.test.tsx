@@ -8,7 +8,6 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { EmptyState, NoResults } from "../EmptyState";
 import { Calendar, Plus } from "lucide-react";
 
-// Mock the Button component
 jest.mock("../Button", () => ({
   Button: ({
     children,

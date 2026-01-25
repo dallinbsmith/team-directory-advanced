@@ -92,12 +92,10 @@ export default function TeamMembersWidget({
     [allUsers, selectionType, selectedId],
   );
 
-  // Reset to page 1 when selection changes
   useEffect(() => {
     setCurrentPage(1);
   }, [selectionType, selectedId]);
 
-  // Sort members: supervisors first, then by name
   const sortedMembers = useMemo(() => {
     return [...members].sort((a, b) => {
       if (a.role === "supervisor" && b.role !== "supervisor") return -1;
@@ -108,7 +106,6 @@ export default function TeamMembersWidget({
     });
   }, [members]);
 
-  // Pagination
   const totalPages = Math.ceil(sortedMembers.length / PAGINATION.TEAM_MEMBERS);
   const paginatedMembers = useMemo(() => {
     const startIndex = (currentPage - 1) * PAGINATION.TEAM_MEMBERS;

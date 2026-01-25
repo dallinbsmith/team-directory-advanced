@@ -17,14 +17,13 @@ export type { ModalType, CalendarPageClientProps } from "./types";
 
 export const CalendarPageClient = ({
   initialCurrentUser,
+  initialEvents,
 }: CalendarPageClientProps) => {
-  // Use provider for impersonation support, fall back to initial server data
   const {
     currentUser,
     effectiveIsSupervisorOrAdmin: providerIsSupervisorOrAdmin,
   } = useCurrentUser();
 
-  // Use provider value if available (handles impersonation), otherwise compute from initial data
   const effectiveIsSupervisorOrAdmin = currentUser
     ? providerIsSupervisorOrAdmin
     : initialCurrentUser.role === "supervisor" ||
@@ -33,7 +32,6 @@ export const CalendarPageClient = ({
   const [activeModal, setActiveModal] = useState<ModalType>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
-  // State for viewing specific items
   const [viewTaskId, setViewTaskId] = useState<number | null>(null);
   const [viewMeetingId, setViewMeetingId] = useState<number | null>(null);
   const [viewTimeOffId, setViewTimeOffId] = useState<number | null>(null);
@@ -91,6 +89,7 @@ export const CalendarPageClient = ({
         onViewTask={handleViewTask}
         onViewMeeting={handleViewMeeting}
         onViewTimeOff={handleViewTimeOff}
+        initialEvents={initialEvents}
       />
 
       <CreateTaskModal

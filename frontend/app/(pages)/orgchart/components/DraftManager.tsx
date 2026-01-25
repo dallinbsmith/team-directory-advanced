@@ -175,7 +175,6 @@ export default function DraftManager({
   const changes = currentDraft?.changes || [];
   const hasChanges = changes.length > 0;
 
-  // Build user lookup map for supervisor names
   const userMap = new Map(allUsers.map((u) => [u.id, u]));
 
   const getSupervisorName = (id?: number | null): string | null => {
@@ -184,14 +183,12 @@ export default function DraftManager({
     return user ? `${user.first_name} ${user.last_name}` : `User #${id}`;
   };
 
-  // Auto-switch to changes tab when first change is made
   useEffect(() => {
     if (hasChanges && activeTab === "drafts") {
       setActiveTab("changes");
     }
   }, [hasChanges, activeTab]);
 
-  // Switch back to drafts tab when no draft is selected
   useEffect(() => {
     if (!currentDraft && activeTab === "changes") {
       setActiveTab("drafts");
@@ -268,7 +265,6 @@ export default function DraftManager({
               </p>
             ) : (
               activeDrafts.map((draft) => {
-                // Use currentDraft's changes count if this is the selected draft (more up-to-date)
                 const changesCount =
                   currentDraft?.id === draft.id
                     ? currentDraft.changes?.length || 0

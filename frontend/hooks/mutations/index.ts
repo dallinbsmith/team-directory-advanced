@@ -1,4 +1,3 @@
-// Employee Mutations
 export {
   useUpdateEmployee,
   useDeactivateEmployee,
@@ -9,7 +8,6 @@ export type {
   UseDeactivateEmployeeOptions,
 } from "./useEmployeeMutations";
 
-// Department Mutations
 export {
   useCreateDepartment,
   useDeleteDepartment,

@@ -1,13 +1,8 @@
-/**
- * Tests for components/filters/SearchableFilterList.tsx
- */
-
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import SearchableFilterList from "../SearchableFilterList";
 
-// Mock the debounce hook to make tests synchronous
 jest.mock("@restart/hooks/useDebouncedValue", () => ({
   __esModule: true,
   default: (value: string) => value, // Return value immediately without debounce

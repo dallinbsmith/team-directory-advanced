@@ -16,7 +16,6 @@ import {
 } from "./types";
 import { refetchQueries, queryKeyGroups } from "@/lib/query-utils";
 
-// Query keys for this feature
 export const timeOffKeys = {
   all: ["timeOff"] as const,
   my: (status?: TimeOffStatus) => ["timeOff", "my", status ?? "all"] as const,
@@ -25,7 +24,6 @@ export const timeOffKeys = {
   detail: (id: number) => ["timeOff", id] as const,
 };
 
-// Queries
 export const useMyTimeOffRequests = (status?: TimeOffStatus) => {
   return useQuery({
     queryKey: timeOffKeys.my(status),
@@ -47,14 +45,12 @@ export const useTeamTimeOff = () => {
   });
 };
 
-// Mutations
 export const useCreateTimeOffRequest = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (data: CreateTimeOffRequest) => createTimeOffRequest(data),
     onSuccess: async () => {
-      // Force refetch all time-off and calendar queries
       await refetchQueries(queryClient, queryKeyGroups.timeOffRelated());
     },
   });
@@ -66,7 +62,6 @@ export const useCancelTimeOffRequest = () => {
   return useMutation({
     mutationFn: (id: number) => cancelTimeOffRequest(id),
     onSuccess: async () => {
-      // Force refetch all time-off and calendar queries
       await refetchQueries(queryClient, queryKeyGroups.timeOffRelated());
     },
   });
@@ -84,7 +79,6 @@ export const useReviewTimeOffRequest = () => {
       review: ReviewTimeOffRequest;
     }) => reviewTimeOffRequest(id, review),
     onSuccess: async () => {
-      // Force refetch all time-off and calendar queries
       await refetchQueries(queryClient, queryKeyGroups.timeOffRelated());
     },
   });

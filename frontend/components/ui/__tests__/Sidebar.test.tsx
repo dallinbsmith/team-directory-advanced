@@ -7,7 +7,6 @@ import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import Sidebar from "../Sidebar";
 
-// Mock next/link
 jest.mock("next/link", () => {
   return function MockLink({
     href,
@@ -28,13 +27,11 @@ jest.mock("next/link", () => {
   };
 });
 
-// Mock next/navigation
 let mockPathname = "/";
 jest.mock("next/navigation", () => ({
   usePathname: () => mockPathname,
 }));
 
-// Mock Avatar component
 jest.mock("../Avatar", () => {
   return function MockAvatar({
     firstName,
