@@ -5,24 +5,24 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/smith-dallin/manager-dashboard/internal/database/dbx"
 	"github.com/smith-dallin/manager-dashboard/internal/models"
 )
 
 // DepartmentRepository handles database operations for departments
 type DepartmentRepository struct {
-	pool *pgxpool.Pool
+	db dbx.DB
 }
 
 // NewDepartmentRepository creates a new department repository
-func NewDepartmentRepository(pool *pgxpool.Pool) *DepartmentRepository {
-	return &DepartmentRepository{pool: pool}
+func NewDepartmentRepository(db dbx.DB) *DepartmentRepository {
+	return &DepartmentRepository{db: db}
 }
 
 // GetAll retrieves all departments ordered by name
 func (r *DepartmentRepository) GetAll(ctx context.Context) ([]models.Department, error) {
 	query := `SELECT id, name, created_at, updated_at FROM departments ORDER BY name`
-	rows, err := r.pool.Query(ctx, query)
+	rows, err := r.db.Query(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get departments: %w", err)
 	}
@@ -43,7 +43,7 @@ func (r *DepartmentRepository) GetAll(ctx context.Context) ([]models.Department,
 // GetAllNames retrieves all department names ordered alphabetically
 func (r *DepartmentRepository) GetAllNames(ctx context.Context) ([]string, error) {
 	query := `SELECT name FROM departments ORDER BY name`
-	rows, err := r.pool.Query(ctx, query)
+	rows, err := r.db.Query(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get department names: %w", err)
 	}
@@ -64,7 +64,7 @@ func (r *DepartmentRepository) GetAllNames(ctx context.Context) ([]string, error
 func (r *DepartmentRepository) GetByID(ctx context.Context, id int64) (*models.Department, error) {
 	query := `SELECT id, name, created_at, updated_at FROM departments WHERE id = $1`
 	var dept models.Department
-	err := r.pool.QueryRow(ctx, query, id).Scan(&dept.ID, &dept.Name, &dept.CreatedAt, &dept.UpdatedAt)
+	err := r.db.QueryRow(ctx, query, id).Scan(&dept.ID, &dept.Name, &dept.CreatedAt, &dept.UpdatedAt)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get department by ID: %w", err)
 	}
@@ -75,7 +75,7 @@ func (r *DepartmentRepository) GetByID(ctx context.Context, id int64) (*models.D
 func (r *DepartmentRepository) GetByName(ctx context.Context, name string) (*models.Department, error) {
 	query := `SELECT id, name, created_at, updated_at FROM departments WHERE name = $1`
 	var dept models.Department
-	err := r.pool.QueryRow(ctx, query, name).Scan(&dept.ID, &dept.Name, &dept.CreatedAt, &dept.UpdatedAt)
+	err := r.db.QueryRow(ctx, query, name).Scan(&dept.ID, &dept.Name, &dept.CreatedAt, &dept.UpdatedAt)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get department by name: %w", err)
 	}
@@ -86,7 +86,7 @@ func (r *DepartmentRepository) GetByName(ctx context.Context, name string) (*mod
 func (r *DepartmentRepository) Create(ctx context.Context, name string) (*models.Department, error) {
 	query := `INSERT INTO departments (name) VALUES ($1) RETURNING id, name, created_at, updated_at`
 	var dept models.Department
-	err := r.pool.QueryRow(ctx, query, name).Scan(&dept.ID, &dept.Name, &dept.CreatedAt, &dept.UpdatedAt)
+	err := r.db.QueryRow(ctx, query, name).Scan(&dept.ID, &dept.Name, &dept.CreatedAt, &dept.UpdatedAt)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create department: %w", err)
 	}
@@ -95,7 +95,7 @@ func (r *DepartmentRepository) Create(ctx context.Context, name string) (*models
 
 // Delete removes a department by name and clears it from all users
 func (r *DepartmentRepository) Delete(ctx context.Context, name string) error {
-	tx, err := r.pool.Begin(ctx)
+	tx, err := r.db.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to begin transaction: %w", err)
 	}
@@ -124,7 +124,7 @@ func (r *DepartmentRepository) Delete(ctx context.Context, name string) error {
 
 // Rename updates the name of a department and updates all users
 func (r *DepartmentRepository) Rename(ctx context.Context, oldName, newName string) error {
-	tx, err := r.pool.Begin(ctx)
+	tx, err := r.db.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to begin transaction: %w", err)
 	}

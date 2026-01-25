@@ -2,19 +2,17 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateUser, deactivateUser } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
 import { refetchQueries, queryKeyGroups } from "@/lib/query-utils";
-import { UpdateUserRequest, User } from "@/shared/types/user";
+import {
+  UpdateEmployeeVariables,
+  UseUpdateEmployeeOptions,
+  UseDeactivateEmployeeOptions,
+} from "./utils/types";
 
-export interface UpdateEmployeeVariables {
-  id: number;
-  data: UpdateUserRequest;
-}
-
-export interface UseUpdateEmployeeOptions {
-  /** Callback when mutation succeeds */
-  onSuccess?: (updatedUser: User) => void;
-  /** Callback when mutation fails */
-  onError?: (error: Error) => void;
-}
+export type {
+  UpdateEmployeeVariables,
+  UseUpdateEmployeeOptions,
+  UseDeactivateEmployeeOptions,
+} from "./utils/types";
 
 /**
  * Hook for updating an employee.
@@ -49,11 +47,6 @@ export const useUpdateEmployee = (options: UseUpdateEmployeeOptions = {}) => {
     },
   });
 };
-
-export interface UseDeactivateEmployeeOptions {
-  onSuccess?: () => void;
-  onError?: (error: Error) => void;
-}
 
 /**
  * Hook for deactivating an employee.

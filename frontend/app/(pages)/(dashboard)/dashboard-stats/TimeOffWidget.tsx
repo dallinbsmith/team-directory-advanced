@@ -10,22 +10,14 @@ import {
   usePendingTimeOffRequests,
   useReviewTimeOffRequest,
   useCancelTimeOffRequest,
-} from "@/app/(pages)/(dashboard)/time-off/hooks";
-import {
-  TimeOffRequest,
-  TIME_OFF_TYPE_LABELS,
-} from "@/app/(pages)/(dashboard)/time-off/types";
-import Avatar from "@/shared/common/Avatar";
-import Pagination from "@/shared/common/Pagination";
+} from "@/app/(pages)/time-off/hooks";
+import { TimeOffRequest, TIME_OFF_TYPE_LABELS } from "@/lib/types";
+import Avatar from "@/components/ui/Avatar";
+import Pagination from "@/components/ui/Pagination";
 import { format, differenceInDays, isAfter, startOfDay } from "date-fns";
 import { PAGINATION } from "@/lib/constants";
 import { ErrorAlert } from "@/components/ui/ErrorAlert";
-
-type TabType = "upcoming" | "pending";
-
-interface TimeOffWidgetProps {
-  animate?: boolean;
-}
+import { TabType, TimeOffWidgetProps } from "./types";
 
 export default function TimeOffWidget({ animate = true }: TimeOffWidgetProps) {
   const { currentUser } = useCurrentUser();

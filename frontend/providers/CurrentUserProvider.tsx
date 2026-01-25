@@ -2,33 +2,20 @@
 
 import { createContext, useContext, ReactNode, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useUser } from "@auth0/nextjs-auth0/client";
+import { useAuth } from "@/hooks/useAuth";
 import { useCurrentUserQuery } from "@/hooks";
 import { useImpersonation } from "./ImpersonationProvider";
 import { getUserById } from "@/lib/api";
-import { User } from "@/shared/types/user";
+import { User } from "@/lib/types/user";
 import { STALE_TIMES, asyncNoop } from "@/lib/constants";
-
-interface CurrentUserContextType {
-  currentUser: User | null;
-  realUser: User | null;
-  loading: boolean;
-  error: string | null;
-  isAdmin: boolean;
-  isSupervisor: boolean;
-  isSupervisorOrAdmin: boolean;
-  effectiveIsSupervisorOrAdmin: boolean;
-  isImpersonating: boolean;
-  refetch: () => Promise<void>;
-}
+import { CurrentUserContextType } from "./utils/types";
 
 const CurrentUserContext = createContext<CurrentUserContextType | undefined>(
   undefined,
 );
 
 export const CurrentUserProvider = ({ children }: { children: ReactNode }) => {
-  const { user: auth0User, isLoading: authLoading } = useUser();
-  const isAuthenticated = !!auth0User && !authLoading;
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
 
   const {
     impersonatedUserId,
@@ -52,7 +39,7 @@ export const CurrentUserProvider = ({ children }: { children: ReactNode }) => {
       queryKey: ["impersonatedUser", impersonatedUserId],
       queryFn: () => getUserById(impersonatedUserId!),
       enabled:
-        isAuthenticated && impersonatedUserId !== null && !impersonatedUser,
+        isAuthenticated && !authLoading && impersonatedUserId !== null && !impersonatedUser,
       staleTime: STALE_TIMES.STANDARD,
     });
 
@@ -77,7 +64,7 @@ export const CurrentUserProvider = ({ children }: { children: ReactNode }) => {
   const value: CurrentUserContextType = {
     currentUser: effectiveUser,
     realUser,
-    loading: isLoading || (isImpersonating && impersonatedUserLoading),
+    loading: authLoading || isLoading || (isImpersonating && impersonatedUserLoading),
     error,
     isAdmin,
     isSupervisor,

@@ -8,18 +8,10 @@ import {
   useCallback,
   ReactNode,
 } from "react";
-import { User } from "@/shared/types/user";
+import { User } from "@/lib/types/user";
+import { ImpersonationContextType } from "./utils/types";
 
 const IMPERSONATION_STORAGE_KEY = "impersonation_user_id";
-
-interface ImpersonationContextType {
-  impersonatedUser: User | null;
-  isImpersonating: boolean;
-  startImpersonation: (user: User) => void;
-  endImpersonation: () => void;
-  impersonatedUserId: number | null;
-  setImpersonatedUser: (user: User | null) => void;
-}
 
 const ImpersonationContext = createContext<
   ImpersonationContextType | undefined

@@ -7,8 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/smith-dallin/manager-dashboard/internal/database/dbx"
 	"github.com/smith-dallin/manager-dashboard/internal/logger"
 	"github.com/smith-dallin/manager-dashboard/internal/models"
 )
@@ -22,35 +21,25 @@ const (
 )
 
 type InvitationRepository struct {
-	pool       *pgxpool.Pool
+	db         dbx.DB
 	expiryDays int
 	logger     *logger.Logger
 }
 
 // NewInvitationRepository creates a new invitation repository
-// expiryDays specifies how many days until an invitation expires (default: 7)
-func NewInvitationRepository(pool *pgxpool.Pool) *InvitationRepository {
-	return &InvitationRepository{
-		pool:       pool,
-		expiryDays: 7,
-		logger:     logger.Default().WithComponent("invitation-repo"),
-	}
-}
-
-// NewInvitationRepositoryWithConfig creates a new invitation repository with custom expiry
-func NewInvitationRepositoryWithConfig(pool *pgxpool.Pool, expiryDays int) *InvitationRepository {
+func NewInvitationRepository(db dbx.DB, expiryDays int) *InvitationRepository {
 	if expiryDays <= 0 {
 		expiryDays = 7
 	}
 	return &InvitationRepository{
-		pool:       pool,
+		db:         db,
 		expiryDays: expiryDays,
 		logger:     logger.Default().WithComponent("invitation-repo"),
 	}
 }
 
 // scanInvitation scans a row into an Invitation struct
-func scanInvitation(row pgx.Row) (*models.Invitation, error) {
+func scanInvitation(row dbx.Row) (*models.Invitation, error) {
 	var inv models.Invitation
 	var department *string
 	err := row.Scan(
@@ -96,7 +85,7 @@ func (r *InvitationRepository) Create(ctx context.Context, req *models.CreateInv
 		VALUES ($1, $2, $3, $4, $5, $6, $7)
 		RETURNING ` + invitationColumns
 
-	inv, err := scanInvitation(r.pool.QueryRow(ctx, query, req.Email, req.Role, department, req.SquadIDs, token, invitedByID, expiresAt))
+	inv, err := scanInvitation(r.db.QueryRow(ctx, query, req.Email, req.Role, department, req.SquadIDs, token, invitedByID, expiresAt))
 	if err != nil {
 		return nil, fmt.Errorf("failed to create invitation: %w", err)
 	}
@@ -107,7 +96,7 @@ func (r *InvitationRepository) Create(ctx context.Context, req *models.CreateInv
 // GetByID retrieves an invitation by ID
 func (r *InvitationRepository) GetByID(ctx context.Context, id int64) (*models.Invitation, error) {
 	query := `SELECT ` + invitationColumns + ` FROM invitations WHERE id = $1`
-	inv, err := scanInvitation(r.pool.QueryRow(ctx, query, id))
+	inv, err := scanInvitation(r.db.QueryRow(ctx, query, id))
 	if err != nil {
 		return nil, fmt.Errorf("failed to get invitation by ID: %w", err)
 	}
@@ -117,7 +106,7 @@ func (r *InvitationRepository) GetByID(ctx context.Context, id int64) (*models.I
 // GetByToken retrieves an invitation by token
 func (r *InvitationRepository) GetByToken(ctx context.Context, token string) (*models.Invitation, error) {
 	query := `SELECT ` + invitationColumns + ` FROM invitations WHERE token = $1`
-	inv, err := scanInvitation(r.pool.QueryRow(ctx, query, token))
+	inv, err := scanInvitation(r.db.QueryRow(ctx, query, token))
 	if err != nil {
 		return nil, fmt.Errorf("failed to get invitation by token: %w", err)
 	}
@@ -129,7 +118,7 @@ func (r *InvitationRepository) GetByEmail(ctx context.Context, email string) (*m
 	query := `SELECT ` + invitationColumns + ` FROM invitations
 		WHERE email = $1 AND status = 'pending' AND expires_at > NOW()
 		ORDER BY created_at DESC LIMIT 1`
-	inv, err := scanInvitation(r.pool.QueryRow(ctx, query, email))
+	inv, err := scanInvitation(r.db.QueryRow(ctx, query, email))
 	if err != nil {
 		return nil, fmt.Errorf("failed to get invitation by email: %w", err)
 	}
@@ -146,7 +135,7 @@ func (r *InvitationRepository) GetAll(ctx context.Context) ([]models.Invitation,
 		JOIN users u ON i.invited_by_id = u.id
 		ORDER BY i.created_at DESC`
 
-	rows, err := r.pool.Query(ctx, query)
+	rows, err := r.db.Query(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get all invitations: %w", err)
 	}
@@ -183,7 +172,7 @@ func (r *InvitationRepository) GetAll(ctx context.Context) ([]models.Invitation,
 // Accept marks an invitation as accepted and creates the user
 func (r *InvitationRepository) Accept(ctx context.Context, token string, auth0ID string, firstName string, lastName string) (*models.User, error) {
 	// Start transaction
-	tx, err := r.pool.Begin(ctx)
+	tx, err := r.db.Begin(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to start transaction: %w", err)
 	}
@@ -192,7 +181,7 @@ func (r *InvitationRepository) Accept(ctx context.Context, token string, auth0ID
 	// Get and validate the invitation (including department and squad_ids)
 	var inv models.Invitation
 	var department *string
-	invQuery := `SELECT id, email, role, department, squad_ids, status, expires_at FROM invitations WHERE token = $1 FOR UPDATE`
+	invQuery := `SELECT id, email, role, department, squad_ids, status, expires_at FROM invitations WHERE token = $1`
 	err = tx.QueryRow(ctx, invQuery, token).Scan(
 		&inv.ID, &inv.Email, &inv.Role, &department, &inv.SquadIDs, &inv.Status, &inv.ExpiresAt,
 	)
@@ -272,7 +261,7 @@ func (r *InvitationRepository) Revoke(ctx context.Context, id int64) error {
 		UPDATE invitations SET status = 'revoked', updated_at = NOW()
 		WHERE id = $1 AND status = 'pending'
 	`
-	result, err := r.pool.Exec(ctx, query, id)
+	result, err := r.db.Exec(ctx, query, id)
 	if err != nil {
 		return fmt.Errorf("failed to revoke invitation: %w", err)
 	}
@@ -288,7 +277,7 @@ func (r *InvitationRepository) ExpirePending(ctx context.Context) error {
 		UPDATE invitations SET status = 'expired', updated_at = NOW()
 		WHERE status = 'pending' AND expires_at < NOW()
 	`
-	_, err := r.pool.Exec(ctx, query)
+	_, err := r.db.Exec(ctx, query)
 	if err != nil {
 		return fmt.Errorf("failed to expire pending invitations: %w", err)
 	}

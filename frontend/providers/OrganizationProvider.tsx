@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, ReactNode, useCallback } from "react";
-import { useUser } from "@auth0/nextjs-auth0/client";
+import { useAuth } from "@/hooks/useAuth";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useEmployeesQuery,
@@ -10,34 +10,17 @@ import {
   useDepartmentsQuery,
 } from "@/hooks";
 import { refetchQueries, queryKeyGroups } from "@/lib/query-utils";
-import { User, Squad } from "@/shared/types/user";
+import { User, Squad } from "@/lib/types/user";
 import { asyncNoop } from "@/lib/constants";
-
-interface OrganizationContextType {
-  employees: User[];
-  employeesLoading: boolean;
-  refetchEmployees: () => Promise<void>;
-  allUsers: User[];
-  allUsersLoading: boolean;
-  refetchAllUsers: () => Promise<void>;
-  squads: Squad[];
-  squadsLoading: boolean;
-  refetchSquads: () => Promise<void>;
-  addSquad: (name: string) => Promise<Squad>;
-  removeSquad: (id: number) => Promise<void>;
-  departments: string[];
-  loading: boolean;
-  refetchAll: () => Promise<void>;
-}
+import { OrganizationContextType } from "./utils/types";
 
 const OrganizationContext = createContext<OrganizationContextType | undefined>(
   undefined,
 );
 
 export const OrganizationProvider = ({ children }: { children: ReactNode }) => {
-  const { user: auth0User, isLoading: authLoading } = useUser();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
-  const isAuthenticated = !!auth0User && !authLoading;
 
   const {
     employees,

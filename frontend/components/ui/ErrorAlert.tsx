@@ -1,18 +1,9 @@
 "use client";
 
-import { ReactNode } from "react";
 import { AlertCircle, AlertTriangle, XCircle, Info, X } from "lucide-react";
+import { AlertVariant, ErrorAlertProps, FormErrorProps } from "./utils/types";
 
-export type AlertVariant = "error" | "warning" | "info" | "success";
-
-export interface ErrorAlertProps {
-  children: ReactNode;
-  variant?: AlertVariant;
-  title?: string;
-  dismissible?: boolean;
-  onDismiss?: () => void;
-  className?: string;
-}
+export type { AlertVariant, ErrorAlertProps, FormErrorProps } from "./utils/types";
 
 const variantStyles: Record<
   AlertVariant,
@@ -109,11 +100,6 @@ export const ErrorAlert = ({
     </div>
   );
 };
-
-export interface FormErrorProps {
-  error?: string | null;
-  className?: string;
-}
 
 export const FormError = ({ error, className = "" }: FormErrorProps) => {
   if (!error) return null;

@@ -1,9 +1,9 @@
-import { auth0 } from "./auth0";
+import { auth0, isLocalDev } from "./auth-wrapper";
 import { NextRequest, NextResponse } from "next/server";
 
 const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:8080";
 
-export interface ProxyOptions {
+export type ProxyOptions = {
   requireAuth?: boolean;
   method?: string;
   backendPath?: string;
@@ -16,6 +16,7 @@ const getToken = async (
   requireAuth: boolean,
 ): Promise<string | null | "error"> => {
   if (!requireAuth) return null;
+  if (isLocalDev) return "local-dev-token";
   try {
     const result = await auth0.getAccessToken();
     return result?.token ?? "error";

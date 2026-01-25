@@ -1,0 +1,163 @@
+# =============================================================================
+# Docker Compose for Local Development with PostgreSQL
+# =============================================================================
+# This configuration mirrors production environment locally for dev/prod parity.
+# Uses the exact same PostgreSQL version as production.
+#
+# Usage:
+#   docker-compose -f docker-compose.dev.yml up
+#
+# Or use the convenience script:
+#   ./scripts/dev-docker.sh
+#
+# First run will:
+#   1. Start PostgreSQL 16
+#   2. Run migrations
+#   3. Seed demo data
+#   4. Start backend with hot reload
+#   5. Start frontend with hot reload
+# =============================================================================
+
+version: '3.8'
+
+services:
+  # PostgreSQL Database (same version as production)
+  postgres:
+    image: postgres:16-alpine
+    container_name: team-dashboard-postgres-dev
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: manager_dashboard
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d manager_dashboard"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # Database Migrations & Seeding
+  migrate:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: team-dashboard-migrate
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@postgres:5432/manager_dashboard?sslmode=disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      sh -c "
+        echo 'Running migrations...' &&
+        /app/migrate -path=/app/migrations -database '$$DATABASE_URL' up &&
+        echo 'Migrations complete!'
+      "
+    volumes:
+      - ./backend:/app/src:ro
+
+  # Seed data (only runs if database is empty)
+  seed:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: team-dashboard-seed
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@postgres:5432/manager_dashboard?sslmode=disable
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command: >
+      sh -c "
+        USER_COUNT=$$(psql $$DATABASE_URL -t -c 'SELECT COUNT(*) FROM users' 2>/dev/null || echo '0') &&
+        if [ \"$$USER_COUNT\" -lt 1 ]; then
+          echo 'Seeding database...' &&
+          /app/seed
+        else
+          echo 'Database already has data, skipping seed'
+        fi
+      "
+
+  # Go Backend with hot reload
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: team-dashboard-backend-dev
+    environment:
+      - PORT=8080
+      - ENVIRONMENT=development
+      - DATABASE_URL=postgres://postgres:postgres@postgres:5432/manager_dashboard?sslmode=disable
+      - FRONTEND_URL=http://localhost:3000
+      - LOG_LEVEL=debug
+      - LOG_FORMAT=text
+      # Auth0 - set these to use real auth, otherwise mock auth is used
+      - AUTH0_DOMAIN=${AUTH0_DOMAIN:-}
+      - AUTH0_AUDIENCE=${AUTH0_AUDIENCE:-}
+      - AUTH0_CLIENT_ID=${AUTH0_CLIENT_ID:-}
+      # Optional integrations
+      - S3_ENABLED=false
+      - JIRA_CLIENT_ID=${JIRA_CLIENT_ID:-}
+      - JIRA_CLIENT_SECRET=${JIRA_CLIENT_SECRET:-}
+    ports:
+      - "8080:8080"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    volumes:
+      - ./backend:/app/src
+      - go_mod_cache:/go/pkg/mod
+      - uploads_dev:/app/uploads
+    command: >
+      sh -c "
+        cd /app/src &&
+        go run cmd/server/main.go
+      "
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  # Next.js Frontend with hot reload
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: team-dashboard-frontend-dev
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://localhost:8080
+      - NEXT_PUBLIC_LOCAL_DEV=true
+      # Auth0 - set these to use real auth
+      - AUTH0_SECRET=${AUTH0_SECRET:-dev-secret-at-least-32-chars-long}
+      - AUTH0_BASE_URL=http://localhost:3000
+      - AUTH0_ISSUER_BASE_URL=${AUTH0_ISSUER_BASE_URL:-}
+      - AUTH0_CLIENT_ID=${AUTH0_CLIENT_ID:-}
+      - AUTH0_CLIENT_SECRET=${AUTH0_CLIENT_SECRET:-}
+      - AUTH0_AUDIENCE=${AUTH0_AUDIENCE:-}
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    command: npm run dev
+    restart: unless-stopped
+
+volumes:
+  postgres_dev_data:
+    name: team-dashboard-postgres-dev
+  go_mod_cache:
+    name: team-dashboard-go-mod
+  uploads_dev:
+    name: team-dashboard-uploads-dev

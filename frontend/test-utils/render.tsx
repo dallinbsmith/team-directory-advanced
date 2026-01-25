@@ -11,7 +11,7 @@ import { createTestQueryClient } from "./query-wrapper";
 /**
  * Options for the custom render function
  */
-interface CustomRenderOptions extends Omit<RenderOptions, "wrapper"> {
+type CustomRenderOptions = Omit<RenderOptions, "wrapper"> & {
   /** Pre-configured QueryClient instance */
   queryClient?: QueryClient;
   /** Initial route path for navigation mocks */
@@ -23,7 +23,7 @@ interface CustomRenderOptions extends Omit<RenderOptions, "wrapper"> {
 /**
  * Extended render result with additional utilities
  */
-interface CustomRenderResult extends RenderResult {
+type CustomRenderResult = RenderResult & {
   queryClient: QueryClient;
 }
 

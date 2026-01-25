@@ -5,8 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/smith-dallin/manager-dashboard/internal/database/dbx"
 	"github.com/smith-dallin/manager-dashboard/internal/models"
 )
 
@@ -21,16 +20,16 @@ const (
 )
 
 type UserRepository struct {
-	pool *pgxpool.Pool
+	db dbx.DB
 }
 
-func NewUserRepository(pool *pgxpool.Pool) *UserRepository {
-	return &UserRepository{pool: pool}
+// NewUserRepository creates a new UserRepository with the given database connection.
+func NewUserRepository(db dbx.DB) *UserRepository {
+	return &UserRepository{db: db}
 }
 
 // scanUser scans a row into a User struct
-// Note: Squads are loaded separately via SquadRepository
-func scanUser(row pgx.Row) (*models.User, error) {
+func scanUser(row dbx.Row) (*models.User, error) {
 	var user models.User
 	err := row.Scan(
 		&user.ID, &user.Auth0ID, &user.Email, &user.FirstName, &user.LastName,
@@ -44,8 +43,7 @@ func scanUser(row pgx.Row) (*models.User, error) {
 }
 
 // scanUserWithJira scans a row into a User struct including Jira fields
-// Note: Squads are loaded separately via SquadRepository
-func scanUserWithJira(row pgx.Row) (*models.User, error) {
+func scanUserWithJira(row dbx.Row) (*models.User, error) {
 	var user models.User
 	err := row.Scan(
 		&user.ID, &user.Auth0ID, &user.Email, &user.FirstName, &user.LastName,
@@ -62,8 +60,7 @@ func scanUserWithJira(row pgx.Row) (*models.User, error) {
 }
 
 // scanUsers scans multiple rows into a slice of Users
-// Note: Squads are loaded separately via SquadRepository
-func scanUsers(rows pgx.Rows) ([]models.User, error) {
+func scanUsers(rows dbx.Rows) ([]models.User, error) {
 	users := []models.User{}
 	for rows.Next() {
 		var user models.User
@@ -82,7 +79,7 @@ func scanUsers(rows pgx.Rows) ([]models.User, error) {
 
 func (r *UserRepository) GetByID(ctx context.Context, id int64) (*models.User, error) {
 	query := `SELECT ` + userColumns + ` FROM users WHERE id = $1`
-	user, err := scanUser(r.pool.QueryRow(ctx, query, id))
+	user, err := scanUser(r.db.QueryRow(ctx, query, id))
 	if err != nil {
 		return nil, fmt.Errorf("failed to get user by ID: %w", err)
 	}
@@ -97,7 +94,7 @@ func (r *UserRepository) GetByIDs(ctx context.Context, ids []int64) ([]models.Us
 	}
 
 	query := `SELECT ` + userColumns + ` FROM users WHERE id = ANY($1)`
-	rows, err := r.pool.Query(ctx, query, ids)
+	rows, err := r.db.Query(ctx, query, ids)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get users by IDs: %w", err)
 	}
@@ -112,7 +109,7 @@ func (r *UserRepository) GetByIDs(ctx context.Context, ids []int64) ([]models.Us
 
 func (r *UserRepository) GetByAuth0ID(ctx context.Context, auth0ID string) (*models.User, error) {
 	query := `SELECT ` + userColumns + ` FROM users WHERE auth0_id = $1`
-	user, err := scanUser(r.pool.QueryRow(ctx, query, auth0ID))
+	user, err := scanUser(r.db.QueryRow(ctx, query, auth0ID))
 	if err != nil {
 		return nil, fmt.Errorf("failed to get user by Auth0 ID: %w", err)
 	}
@@ -121,7 +118,7 @@ func (r *UserRepository) GetByAuth0ID(ctx context.Context, auth0ID string) (*mod
 
 func (r *UserRepository) GetByEmail(ctx context.Context, email string) (*models.User, error) {
 	query := `SELECT ` + userColumns + ` FROM users WHERE email = $1`
-	user, err := scanUser(r.pool.QueryRow(ctx, query, email))
+	user, err := scanUser(r.db.QueryRow(ctx, query, email))
 	if err != nil {
 		return nil, fmt.Errorf("failed to get user by email: %w", err)
 	}
@@ -130,7 +127,7 @@ func (r *UserRepository) GetByEmail(ctx context.Context, email string) (*models.
 
 func (r *UserRepository) GetDirectReportsBySupervisorID(ctx context.Context, supervisorID int64) ([]models.User, error) {
 	query := `SELECT ` + userColumns + ` FROM users WHERE supervisor_id = $1 AND is_active = true ORDER BY last_name, first_name`
-	rows, err := r.pool.Query(ctx, query, supervisorID)
+	rows, err := r.db.Query(ctx, query, supervisorID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get direct reports by supervisor ID: %w", err)
 	}
@@ -145,7 +142,7 @@ func (r *UserRepository) GetDirectReportsBySupervisorID(ctx context.Context, sup
 
 func (r *UserRepository) GetAllSupervisors(ctx context.Context) ([]models.User, error) {
 	query := `SELECT ` + userColumns + ` FROM users WHERE role = 'supervisor' AND is_active = true ORDER BY last_name, first_name`
-	rows, err := r.pool.Query(ctx, query)
+	rows, err := r.db.Query(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get supervisors: %w", err)
 	}
@@ -160,7 +157,7 @@ func (r *UserRepository) GetAllSupervisors(ctx context.Context) ([]models.User, 
 
 func (r *UserRepository) GetAll(ctx context.Context) ([]models.User, error) {
 	query := `SELECT ` + userColumns + ` FROM users WHERE is_active = true ORDER BY role DESC, last_name, first_name`
-	rows, err := r.pool.Query(ctx, query)
+	rows, err := r.db.Query(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get all users: %w", err)
 	}
@@ -180,7 +177,7 @@ func (r *UserRepository) Create(ctx context.Context, req *models.CreateUserReque
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, COALESCE($10, NOW()))
 		RETURNING ` + userColumns
 
-	user, err := scanUser(r.pool.QueryRow(ctx, query,
+	user, err := scanUser(r.db.QueryRow(ctx, query,
 		auth0ID, req.Email, req.FirstName, req.LastName, req.Role,
 		req.Title, req.Department, req.AvatarURL, req.SupervisorID, req.DateStarted,
 	))
@@ -203,7 +200,7 @@ func (r *UserRepository) CreateOrUpdate(ctx context.Context, auth0ID, email, fir
 				updated_at = NOW()
 			WHERE id = $1
 			RETURNING ` + userColumns
-		user, err := scanUser(r.pool.QueryRow(ctx, query, existingByEmail.ID, auth0ID, firstName, lastName))
+		user, err := scanUser(r.db.QueryRow(ctx, query, existingByEmail.ID, auth0ID, firstName, lastName))
 		if err != nil {
 			return nil, fmt.Errorf("failed to update existing user: %w", err)
 		}
@@ -221,7 +218,7 @@ func (r *UserRepository) CreateOrUpdate(ctx context.Context, auth0ID, email, fir
 			updated_at = NOW()
 		RETURNING ` + userColumns
 
-	user, err := scanUser(r.pool.QueryRow(ctx, query, auth0ID, email, firstName, lastName))
+	user, err := scanUser(r.db.QueryRow(ctx, query, auth0ID, email, firstName, lastName))
 	if err != nil {
 		return nil, fmt.Errorf("failed to create or update user: %w", err)
 	}
@@ -242,7 +239,7 @@ func (r *UserRepository) Update(ctx context.Context, id int64, req *models.Updat
 		WHERE id = $1
 		RETURNING ` + userColumns
 
-	user, err := scanUser(r.pool.QueryRow(ctx, query,
+	user, err := scanUser(r.db.QueryRow(ctx, query,
 		id, req.FirstName, req.LastName, req.Title, req.Department,
 		req.SupervisorID, req.AvatarURL,
 	))
@@ -253,7 +250,7 @@ func (r *UserRepository) Update(ctx context.Context, id int64, req *models.Updat
 }
 
 func (r *UserRepository) Delete(ctx context.Context, id int64) error {
-	_, err := r.pool.Exec(ctx, `DELETE FROM users WHERE id = $1`, id)
+	_, err := r.db.Exec(ctx, `DELETE FROM users WHERE id = $1`, id)
 	if err != nil {
 		return fmt.Errorf("failed to delete user: %w", err)
 	}
@@ -263,7 +260,7 @@ func (r *UserRepository) Delete(ctx context.Context, id int64) error {
 // GetWithJiraCredentials returns a user with their Jira credentials
 func (r *UserRepository) GetWithJiraCredentials(ctx context.Context, id int64) (*models.User, error) {
 	query := `SELECT ` + userColumnsWithJira + ` FROM users WHERE id = $1`
-	user, err := scanUserWithJira(r.pool.QueryRow(ctx, query, id))
+	user, err := scanUserWithJira(r.db.QueryRow(ctx, query, id))
 	if err != nil {
 		return nil, fmt.Errorf("failed to get user with Jira credentials: %w", err)
 	}
@@ -280,7 +277,7 @@ func (r *UserRepository) UpdateJiraSettings(ctx context.Context, id int64, req *
 			updated_at = NOW()
 		WHERE id = $1
 	`
-	_, err := r.pool.Exec(ctx, query, id, req.JiraDomain, req.JiraEmail, req.JiraAPIToken)
+	_, err := r.db.Exec(ctx, query, id, req.JiraDomain, req.JiraEmail, req.JiraAPIToken)
 	if err != nil {
 		return fmt.Errorf("failed to update Jira settings: %w", err)
 	}
@@ -302,7 +299,7 @@ func (r *UserRepository) ClearJiraSettings(ctx context.Context, id int64) error 
 			updated_at = NOW()
 		WHERE id = $1
 	`
-	_, err := r.pool.Exec(ctx, query, id)
+	_, err := r.db.Exec(ctx, query, id)
 	if err != nil {
 		return fmt.Errorf("failed to clear Jira settings: %w", err)
 	}
@@ -321,7 +318,7 @@ func (r *UserRepository) SaveJiraOAuthTokens(ctx context.Context, id int64, toke
 			updated_at = NOW()
 		WHERE id = $1
 	`
-	_, err := r.pool.Exec(ctx, query, id, tokens.AccessToken, tokens.RefreshToken, tokens.ExpiresAt, tokens.CloudID, tokens.SiteURL)
+	_, err := r.db.Exec(ctx, query, id, tokens.AccessToken, tokens.RefreshToken, tokens.ExpiresAt, tokens.CloudID, tokens.SiteURL)
 	if err != nil {
 		return fmt.Errorf("failed to save Jira OAuth tokens: %w", err)
 	}
@@ -337,7 +334,7 @@ func (r *UserRepository) UpdateJiraOAuthAccessToken(ctx context.Context, id int6
 			updated_at = NOW()
 		WHERE id = $1
 	`
-	_, err := r.pool.Exec(ctx, query, id, accessToken, expiresAt)
+	_, err := r.db.Exec(ctx, query, id, accessToken, expiresAt)
 	if err != nil {
 		return fmt.Errorf("failed to update Jira access token: %w", err)
 	}
@@ -352,7 +349,7 @@ func (r *UserRepository) UpdateJiraAccountID(ctx context.Context, id int64, jira
 			updated_at = NOW()
 		WHERE id = $1
 	`
-	_, err := r.pool.Exec(ctx, query, id, jiraAccountID)
+	_, err := r.db.Exec(ctx, query, id, jiraAccountID)
 	if err != nil {
 		return fmt.Errorf("failed to update Jira account ID: %w", err)
 	}
@@ -362,7 +359,7 @@ func (r *UserRepository) UpdateJiraAccountID(ctx context.Context, id int64, jira
 // GetByJiraAccountID returns a user by their Jira account ID
 func (r *UserRepository) GetByJiraAccountID(ctx context.Context, jiraAccountID string) (*models.User, error) {
 	query := `SELECT ` + userColumns + ` FROM users WHERE jira_account_id = $1`
-	user, err := scanUser(r.pool.QueryRow(ctx, query, jiraAccountID))
+	user, err := scanUser(r.db.QueryRow(ctx, query, jiraAccountID))
 	if err != nil {
 		return nil, fmt.Errorf("failed to get user by Jira account ID: %w", err)
 	}
@@ -373,7 +370,7 @@ func (r *UserRepository) GetByJiraAccountID(ctx context.Context, jiraAccountID s
 // This method is kept for backward compatibility during migration
 func (r *UserRepository) GetAllSquads(ctx context.Context) ([]string, error) {
 	query := `SELECT name FROM squads ORDER BY name`
-	rows, err := r.pool.Query(ctx, query)
+	rows, err := r.db.Query(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get all squads: %w", err)
 	}
@@ -393,7 +390,7 @@ func (r *UserRepository) GetAllSquads(ctx context.Context) ([]string, error) {
 // GetAllDepartments returns all unique department names from users
 func (r *UserRepository) GetAllDepartments(ctx context.Context) ([]string, error) {
 	query := `SELECT DISTINCT department FROM users WHERE department != '' ORDER BY department`
-	rows, err := r.pool.Query(ctx, query)
+	rows, err := r.db.Query(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get all departments: %w", err)
 	}
@@ -413,7 +410,7 @@ func (r *UserRepository) GetAllDepartments(ctx context.Context) ([]string, error
 // ClearDepartment clears the department field for all users with the given department name
 func (r *UserRepository) ClearDepartment(ctx context.Context, department string) error {
 	query := `UPDATE users SET department = '', updated_at = $1 WHERE department = $2`
-	_, err := r.pool.Exec(ctx, query, time.Now(), department)
+	_, err := r.db.Exec(ctx, query, time.Now(), department)
 	if err != nil {
 		return fmt.Errorf("failed to clear department: %w", err)
 	}
@@ -426,7 +423,7 @@ func (r *UserRepository) ClearDepartment(ctx context.Context, department string)
 // - Unassigns tasks that were assigned to the user
 // - Clears the user's supervisor_id from their direct reports
 func (r *UserRepository) Deactivate(ctx context.Context, userID int64) error {
-	tx, err := r.pool.Begin(ctx)
+	tx, err := r.db.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to begin transaction: %w", err)
 	}
@@ -473,7 +470,7 @@ func (r *UserRepository) Deactivate(ctx context.Context, userID int64) error {
 
 // Reactivate marks a user as active again
 func (r *UserRepository) Reactivate(ctx context.Context, userID int64) error {
-	_, err := r.pool.Exec(ctx, `UPDATE users SET is_active = true, updated_at = $1 WHERE id = $2`, time.Now(), userID)
+	_, err := r.db.Exec(ctx, `UPDATE users SET is_active = true, updated_at = $1 WHERE id = $2`, time.Now(), userID)
 	if err != nil {
 		return fmt.Errorf("failed to reactivate user: %w", err)
 	}
@@ -483,7 +480,7 @@ func (r *UserRepository) Reactivate(ctx context.Context, userID int64) error {
 // RenameDepartment renames a department by updating all users with the old department name to the new name
 func (r *UserRepository) RenameDepartment(ctx context.Context, oldName, newName string) error {
 	query := `UPDATE users SET department = $1, updated_at = $2 WHERE department = $3`
-	_, err := r.pool.Exec(ctx, query, newName, time.Now(), oldName)
+	_, err := r.db.Exec(ctx, query, newName, time.Now(), oldName)
 	if err != nil {
 		return fmt.Errorf("failed to rename department: %w", err)
 	}
@@ -493,7 +490,7 @@ func (r *UserRepository) RenameDepartment(ctx context.Context, oldName, newName 
 // GetUsersByDepartment returns all active users in a specific department
 func (r *UserRepository) GetUsersByDepartment(ctx context.Context, department string) ([]models.User, error) {
 	query := `SELECT ` + userColumns + ` FROM users WHERE department = $1 AND is_active = true ORDER BY last_name, first_name`
-	rows, err := r.pool.Query(ctx, query, department)
+	rows, err := r.db.Query(ctx, query, department)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get users by department: %w", err)
 	}

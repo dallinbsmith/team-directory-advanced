@@ -1,13 +1,15 @@
 import "server-only";
-import { auth0 } from "./auth0";
-import { User, Squad } from "@/shared/types/user";
-import { TimeOffRequest } from "@/app/(pages)/(dashboard)/time-off/types";
-import { JiraSettings, JiraUserWithMapping } from "@/app/(pages)/jira/types";
+import { auth0 } from "./auth-wrapper";
 import {
+  User,
+  Squad,
+  TimeOffRequest,
+  JiraSettings,
+  JiraUserWithMapping,
   OrgTreeNode,
   OrgChartDraft,
-} from "@/app/(pages)/(dashboard)/orgchart/types";
-import { Invitation } from "@/app/(pages)/(dashboard)/admin/invitations/types";
+  Invitation,
+} from "@/lib/types";
 
 const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:8080";
 

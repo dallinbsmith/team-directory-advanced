@@ -1,4 +1,4 @@
-import { User, Squad, UpdateUserRequest } from "@/shared/types/user";
+import { User, Squad, UpdateUserRequest } from "@/lib/types/user";
 import { extractErrorMessage } from "./api-utils";
 
 export {

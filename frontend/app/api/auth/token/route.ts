@@ -1,4 +1,4 @@
-import { auth0 } from "@/lib/auth0";
+import { auth0 } from "@/lib/auth-wrapper";
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 

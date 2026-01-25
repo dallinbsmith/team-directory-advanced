@@ -39,3 +39,8 @@ coverage/
 
 # Go
 backend/tmp/
+
+# Local Development
+data/
+*.db
+backend/uploads/

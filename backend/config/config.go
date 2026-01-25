@@ -16,6 +16,11 @@ type Config struct {
 	FrontendURL    string
 	Environment    string // "development" or "production"
 
+	// Local Development Mode
+	LocalDev     bool   // Enable local development mode (SQLite, mock data)
+	LocalDevAuth bool   // Skip Auth0 authentication in local mode
+	SQLitePath   string // Path to SQLite database file
+
 	// Auth0 Management API Configuration
 	Auth0MgmtClientID     string
 	Auth0MgmtClientSecret string
@@ -112,6 +117,11 @@ func Load() (*Config, error) {
 	s3Enabled := os.Getenv("S3_ENABLED") == "true"
 	env := getEnv("ENVIRONMENT", "development")
 
+	// Default to local dev mode if DATABASE_URL is not set
+	databaseURL := os.Getenv("DATABASE_URL")
+	localDev := os.Getenv("LOCAL_DEV") == "true" || databaseURL == ""
+	localDevAuth := os.Getenv("LOCAL_DEV_AUTH") == "true" || (localDev && os.Getenv("LOCAL_DEV_AUTH") != "false")
+
 	cfg := &Config{
 		Port:           getEnv("PORT", "8080"),
 		DatabaseURL:    os.Getenv("DATABASE_URL"),
@@ -120,6 +130,11 @@ func Load() (*Config, error) {
 		Auth0ClientID:  os.Getenv("AUTH0_CLIENT_ID"),
 		FrontendURL:    getEnv("FRONTEND_URL", "http://localhost:3000"),
 		Environment:    env,
+
+		// Local Development Mode
+		LocalDev:     localDev,
+		LocalDevAuth: localDevAuth,
+		SQLitePath:   getEnv("SQLITE_PATH", "../data/local.db"),
 
 		// Auth0 Management API Configuration
 		Auth0MgmtClientID:     os.Getenv("AUTH0_MGMT_CLIENT_ID"),
@@ -201,6 +216,12 @@ func Load() (*Config, error) {
 
 // Validate checks that all required configuration is present
 func (c *Config) Validate() error {
+	// In local dev mode, skip database URL and Auth0 validation
+	if c.LocalDev {
+		// SQLite path is set by default, no validation needed
+		return nil
+	}
+
 	if c.DatabaseURL == "" {
 		return fmt.Errorf("DATABASE_URL is required")
 	}
@@ -232,6 +253,80 @@ func (c *Config) Validate() error {
 	}
 
 	return nil
+}
+
+// ValidateForProduction performs strict validation for production deployments
+func (c *Config) ValidateForProduction() []string {
+	var warnings []string
+
+	// Check for recommended production settings
+	if !c.S3Enabled {
+		warnings = append(warnings, "S3_ENABLED is false - avatars will be stored locally (not recommended for production)")
+	}
+
+	if !c.IsResendEnabled() {
+		warnings = append(warnings, "RESEND_API_KEY not set - invitation emails will not be sent")
+	}
+
+	if !c.IsAuth0MgmtEnabled() {
+		warnings = append(warnings, "AUTH0_MGMT credentials not set - user provisioning in Auth0 disabled")
+	}
+
+	if !c.IsJiraOAuthEnabled() {
+		warnings = append(warnings, "JIRA credentials not set - Jira integration disabled")
+	}
+
+	if c.LogFormat != "json" {
+		warnings = append(warnings, "LOG_FORMAT is not 'json' - structured logging recommended for production")
+	}
+
+	if c.LogLevel == "debug" {
+		warnings = append(warnings, "LOG_LEVEL is 'debug' - may impact performance in production")
+	}
+
+	return warnings
+}
+
+// Summary returns a safe summary of configuration (no secrets)
+func (c *Config) Summary() map[string]interface{} {
+	return map[string]interface{}{
+		"environment":         c.Environment,
+		"port":                c.Port,
+		"local_dev":           c.LocalDev,
+		"local_dev_auth":      c.LocalDevAuth,
+		"database":            c.getDatabaseSummary(),
+		"auth0_configured":    c.Auth0Domain != "",
+		"auth0_mgmt_enabled":  c.IsAuth0MgmtEnabled(),
+		"s3_enabled":          c.S3Enabled,
+		"s3_bucket":           c.S3Bucket,
+		"resend_enabled":      c.IsResendEnabled(),
+		"jira_oauth_enabled":  c.IsJiraOAuthEnabled(),
+		"log_level":           c.LogLevel,
+		"log_format":          c.LogFormat,
+		"rate_limit_rps":      c.RateLimitRPS,
+		"db_max_conns":        c.DBMaxConns,
+	}
+}
+
+func (c *Config) getDatabaseSummary() string {
+	if c.LocalDev {
+		return "SQLite: " + c.SQLitePath
+	}
+	if c.DatabaseURL == "" {
+		return "not configured"
+	}
+	// Return only host portion for security
+	return "PostgreSQL (configured)"
+}
+
+// IsLocalDev returns true if running in local development mode
+func (c *Config) IsLocalDev() bool {
+	return c.LocalDev
+}
+
+// IsLocalDevAuth returns true if auth should be bypassed in local mode
+func (c *Config) IsLocalDevAuth() bool {
+	return c.LocalDev && c.LocalDevAuth
 }
 
 func getEnv(key, fallback string) string {

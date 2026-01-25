@@ -1,5 +1,5 @@
 import { GraphQLClient, gql } from "graphql-request";
-import { User } from "@/shared/types/user";
+import { User } from "@/lib/types/user";
 
 const getGraphQLProxyURL = (): string => {
   if (typeof window !== "undefined") {
@@ -119,12 +119,12 @@ export const DELETE_EMPLOYEE = gql`
   }
 `;
 
-interface GraphQLSquad {
+type GraphQLSquad = {
   id: string;
   name: string;
 }
 
-interface GraphQLEmployee {
+type GraphQLEmployee = {
   id: string;
   auth0_id: string;
   email: string;
@@ -194,7 +194,7 @@ export const getCurrentUserGraphQL = async (): Promise<User> => {
   return toUser(data.me);
 };
 
-export interface CreateEmployeeInput {
+export type CreateEmployeeInput = {
   email: string;
   first_name: string;
   last_name: string;
@@ -239,7 +239,7 @@ export const createEmployeeGraphQL = async (
   return toUser(data.createEmployee);
 };
 
-export interface UpdateEmployeeInput {
+export type UpdateEmployeeInput = {
   first_name?: string;
   last_name?: string;
   role?: "supervisor" | "employee";

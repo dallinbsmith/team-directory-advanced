@@ -9,7 +9,7 @@ import { useUser } from "@auth0/nextjs-auth0/client";
 import React, { ReactNode } from "react";
 import { useCurrentUserQuery } from "../useCurrentUserQuery";
 import * as api from "@/lib/api";
-import { User } from "@/shared/types/user";
+import { User } from "@/lib/types/user";
 
 // Mock the Auth0 hook
 jest.mock("@auth0/nextjs-auth0/client");

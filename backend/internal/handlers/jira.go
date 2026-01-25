@@ -31,14 +31,15 @@ type JiraHandlers struct {
 	maxUsersPagination   int
 	maxConcurrentAPIReqs int
 	logger               *logger.Logger
+	jiraFactory          *jira.ClientFactory
 }
 
 func NewJiraHandlers(userRepo repository.UserRepository, orgJiraRepo repository.OrgJiraRepository, timeOffRepo repository.TimeOffRepository, oauthService *jira.OAuthService, stateStore oauth.StateStore, frontendURL string, log *logger.Logger) *JiraHandlers {
-	return NewJiraHandlersWithConfig(userRepo, orgJiraRepo, timeOffRepo, oauthService, stateStore, frontendURL, 1000, maxConcurrentJiraRequests, log)
+	return NewJiraHandlersWithConfig(userRepo, orgJiraRepo, timeOffRepo, oauthService, stateStore, frontendURL, 1000, maxConcurrentJiraRequests, log, nil)
 }
 
 // NewJiraHandlersWithConfig creates Jira handlers with custom configuration
-func NewJiraHandlersWithConfig(userRepo repository.UserRepository, orgJiraRepo repository.OrgJiraRepository, timeOffRepo repository.TimeOffRepository, oauthService *jira.OAuthService, stateStore oauth.StateStore, frontendURL string, maxUsersPagination int, maxConcurrentAPIReqs int, log *logger.Logger) *JiraHandlers {
+func NewJiraHandlersWithConfig(userRepo repository.UserRepository, orgJiraRepo repository.OrgJiraRepository, timeOffRepo repository.TimeOffRepository, oauthService *jira.OAuthService, stateStore oauth.StateStore, frontendURL string, maxUsersPagination int, maxConcurrentAPIReqs int, log *logger.Logger, jiraFactory *jira.ClientFactory) *JiraHandlers {
 	if maxUsersPagination <= 0 {
 		maxUsersPagination = 1000
 	}
@@ -55,12 +56,19 @@ func NewJiraHandlersWithConfig(userRepo repository.UserRepository, orgJiraRepo r
 		maxUsersPagination:   maxUsersPagination,
 		maxConcurrentAPIReqs: maxConcurrentAPIReqs,
 		logger:               log.WithComponent("jira_handlers"),
+		jiraFactory:          jiraFactory,
 	}
 }
 
 // getJiraClient gets org-wide Jira settings and returns a Jira client.
 // If the token is expired, it attempts to refresh it automatically.
-func (h *JiraHandlers) getJiraClient(ctx context.Context) (*jira.Client, error) {
+// In local dev mode with a factory, returns a mock client.
+func (h *JiraHandlers) getJiraClient(ctx context.Context) (jira.JiraClient, error) {
+	// In local dev mode, use mock client if factory is configured
+	if h.jiraFactory != nil {
+		return h.jiraFactory.CreateMock(), nil
+	}
+
 	orgSettings, err := h.orgJiraRepo.Get(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get Jira settings: %w", err)
@@ -116,9 +124,12 @@ func (h *JiraHandlers) GetJiraSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// In local dev mode with mock client, treat as configured
+	isConfigured := orgSettings != nil || h.jiraFactory != nil
+
 	response := map[string]interface{}{
 		"oauth_enabled":    h.oauthService != nil,
-		"org_configured":   orgSettings != nil,
+		"org_configured":   isConfigured,
 		"jira_account_id":  currentUser.JiraAccountID,
 	}
 

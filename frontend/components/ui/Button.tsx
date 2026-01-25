@@ -1,28 +1,15 @@
 "use client";
 
-import { forwardRef, ReactNode } from "react";
-import { Loader2, LucideIcon } from "lucide-react";
+import { forwardRef } from "react";
+import { Loader2 } from "lucide-react";
+import {
+  ButtonVariant,
+  ButtonSize,
+  ButtonProps,
+  IconButtonProps,
+} from "./utils/types";
 
-export type ButtonVariant =
-  | "primary"
-  | "secondary"
-  | "danger"
-  | "ghost"
-  | "success";
-export type ButtonSize = "sm" | "md" | "lg";
-
-export interface ButtonProps extends Omit<
-  React.ButtonHTMLAttributes<HTMLButtonElement>,
-  "children"
-> {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
-  loading?: boolean;
-  icon?: LucideIcon;
-  iconAfter?: LucideIcon;
-  children: ReactNode;
-  fullWidth?: boolean;
-}
+export type { ButtonVariant, ButtonSize, ButtonProps, IconButtonProps } from "./utils/types";
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary: "bg-primary-600 hover:bg-primary-700 text-white",
@@ -117,16 +104,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 );
 
 Button.displayName = "Button";
-
-export interface IconButtonProps extends Omit<
-  React.ButtonHTMLAttributes<HTMLButtonElement>,
-  "children"
-> {
-  icon: LucideIcon;
-  variant?: ButtonVariant;
-  size?: ButtonSize;
-  "aria-label": string;
-}
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
   (

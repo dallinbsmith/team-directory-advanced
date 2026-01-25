@@ -4,9 +4,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, ReactNode } from "react";
 import { STALE_TIMES, GC_TIMES } from "@/lib/constants";
 
-interface QueryProviderProps {
+type QueryProviderProps = {
   children: ReactNode;
-}
+};
 
 export const QueryProvider = ({ children }: QueryProviderProps) => {
   const [queryClient] = useState(

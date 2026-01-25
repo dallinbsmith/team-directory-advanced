@@ -5,7 +5,7 @@ import { Search } from "lucide-react";
 import useDebouncedValue from "@restart/hooks/useDebouncedValue";
 import FilterCheckbox from "./FilterCheckbox";
 
-export interface SearchableFilterListProps {
+export type SearchableFilterListProps = {
   items: string[];
   selectedValues: string[];
   onChange: (values: string[]) => void;

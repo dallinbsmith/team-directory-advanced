@@ -15,7 +15,6 @@ export type {
   BadgeVariant,
   BadgeSize,
   RoleBadgeProps,
-  UserRole,
 } from "./StatusBadge";
 
 export { EmptyState, NoResults } from "./EmptyState";
@@ -45,3 +44,17 @@ export type {
 
 export { ToastProvider, useToast } from "./Toast";
 export type { ToastVariant } from "./Toast";
+
+export { default as Avatar } from "./Avatar";
+export type { AvatarSize, AvatarSource, AvatarUrls, AvatarProps } from "./Avatar";
+
+export { default as Pagination } from "./Pagination";
+export type { PaginationProps } from "./Pagination";
+
+export { default as GroupedSection } from "./GroupedSection";
+export type { GroupedSectionProps } from "./GroupedSection";
+
+export { default as Sidebar } from "./Sidebar";
+export type { SidebarProps, SidebarUser } from "./Sidebar";
+
+export { default as ImpersonationBanner } from "./ImpersonationBanner";

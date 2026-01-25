@@ -5,8 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/smith-dallin/manager-dashboard/internal/database/dbx"
 	"github.com/smith-dallin/manager-dashboard/internal/models"
 )
 
@@ -15,15 +14,15 @@ const meetingColumns = `id, title, description, start_time, end_time, created_by
 	recurrence_day_of_month, parent_meeting_id, created_at, updated_at`
 
 type MeetingRepository struct {
-	pool *pgxpool.Pool
+	db dbx.DB
 }
 
-func NewMeetingRepository(pool *pgxpool.Pool) *MeetingRepository {
-	return &MeetingRepository{pool: pool}
+func NewMeetingRepository(db dbx.DB) *MeetingRepository {
+	return &MeetingRepository{db: db}
 }
 
 // scanMeeting scans a row into a Meeting struct
-func scanMeeting(row pgx.Row) (*models.Meeting, error) {
+func scanMeeting(row dbx.Row) (*models.Meeting, error) {
 	var meeting models.Meeting
 	var recurrenceType *string
 	err := row.Scan(
@@ -43,7 +42,7 @@ func scanMeeting(row pgx.Row) (*models.Meeting, error) {
 }
 
 // scanMeetings scans multiple rows into a slice of Meetings
-func scanMeetings(rows pgx.Rows) ([]models.Meeting, error) {
+func scanMeetings(rows dbx.Rows) ([]models.Meeting, error) {
 	var meetings []models.Meeting
 	for rows.Next() {
 		var meeting models.Meeting
@@ -68,7 +67,7 @@ func scanMeetings(rows pgx.Rows) ([]models.Meeting, error) {
 
 // Create creates a new meeting with attendees
 func (r *MeetingRepository) Create(ctx context.Context, req *models.CreateMeetingRequest, createdByID int64) (*models.Meeting, error) {
-	tx, err := r.pool.Begin(ctx)
+	tx, err := r.db.Begin(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to start transaction: %w", err)
 	}
@@ -139,7 +138,7 @@ func (r *MeetingRepository) Create(ctx context.Context, req *models.CreateMeetin
 // GetByID retrieves a meeting by ID with attendees
 func (r *MeetingRepository) GetByID(ctx context.Context, id int64) (*models.Meeting, error) {
 	query := `SELECT ` + meetingColumns + ` FROM meetings WHERE id = $1`
-	meeting, err := scanMeeting(r.pool.QueryRow(ctx, query, id))
+	meeting, err := scanMeeting(r.db.QueryRow(ctx, query, id))
 	if err != nil {
 		return nil, fmt.Errorf("failed to get meeting by ID: %w", err)
 	}
@@ -163,7 +162,7 @@ func (r *MeetingRepository) GetAttendees(ctx context.Context, meetingID int64) (
 		WHERE a.meeting_id = $1
 		ORDER BY u.last_name, u.first_name`
 
-	rows, err := r.pool.Query(ctx, query, meetingID)
+	rows, err := r.db.Query(ctx, query, meetingID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get attendees: %w", err)
 	}
@@ -192,7 +191,7 @@ func (r *MeetingRepository) GetAttendees(ctx context.Context, meetingID int64) (
 
 // Update updates a meeting
 func (r *MeetingRepository) Update(ctx context.Context, id int64, req *models.UpdateMeetingRequest) (*models.Meeting, error) {
-	tx, err := r.pool.Begin(ctx)
+	tx, err := r.db.Begin(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to start transaction: %w", err)
 	}
@@ -274,7 +273,7 @@ func (r *MeetingRepository) Update(ctx context.Context, id int64, req *models.Up
 
 // Delete deletes a meeting
 func (r *MeetingRepository) Delete(ctx context.Context, id int64) error {
-	result, err := r.pool.Exec(ctx, `DELETE FROM meetings WHERE id = $1`, id)
+	result, err := r.db.Exec(ctx, `DELETE FROM meetings WHERE id = $1`, id)
 	if err != nil {
 		return fmt.Errorf("failed to delete meeting: %w", err)
 	}
@@ -286,7 +285,7 @@ func (r *MeetingRepository) Delete(ctx context.Context, id int64) error {
 
 // RespondToMeeting updates an attendee's response
 func (r *MeetingRepository) RespondToMeeting(ctx context.Context, meetingID int64, userID int64, response models.ResponseStatus) error {
-	result, err := r.pool.Exec(ctx, `
+	result, err := r.db.Exec(ctx, `
 		UPDATE meeting_attendees SET
 			response_status = $3,
 			updated_at = NOW()
@@ -313,7 +312,7 @@ func (r *MeetingRepository) GetByDateRange(ctx context.Context, userID int64, st
 		AND (m.created_by_id = $3 OR a.user_id = $3)
 		ORDER BY m.start_time`
 
-	rows, err := r.pool.Query(ctx, query, start, end, userID)
+	rows, err := r.db.Query(ctx, query, start, end, userID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get meetings by date range: %w", err)
 	}
@@ -343,7 +342,7 @@ func (r *MeetingRepository) GetAllByDateRange(ctx context.Context, start, end ti
 		WHERE start_time >= $1 AND start_time <= $2
 		ORDER BY start_time`
 
-	rows, err := r.pool.Query(ctx, query, start, end)
+	rows, err := r.db.Query(ctx, query, start, end)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get all meetings by date range: %w", err)
 	}
@@ -426,7 +425,7 @@ func (r *MeetingRepository) ExpandRecurringMeetings(meetings []models.Meeting, s
 // IsAttendee checks if a user is an attendee of a meeting
 func (r *MeetingRepository) IsAttendee(ctx context.Context, meetingID, userID int64) (bool, error) {
 	var exists bool
-	err := r.pool.QueryRow(ctx, `
+	err := r.db.QueryRow(ctx, `
 		SELECT EXISTS(SELECT 1 FROM meeting_attendees WHERE meeting_id = $1 AND user_id = $2)
 	`, meetingID, userID).Scan(&exists)
 	if err != nil {

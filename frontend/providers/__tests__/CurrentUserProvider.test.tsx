@@ -13,7 +13,7 @@ import {
   useImpersonation,
 } from "../ImpersonationProvider";
 import { useCurrentUserQuery } from "@/hooks";
-import { User } from "@/shared/types/user";
+import { User } from "@/lib/types/user";
 
 // Mock Auth0
 jest.mock("@auth0/nextjs-auth0/client");

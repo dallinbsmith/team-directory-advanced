@@ -6,7 +6,7 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import TimeOffWidget from "../TimeOffWidget";
-import { TimeOffRequest } from "@/app/(pages)/(dashboard)/time-off/types";
+import { TimeOffRequest } from "@/lib/types";
 
 // Mock next/link
 jest.mock("next/link", () => {
@@ -34,7 +34,7 @@ const mockUsePendingTimeOffRequests = jest.fn();
 const mockUseReviewTimeOffRequest = jest.fn();
 const mockUseCancelTimeOffRequest = jest.fn();
 
-jest.mock("@/app/(pages)/(dashboard)/time-off/hooks", () => ({
+jest.mock("@/app/(pages)/time-off/hooks", () => ({
   useMyTimeOffRequests: (status?: string) => mockUseMyTimeOffRequests(status),
   useTeamTimeOff: () => mockUseTeamTimeOff(),
   usePendingTimeOffRequests: () => mockUsePendingTimeOffRequests(),
@@ -43,7 +43,7 @@ jest.mock("@/app/(pages)/(dashboard)/time-off/hooks", () => ({
 }));
 
 // Mock Avatar
-jest.mock("@/shared/common/Avatar", () => {
+jest.mock("@/components/ui/Avatar", () => {
   return function MockAvatar({
     firstName,
     lastName,
@@ -61,7 +61,7 @@ jest.mock("@/shared/common/Avatar", () => {
 });
 
 // Mock Pagination
-jest.mock("@/shared/common/Pagination", () => {
+jest.mock("@/components/ui/Pagination", () => {
   return function MockPagination({
     currentPage,
     totalPages,

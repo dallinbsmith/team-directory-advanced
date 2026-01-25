@@ -1,32 +1,29 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useUser } from "@auth0/nextjs-auth0/client";
+import { useAuth } from "@/hooks/useAuth";
 import { useCallback } from "react";
 import { getEmployees, getEmployeeGraphQL } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
-import { User } from "@/shared/types/user";
 import { STALE_TIMES } from "@/lib/constants";
+import {
+  UseEmployeesQueryOptions,
+  UseEmployeesQueryResult,
+  UseEmployeeQueryOptions,
+  UseEmployeeQueryResult,
+} from "./utils/types";
 
-export interface UseEmployeesQueryOptions {
-  staleTime?: number;
-  enabled?: boolean;
-}
-
-export interface UseEmployeesQueryResult {
-  employees: User[];
-  isLoading: boolean;
-  error: string | null;
-  refetch: () => Promise<void>;
-  invalidate: () => Promise<void>;
-}
+export type {
+  UseEmployeesQueryOptions,
+  UseEmployeesQueryResult,
+  UseEmployeeQueryOptions,
+  UseEmployeeQueryResult,
+} from "./utils/types";
 
 export const useEmployeesQuery = (
   options: UseEmployeesQueryOptions = {},
 ): UseEmployeesQueryResult => {
   const { staleTime = STALE_TIMES.STANDARD } = options;
-  const { user: auth0User, isLoading: authLoading } = useUser();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
-
-  const isAuthenticated = !!auth0User && !authLoading;
 
   const {
     data: employees = [],
@@ -63,26 +60,11 @@ export const useEmployeesQuery = (
   };
 };
 
-export interface UseEmployeeQueryOptions {
-  id: number;
-  staleTime?: number;
-  enabled?: boolean;
-}
-
-export interface UseEmployeeQueryResult {
-  employee: User | null;
-  isLoading: boolean;
-  error: string | null;
-  refetch: () => Promise<void>;
-}
-
 export const useEmployeeQuery = (
   options: UseEmployeeQueryOptions,
 ): UseEmployeeQueryResult => {
   const { id, staleTime = STALE_TIMES.STANDARD, enabled = true } = options;
-  const { user: auth0User, isLoading: authLoading } = useUser();
-
-  const isAuthenticated = !!auth0User && !authLoading;
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
 
   const {
     data: employee,

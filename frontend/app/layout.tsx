@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AppProviders } from "@/providers/AppProviders";
 import { manrope } from "@/lib/fonts";
-import "@/shared/globals.css";
+import "@/app/globals.css";
 
 export const metadata: Metadata = {
   title: "Manager Dashboard",

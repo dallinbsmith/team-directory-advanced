@@ -2,14 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { Users, UsersRound, CheckSquare, CalendarDays } from "lucide-react";
-import { User } from "@/shared/types/user";
-import { getMyJiraTasks } from "@/app/(pages)/jira/actions";
-import { getCalendarEvents } from "@/app/(pages)/(dashboard)/calendar/actions";
+import { getMyJiraTasks } from "@/features/jira/actions";
+import { getCalendarEvents } from "@/app/(pages)/calendar/actions";
 import { JIRA_LIMITS, ANIMATION } from "@/lib/constants";
-
-interface StatsCardsProps {
-  employees: User[];
-}
+import { StatsCardsProps } from "./types";
 
 const getWeekBounds = () => {
   const now = new Date();

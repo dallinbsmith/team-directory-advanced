@@ -1,6 +1,7 @@
 "use client";
 
 import { ReactNode } from "react";
+import { Role } from "@/lib/types/user";
 
 export type BadgeVariant =
   | "default"
@@ -125,21 +126,19 @@ export const StatusBadge = ({
  *
  * A specialized badge for user roles.
  */
-export type UserRole = "admin" | "supervisor" | "employee";
-
 export interface RoleBadgeProps {
-  role: UserRole;
+  role: Role;
   size?: BadgeSize;
   className?: string;
 }
 
-const roleVariants: Record<UserRole, BadgeVariant> = {
+const roleVariants: Record<Role, BadgeVariant> = {
   admin: "error",
   supervisor: "info",
   employee: "default",
 };
 
-const roleLabels: Record<UserRole, string> = {
+const roleLabels: Record<Role, string> = {
   admin: "Admin",
   supervisor: "Supervisor",
   employee: "Employee",

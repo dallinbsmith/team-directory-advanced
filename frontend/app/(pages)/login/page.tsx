@@ -3,18 +3,18 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useUser } from "@auth0/nextjs-auth0/client";
+import { useAuth } from "@/hooks/useAuth";
 import { LogIn, Users } from "lucide-react";
 
 export default function LoginPage() {
-  const { user, isLoading } = useUser();
+  const { isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!isLoading && user) {
+    if (!isLoading && isAuthenticated) {
       router.push("/");
     }
-  }, [user, isLoading, router]);
+  }, [isAuthenticated, isLoading, router]);
 
   if (isLoading) {
     return (
@@ -24,7 +24,7 @@ export default function LoginPage() {
     );
   }
 
-  if (user) {
+  if (isAuthenticated) {
     return null; // Will redirect
   }
 

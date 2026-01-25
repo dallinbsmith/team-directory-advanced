@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { auth0 } from "./lib/auth0";
+import { auth0, isLocalDev } from "./lib/auth-wrapper";
 
 // Routes that require authentication
 const protectedRoutes = [
@@ -14,6 +14,11 @@ const protectedRoutes = [
 ];
 
 export const middleware = async (request: NextRequest) => {
+  // In local dev mode, skip all auth checks
+  if (isLocalDev) {
+    return NextResponse.next();
+  }
+
   // Let Auth0 handle its routes (/auth/login, /auth/logout, /auth/callback, etc.)
   const authResponse = await auth0.middleware(request);
 

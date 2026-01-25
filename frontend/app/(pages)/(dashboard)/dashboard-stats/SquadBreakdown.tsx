@@ -3,28 +3,11 @@
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { UsersRound } from "lucide-react";
-import { User } from "@/shared/types/user";
-import Pagination from "@/shared/common/Pagination";
+import { User } from "@/lib/types/user";
+import Pagination from "@/components/ui/Pagination";
 import { getDepartmentBgColor } from "@/lib/department-colors";
 import { PAGINATION } from "@/lib/constants";
-
-interface SquadBreakdownProps {
-  employees: User[];
-}
-
-interface DepartmentSegment {
-  department: string;
-  count: number;
-  color: string;
-  percentage: number;
-}
-
-interface SquadStat {
-  id: number;
-  name: string;
-  count: number;
-  segments: DepartmentSegment[];
-}
+import { SquadBreakdownProps, SquadStat } from "./types";
 
 const buildSquadStats = (employees: User[]): SquadStat[] => {
   const squadMap: Record<

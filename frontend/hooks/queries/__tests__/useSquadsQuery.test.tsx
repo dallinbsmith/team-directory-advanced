@@ -10,7 +10,7 @@ import React, { ReactNode } from "react";
 import { useSquadsQuery } from "../useSquadsQuery";
 import * as api from "@/lib/api";
 import * as queryUtils from "@/lib/query-utils";
-import { Squad } from "@/shared/types/user";
+import { Squad } from "@/lib/types/user";
 import { queryKeys } from "@/lib/query-keys";
 
 // Mock the Auth0 hook

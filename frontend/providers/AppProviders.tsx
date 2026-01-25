@@ -7,10 +7,7 @@ import { ImpersonationProvider } from "./ImpersonationProvider";
 import { CurrentUserProvider } from "./CurrentUserProvider";
 import { OrganizationProvider } from "./OrganizationProvider";
 import { ToastProvider } from "@/components";
-
-interface AppProvidersProps {
-  children: React.ReactNode;
-}
+import { AppProvidersProps } from "./utils/types";
 
 export const AppProviders = ({ children }: AppProvidersProps) => {
   return (

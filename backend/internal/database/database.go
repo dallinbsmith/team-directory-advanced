@@ -2,18 +2,23 @@ package database
 
 import (
 	"context"
+	"database/sql"
 	"embed"
 	"fmt"
 	"time"
 
 	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database/postgres"
+	"github.com/golang-migrate/migrate/v4/database/sqlite"
 	"github.com/golang-migrate/migrate/v4/source/iofs"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 //go:embed migrations/*.sql
 var migrationsFS embed.FS
+
+//go:embed migrations_sqlite/*.sql
+var migrationsSQLiteFS embed.FS
 
 // PoolConfig contains database connection pool configuration
 type PoolConfig struct {
@@ -154,4 +159,29 @@ func GetMigrationVersion(databaseURL string) (uint, bool, error) {
 	}
 
 	return version, dirty, nil
+}
+
+// RunSQLiteMigrations runs all pending SQLite migrations
+func RunSQLiteMigrations(db *sql.DB) error {
+	source, err := iofs.New(migrationsSQLiteFS, "migrations_sqlite")
+	if err != nil {
+		return fmt.Errorf("failed to create SQLite migration source: %w", err)
+	}
+
+	driver, err := sqlite.WithInstance(db, &sqlite.Config{})
+	if err != nil {
+		return fmt.Errorf("failed to create SQLite driver: %w", err)
+	}
+
+	m, err := migrate.NewWithInstance("iofs", source, "sqlite", driver)
+	if err != nil {
+		return fmt.Errorf("failed to create SQLite migrate instance: %w", err)
+	}
+	defer func() { _, _ = m.Close() }()
+
+	if err := m.Up(); err != nil && err != migrate.ErrNoChange {
+		return fmt.Errorf("failed to run SQLite migrations: %w", err)
+	}
+
+	return nil
 }

@@ -1,11 +1,11 @@
 export { ErrorBoundary, QueryErrorFallback } from "./ErrorBoundary";
-export { BaseModal, ConfirmModal } from "./BaseModal";
+export { BaseModal, ConfirmModal } from "./modals/BaseModal";
 export type {
   BaseModalProps,
   ConfirmModalProps,
   ConfirmModalVariant,
-} from "./BaseModal";
-export { CreateEmployeeModal } from "./CreateEmployeeModal";
+} from "./modals/BaseModal";
+export { CreateEmployeeModal } from "./modals/CreateEmployeeModal";
 
 // Filter Components
 export {
@@ -44,6 +44,11 @@ export {
   FormError,
   ToastProvider,
   useToast,
+  Avatar,
+  Pagination,
+  GroupedSection,
+  Sidebar,
+  ImpersonationBanner,
 } from "./ui";
 
 export type {
@@ -56,7 +61,6 @@ export type {
   BadgeVariant,
   BadgeSize,
   RoleBadgeProps,
-  UserRole,
   EmptyStateProps,
   NoResultsProps,
   LoadingSpinnerProps,
@@ -68,4 +72,12 @@ export type {
   AlertVariant,
   FormErrorProps,
   ToastVariant,
+  AvatarSize,
+  AvatarSource,
+  AvatarUrls,
+  AvatarProps,
+  PaginationProps,
+  GroupedSectionProps,
+  SidebarProps,
+  SidebarUser,
 } from "./ui";

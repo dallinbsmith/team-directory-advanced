@@ -1,13 +1,21 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
+import {
+  SpinnerSize,
+  LoadingSpinnerProps,
+  CenteredSpinnerProps,
+  FullPageSpinnerProps,
+  SkeletonProps,
+} from "./utils/types";
 
-export type SpinnerSize = "sm" | "md" | "lg" | "xl";
-
-export interface LoadingSpinnerProps {
-  size?: SpinnerSize;
-  className?: string;
-}
+export type {
+  SpinnerSize,
+  LoadingSpinnerProps,
+  CenteredSpinnerProps,
+  FullPageSpinnerProps,
+  SkeletonProps,
+} from "./utils/types";
 
 const sizeStyles: Record<SpinnerSize, string> = {
   sm: "w-4 h-4",
@@ -37,10 +45,6 @@ export const LoadingSpinner = ({
   );
 };
 
-export interface CenteredSpinnerProps extends LoadingSpinnerProps {
-  text?: string;
-}
-
 export const CenteredSpinner = ({
   size = "lg",
   text,
@@ -56,10 +60,6 @@ export const CenteredSpinner = ({
   );
 };
 
-export interface FullPageSpinnerProps extends LoadingSpinnerProps {
-  text?: string;
-}
-
 export const FullPageSpinner = ({
   size = "xl",
   text,
@@ -71,13 +71,6 @@ export const FullPageSpinner = ({
     </div>
   );
 };
-
-export interface SkeletonProps {
-  width?: string;
-  height?: string;
-  circle?: boolean;
-  className?: string;
-}
 
 export const Skeleton = ({
   width = "w-full",

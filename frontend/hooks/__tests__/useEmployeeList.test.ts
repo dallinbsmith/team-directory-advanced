@@ -5,7 +5,7 @@
 
 import { renderHook, act } from "@testing-library/react";
 import { useEmployeeList, ITEMS_PER_PAGE_OPTIONS } from "../useEmployeeList";
-import { User } from "@/shared/types/user";
+import { User } from "@/lib/types/user";
 
 // Test fixtures
 const createMockUser = (overrides: Partial<User> = {}): User => ({

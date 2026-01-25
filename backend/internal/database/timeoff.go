@@ -5,16 +5,15 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/smith-dallin/manager-dashboard/internal/database/dbx"
 	"github.com/smith-dallin/manager-dashboard/internal/models"
 )
 
 type TimeOffRepository struct {
-	db *pgxpool.Pool
+	db dbx.DB
 }
 
-func NewTimeOffRepository(db *pgxpool.Pool) *TimeOffRepository {
+func NewTimeOffRepository(db dbx.DB) *TimeOffRepository {
 	return &TimeOffRepository{db: db}
 }
 
@@ -53,7 +52,7 @@ func (r *TimeOffRepository) GetByID(ctx context.Context, id int64) (*models.Time
 		&timeOff.ReviewerID, &timeOff.ReviewerNotes, &timeOff.ReviewedAt,
 		&timeOff.CreatedAt, &timeOff.UpdatedAt,
 	)
-	if err == pgx.ErrNoRows {
+	if dbx.IsNoRows(err) {
 		return nil, nil
 	}
 	if err != nil {
@@ -84,7 +83,7 @@ func (r *TimeOffRepository) GetByIDWithUser(ctx context.Context, id int64) (*mod
 		&timeOff.CreatedAt, &timeOff.UpdatedAt,
 		&user.ID, &user.Email, &user.FirstName, &user.LastName, &user.Role, &user.Title, &user.Department, &user.AvatarURL,
 	)
-	if err == pgx.ErrNoRows {
+	if dbx.IsNoRows(err) {
 		return nil, nil
 	}
 	if err != nil {

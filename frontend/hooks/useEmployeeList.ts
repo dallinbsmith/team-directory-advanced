@@ -1,52 +1,13 @@
 import { useState, useMemo, useCallback } from "react";
-import { User, Role } from "@/shared/types/user";
+import { User, Role } from "@/lib/types/user";
+import {
+  SortField,
+  SortOrder,
+  ViewMode,
+  UseEmployeeListResult,
+} from "./utils/types";
 
-export type SortField = "name" | "email" | "department" | "date_started";
-export type SortOrder = "asc" | "desc";
-export type ViewMode = "grid" | "list" | "department";
-
-export interface EmployeeListFilters {
-  searchQuery: string;
-  roleFilters: Role[];
-  departmentFilters: string[];
-  squadFilters: string[];
-}
-
-export interface EmployeeListState extends EmployeeListFilters {
-  sortField: SortField;
-  sortOrder: SortOrder;
-  currentPage: number;
-  itemsPerPage: number;
-  viewMode: ViewMode;
-  showFilters: boolean;
-}
-
-export interface UseEmployeeListResult {
-  // State
-  state: EmployeeListState;
-
-  // Computed
-  departments: string[];
-  squads: string[];
-  filteredEmployees: User[];
-  sortedEmployees: User[];
-  paginatedEmployees: User[];
-  totalPages: number;
-
-  // Actions
-  setSearchQuery: (query: string) => void;
-  setRoleFilters: (roles: Role[]) => void;
-  setDepartmentFilters: (departments: string[]) => void;
-  setSquadFilters: (squads: string[]) => void;
-  setShowFilters: (show: boolean) => void;
-  setSortField: (field: SortField) => void;
-  setSortOrder: (order: SortOrder) => void;
-  handleSort: (field: SortField) => void;
-  setCurrentPage: (page: number) => void;
-  setItemsPerPage: (count: number) => void;
-  setViewMode: (mode: ViewMode) => void;
-  clearFilters: () => void;
-}
+export type { SortField, SortOrder, ViewMode } from "./utils/types";
 
 export const ITEMS_PER_PAGE_OPTIONS = [6, 12, 24, 48];
 

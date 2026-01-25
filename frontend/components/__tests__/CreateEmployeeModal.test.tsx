@@ -6,9 +6,9 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { CreateEmployeeModal } from "../CreateEmployeeModal";
+import { CreateEmployeeModal } from "../modals/CreateEmployeeModal";
 import * as graphql from "@/lib/graphql";
-import { User, Squad } from "@/shared/types/user";
+import { User, Squad } from "@/lib/types/user";
 
 // Mock the GraphQL API
 jest.mock("@/lib/graphql", () => ({

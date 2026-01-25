@@ -2,7 +2,7 @@
 
 import { ChevronDown, ChevronRight } from "lucide-react";
 
-export interface FilterSectionProps {
+export type FilterSectionProps = {
   title: string;
   isExpanded: boolean;
   onToggle: () => void;

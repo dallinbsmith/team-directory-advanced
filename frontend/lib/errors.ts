@@ -1,4 +1,6 @@
-type ErrorPattern = { match: string[]; message: string };
+import { ErrorPattern } from "./utils/types";
+
+export type { ErrorPattern } from "./utils/types";
 
 const errorPatterns: ErrorPattern[] = [
   {

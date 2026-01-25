@@ -5,7 +5,7 @@
 
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { BaseModal, ConfirmModal } from "../BaseModal";
+import { BaseModal, ConfirmModal } from "../modals/BaseModal";
 
 describe("BaseModal", () => {
   const defaultProps = {

@@ -1,36 +1,25 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useUser } from "@auth0/nextjs-auth0/client";
+import { useAuth } from "@/hooks/useAuth";
 import { useCallback } from "react";
 import { getCurrentUser } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
-import { User } from "@/shared/types/user";
 import { STALE_TIMES } from "@/lib/constants";
+import {
+  UseCurrentUserQueryOptions,
+  UseCurrentUserQueryResult,
+} from "./utils/types";
 
-export interface UseCurrentUserQueryOptions {
-  staleTime?: number;
-  enabled?: boolean;
-}
-
-export interface UseCurrentUserQueryResult {
-  currentUser: User | null;
-  isLoading: boolean;
-  isAuthLoading: boolean;
-  error: string | null;
-  isAdmin: boolean;
-  isSupervisor: boolean;
-  isSupervisorOrAdmin: boolean;
-  refetch: () => Promise<void>;
-  invalidate: () => Promise<void>;
-}
+export type {
+  UseCurrentUserQueryOptions,
+  UseCurrentUserQueryResult,
+} from "./utils/types";
 
 export const useCurrentUserQuery = (
   options: UseCurrentUserQueryOptions = {},
 ): UseCurrentUserQueryResult => {
   const { staleTime = STALE_TIMES.STANDARD } = options;
-  const { user: auth0User, isLoading: authLoading } = useUser();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
-
-  const isAuthenticated = !!auth0User && !authLoading;
 
   const {
     data: currentUser,

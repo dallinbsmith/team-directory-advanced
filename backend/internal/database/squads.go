@@ -4,25 +4,24 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/smith-dallin/manager-dashboard/internal/database/dbx"
 	"github.com/smith-dallin/manager-dashboard/internal/models"
 )
 
 // SquadRepository handles database operations for squads
 type SquadRepository struct {
-	pool *pgxpool.Pool
+	db dbx.DB
 }
 
 // NewSquadRepository creates a new squad repository
-func NewSquadRepository(pool *pgxpool.Pool) *SquadRepository {
-	return &SquadRepository{pool: pool}
+func NewSquadRepository(db dbx.DB) *SquadRepository {
+	return &SquadRepository{db: db}
 }
 
 // GetAll retrieves all squads ordered by name
 func (r *SquadRepository) GetAll(ctx context.Context) ([]models.Squad, error) {
 	query := `SELECT id, name, created_at FROM squads ORDER BY name`
-	rows, err := r.pool.Query(ctx, query)
+	rows, err := r.db.Query(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get squads: %w", err)
 	}
@@ -44,7 +43,7 @@ func (r *SquadRepository) GetAll(ctx context.Context) ([]models.Squad, error) {
 func (r *SquadRepository) GetByID(ctx context.Context, id int64) (*models.Squad, error) {
 	query := `SELECT id, name, created_at FROM squads WHERE id = $1`
 	var squad models.Squad
-	err := r.pool.QueryRow(ctx, query, id).Scan(&squad.ID, &squad.Name, &squad.CreatedAt)
+	err := r.db.QueryRow(ctx, query, id).Scan(&squad.ID, &squad.Name, &squad.CreatedAt)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get squad by ID: %w", err)
 	}
@@ -55,7 +54,7 @@ func (r *SquadRepository) GetByID(ctx context.Context, id int64) (*models.Squad,
 func (r *SquadRepository) GetByName(ctx context.Context, name string) (*models.Squad, error) {
 	query := `SELECT id, name, created_at FROM squads WHERE name = $1`
 	var squad models.Squad
-	err := r.pool.QueryRow(ctx, query, name).Scan(&squad.ID, &squad.Name, &squad.CreatedAt)
+	err := r.db.QueryRow(ctx, query, name).Scan(&squad.ID, &squad.Name, &squad.CreatedAt)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get squad by name: %w", err)
 	}
@@ -66,7 +65,7 @@ func (r *SquadRepository) GetByName(ctx context.Context, name string) (*models.S
 func (r *SquadRepository) Create(ctx context.Context, name string) (*models.Squad, error) {
 	query := `INSERT INTO squads (name) VALUES ($1) RETURNING id, name, created_at`
 	var squad models.Squad
-	err := r.pool.QueryRow(ctx, query, name).Scan(&squad.ID, &squad.Name, &squad.CreatedAt)
+	err := r.db.QueryRow(ctx, query, name).Scan(&squad.ID, &squad.Name, &squad.CreatedAt)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create squad: %w", err)
 	}
@@ -82,7 +81,7 @@ func (r *SquadRepository) GetByUserID(ctx context.Context, userID int64) ([]mode
 		WHERE us.user_id = $1
 		ORDER BY s.name
 	`
-	rows, err := r.pool.Query(ctx, query, userID)
+	rows, err := r.db.Query(ctx, query, userID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get squads for user: %w", err)
 	}
@@ -114,7 +113,7 @@ func (r *SquadRepository) GetByUserIDs(ctx context.Context, userIDs []int64) (ma
 		WHERE us.user_id = ANY($1)
 		ORDER BY us.user_id, s.name
 	`
-	rows, err := r.pool.Query(ctx, query, userIDs)
+	rows, err := r.db.Query(ctx, query, userIDs)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get squads for users: %w", err)
 	}
@@ -135,13 +134,13 @@ func (r *SquadRepository) GetByUserIDs(ctx context.Context, userIDs []int64) (ma
 
 // SetUserSquads sets the squads for a user (replaces all existing squad memberships)
 func (r *SquadRepository) SetUserSquads(ctx context.Context, userID int64, squadIDs []int64) error {
-	tx, err := r.pool.Begin(ctx)
+	tx, err := r.db.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to begin transaction: %w", err)
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 
-	if err := r.setUserSquadsWithExecutor(ctx, tx, userID, squadIDs); err != nil {
+	if err := r.setUserSquadsWithTx(ctx, tx, userID, squadIDs); err != nil {
 		return err
 	}
 
@@ -152,33 +151,24 @@ func (r *SquadRepository) SetUserSquads(ctx context.Context, userID int64, squad
 }
 
 // SetUserSquadsWithTx sets the squads for a user within an existing transaction
-func (r *SquadRepository) SetUserSquadsWithTx(ctx context.Context, tx pgx.Tx, userID int64, squadIDs []int64) error {
-	return r.setUserSquadsWithExecutor(ctx, tx, userID, squadIDs)
+func (r *SquadRepository) SetUserSquadsWithTx(ctx context.Context, tx dbx.Tx, userID int64, squadIDs []int64) error {
+	return r.setUserSquadsWithTx(ctx, tx, userID, squadIDs)
 }
 
-// setUserSquadsWithExecutor is the internal implementation that works with any executor
-func (r *SquadRepository) setUserSquadsWithExecutor(ctx context.Context, tx pgx.Tx, userID int64, squadIDs []int64) error {
+// setUserSquadsWithTx is the internal implementation that works with a transaction
+func (r *SquadRepository) setUserSquadsWithTx(ctx context.Context, tx dbx.Tx, userID int64, squadIDs []int64) error {
 	// Delete existing squad memberships
 	_, err := tx.Exec(ctx, `DELETE FROM user_squads WHERE user_id = $1`, userID)
 	if err != nil {
 		return fmt.Errorf("failed to delete existing squad memberships: %w", err)
 	}
 
-	// Insert new squad memberships
-	if len(squadIDs) > 0 {
-		batch := &pgx.Batch{}
-		for _, squadID := range squadIDs {
-			batch.Queue(`INSERT INTO user_squads (user_id, squad_id) VALUES ($1, $2) ON CONFLICT (user_id, squad_id) DO NOTHING`, userID, squadID)
+	// Insert new squad memberships one at a time
+	for _, squadID := range squadIDs {
+		_, err := tx.Exec(ctx, `INSERT INTO user_squads (user_id, squad_id) VALUES ($1, $2) ON CONFLICT (user_id, squad_id) DO NOTHING`, userID, squadID)
+		if err != nil {
+			return fmt.Errorf("failed to insert squad membership: %w", err)
 		}
-		br := tx.SendBatch(ctx, batch)
-		for i := 0; i < len(squadIDs); i++ {
-			_, err := br.Exec()
-			if err != nil {
-				_ = br.Close()
-				return fmt.Errorf("failed to insert squad membership: %w", err)
-			}
-		}
-		_ = br.Close()
 	}
 	return nil
 }
@@ -186,7 +176,7 @@ func (r *SquadRepository) setUserSquadsWithExecutor(ctx context.Context, tx pgx.
 // GetSquadIDsByUserID retrieves squad IDs for a given user
 func (r *SquadRepository) GetSquadIDsByUserID(ctx context.Context, userID int64) ([]int64, error) {
 	query := `SELECT squad_id FROM user_squads WHERE user_id = $1 ORDER BY squad_id`
-	rows, err := r.pool.Query(ctx, query, userID)
+	rows, err := r.db.Query(ctx, query, userID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get squad IDs for user: %w", err)
 	}
@@ -211,7 +201,7 @@ func (r *SquadRepository) GetSquadsByIDs(ctx context.Context, squadIDs []int64) 
 	}
 
 	query := `SELECT id, name, created_at FROM squads WHERE id = ANY($1) ORDER BY name`
-	rows, err := r.pool.Query(ctx, query, squadIDs)
+	rows, err := r.db.Query(ctx, query, squadIDs)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get squads by IDs: %w", err)
 	}
@@ -231,7 +221,7 @@ func (r *SquadRepository) GetSquadsByIDs(ctx context.Context, squadIDs []int64) 
 
 // Delete removes a squad by ID (user_squads entries cascade delete automatically)
 func (r *SquadRepository) Delete(ctx context.Context, id int64) error {
-	result, err := r.pool.Exec(ctx, `DELETE FROM squads WHERE id = $1`, id)
+	result, err := r.db.Exec(ctx, `DELETE FROM squads WHERE id = $1`, id)
 	if err != nil {
 		return fmt.Errorf("failed to delete squad: %w", err)
 	}
@@ -245,7 +235,7 @@ func (r *SquadRepository) Delete(ctx context.Context, id int64) error {
 func (r *SquadRepository) Rename(ctx context.Context, id int64, newName string) (*models.Squad, error) {
 	query := `UPDATE squads SET name = $1 WHERE id = $2 RETURNING id, name, created_at`
 	var squad models.Squad
-	err := r.pool.QueryRow(ctx, query, newName, id).Scan(&squad.ID, &squad.Name, &squad.CreatedAt)
+	err := r.db.QueryRow(ctx, query, newName, id).Scan(&squad.ID, &squad.Name, &squad.CreatedAt)
 	if err != nil {
 		return nil, fmt.Errorf("failed to rename squad: %w", err)
 	}
@@ -262,7 +252,7 @@ func (r *SquadRepository) GetUsersBySquadID(ctx context.Context, squadID int64) 
 		WHERE us.squad_id = $1 AND u.is_active = true
 		ORDER BY u.last_name, u.first_name
 	`
-	rows, err := r.pool.Query(ctx, query, squadID)
+	rows, err := r.db.Query(ctx, query, squadID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get users by squad: %w", err)
 	}

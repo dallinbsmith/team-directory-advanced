@@ -4,8 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/smith-dallin/manager-dashboard/internal/database/dbx"
 	"github.com/smith-dallin/manager-dashboard/internal/models"
 	"github.com/smith-dallin/manager-dashboard/internal/repository"
 )
@@ -19,16 +18,16 @@ const (
 )
 
 type OrgChartRepository struct {
-	pool      *pgxpool.Pool
+	db        dbx.DB
 	squadRepo *SquadRepository
 }
 
-func NewOrgChartRepository(pool *pgxpool.Pool, squadRepo *SquadRepository) *OrgChartRepository {
-	return &OrgChartRepository{pool: pool, squadRepo: squadRepo}
+func NewOrgChartRepository(db dbx.DB, squadRepo *SquadRepository) *OrgChartRepository {
+	return &OrgChartRepository{db: db, squadRepo: squadRepo}
 }
 
 // scanDraft scans a row into an OrgChartDraft struct
-func scanDraft(row pgx.Row) (*models.OrgChartDraft, error) {
+func scanDraft(row dbx.Row) (*models.OrgChartDraft, error) {
 	var draft models.OrgChartDraft
 	err := row.Scan(
 		&draft.ID, &draft.Name, &draft.Description, &draft.CreatedByID,
@@ -41,7 +40,7 @@ func scanDraft(row pgx.Row) (*models.OrgChartDraft, error) {
 }
 
 // scanDrafts scans multiple rows into a slice of OrgChartDrafts
-func scanDrafts(rows pgx.Rows) ([]models.OrgChartDraft, error) {
+func scanDrafts(rows dbx.Rows) ([]models.OrgChartDraft, error) {
 	var drafts []models.OrgChartDraft
 	for rows.Next() {
 		var draft models.OrgChartDraft
@@ -59,7 +58,7 @@ func scanDrafts(rows pgx.Rows) ([]models.OrgChartDraft, error) {
 
 // scanOrgUsers scans multiple rows into a slice of Users for org tree operations
 // Note: Squads are loaded separately via SquadRepository
-func scanOrgUsers(rows pgx.Rows) ([]models.User, error) {
+func scanOrgUsers(rows dbx.Rows) ([]models.User, error) {
 	var users []models.User
 	for rows.Next() {
 		var user models.User
@@ -83,7 +82,7 @@ func (r *OrgChartRepository) CreateDraft(ctx context.Context, req *models.Create
 		VALUES ($1, $2, $3)
 		RETURNING ` + draftColumns
 
-	draft, err := scanDraft(r.pool.QueryRow(ctx, query, req.Name, req.Description, createdByID))
+	draft, err := scanDraft(r.db.QueryRow(ctx, query, req.Name, req.Description, createdByID))
 	if err != nil {
 		return nil, fmt.Errorf("failed to create draft: %w", err)
 	}
@@ -94,7 +93,7 @@ func (r *OrgChartRepository) CreateDraft(ctx context.Context, req *models.Create
 func (r *OrgChartRepository) GetDraftByID(ctx context.Context, id int64) (*models.OrgChartDraft, error) {
 	query := `SELECT ` + draftColumns + ` FROM org_chart_drafts WHERE id = $1`
 
-	draft, err := scanDraft(r.pool.QueryRow(ctx, query, id))
+	draft, err := scanDraft(r.db.QueryRow(ctx, query, id))
 	if err != nil {
 		return nil, fmt.Errorf("failed to get draft by ID: %w", err)
 	}
@@ -113,7 +112,7 @@ func (r *OrgChartRepository) GetDraftByID(ctx context.Context, id int64) (*model
 func (r *OrgChartRepository) GetDraftsByCreator(ctx context.Context, creatorID int64) ([]models.OrgChartDraft, error) {
 	query := `SELECT ` + draftColumns + ` FROM org_chart_drafts WHERE created_by_id = $1 ORDER BY updated_at DESC`
 
-	rows, err := r.pool.Query(ctx, query, creatorID)
+	rows, err := r.db.Query(ctx, query, creatorID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get drafts by creator: %w", err)
 	}
@@ -130,7 +129,7 @@ func (r *OrgChartRepository) GetDraftsByCreator(ctx context.Context, creatorID i
 func (r *OrgChartRepository) GetAllDrafts(ctx context.Context) ([]models.OrgChartDraft, error) {
 	query := `SELECT ` + draftColumns + ` FROM org_chart_drafts ORDER BY updated_at DESC`
 
-	rows, err := r.pool.Query(ctx, query)
+	rows, err := r.db.Query(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get all drafts: %w", err)
 	}
@@ -153,7 +152,7 @@ func (r *OrgChartRepository) UpdateDraft(ctx context.Context, id int64, req *mod
 		WHERE id = $1 AND status = 'draft'
 		RETURNING ` + draftColumns
 
-	draft, err := scanDraft(r.pool.QueryRow(ctx, query, id, req.Name, req.Description))
+	draft, err := scanDraft(r.db.QueryRow(ctx, query, id, req.Name, req.Description))
 	if err != nil {
 		return nil, fmt.Errorf("failed to update draft: %w", err)
 	}
@@ -162,7 +161,7 @@ func (r *OrgChartRepository) UpdateDraft(ctx context.Context, id int64, req *mod
 
 // DeleteDraft deletes a draft (only if status is 'draft')
 func (r *OrgChartRepository) DeleteDraft(ctx context.Context, id int64) error {
-	result, err := r.pool.Exec(ctx, `DELETE FROM org_chart_drafts WHERE id = $1 AND status = 'draft'`, id)
+	result, err := r.db.Exec(ctx, `DELETE FROM org_chart_drafts WHERE id = $1 AND status = 'draft'`, id)
 	if err != nil {
 		return fmt.Errorf("failed to delete draft: %w", err)
 	}
@@ -206,7 +205,7 @@ func (r *OrgChartRepository) AddOrUpdateChange(ctx context.Context, draftID int6
 
 	var change models.DraftChange
 	var originalRole, newRole *string
-	err = r.pool.QueryRow(ctx, query,
+	err = r.db.QueryRow(ctx, query,
 		draftID, req.UserID,
 		user.SupervisorID, user.Department, string(user.Role), originalSquadIDs,
 		req.NewSupervisorID, req.NewDepartment, roleToString(req.NewRole), req.NewSquadIDs,
@@ -237,7 +236,7 @@ func (r *OrgChartRepository) AddOrUpdateChange(ctx context.Context, draftID int6
 
 // RemoveChange removes a change from a draft
 func (r *OrgChartRepository) RemoveChange(ctx context.Context, draftID int64, userID int64) error {
-	result, err := r.pool.Exec(ctx, `DELETE FROM org_chart_draft_changes WHERE draft_id = $1 AND user_id = $2`, draftID, userID)
+	result, err := r.db.Exec(ctx, `DELETE FROM org_chart_draft_changes WHERE draft_id = $1 AND user_id = $2`, draftID, userID)
 	if err != nil {
 		return fmt.Errorf("failed to remove change: %w", err)
 	}
@@ -263,7 +262,7 @@ func (r *OrgChartRepository) GetDraftChanges(ctx context.Context, draftID int64)
 		ORDER BY c.created_at
 	`
 
-	rows, err := r.pool.Query(ctx, query, draftID)
+	rows, err := r.db.Query(ctx, query, draftID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get draft changes: %w", err)
 	}
@@ -321,7 +320,7 @@ func (r *OrgChartRepository) GetDraftChanges(ctx context.Context, draftID int64)
 
 // PublishDraft applies all changes and marks the draft as published
 func (r *OrgChartRepository) PublishDraft(ctx context.Context, draftID int64) error {
-	tx, err := r.pool.Begin(ctx)
+	tx, err := r.db.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to start transaction: %w", err)
 	}
@@ -429,7 +428,7 @@ func (r *OrgChartRepository) GetOrgTree(ctx context.Context, supervisorID int64)
 		ORDER BY depth, last_name, first_name
 	`
 
-	rows, err := r.pool.Query(ctx, query, supervisorID)
+	rows, err := r.db.Query(ctx, query, supervisorID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get org tree: %w", err)
 	}
@@ -464,7 +463,7 @@ func (r *OrgChartRepository) GetFullOrgTree(ctx context.Context) ([]models.OrgTr
 	// Fetch ALL active users in ONE query, ordered for consistent tree building
 	query := `SELECT ` + orgUserColumns + ` FROM users WHERE is_active = true ORDER BY supervisor_id NULLS FIRST, last_name, first_name`
 
-	rows, err := r.pool.Query(ctx, query)
+	rows, err := r.db.Query(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get all users: %w", err)
 	}

@@ -19,6 +19,7 @@ import (
 	"github.com/smith-dallin/manager-dashboard/config"
 	"github.com/smith-dallin/manager-dashboard/internal/auth0"
 	"github.com/smith-dallin/manager-dashboard/internal/database"
+	"github.com/smith-dallin/manager-dashboard/internal/database/dbx"
 	"github.com/smith-dallin/manager-dashboard/internal/graph"
 	"github.com/smith-dallin/manager-dashboard/internal/handlers"
 	"github.com/smith-dallin/manager-dashboard/internal/jira"
@@ -34,7 +35,8 @@ import (
 type App struct {
 	Config *config.Config
 	Logger *logger.Logger
-	DB     *pgxpool.Pool
+	DB     *pgxpool.Pool // PostgreSQL pool (nil in local dev mode)
+	db     dbx.DB        // Database interface (works with both PostgreSQL and SQLite)
 	Router chi.Router
 	Server *http.Server
 
@@ -63,11 +65,14 @@ type App struct {
 	calendarBFFService *services.CalendarBFFService
 	emailService       *services.EmailService
 	jiraOAuthService   *jira.OAuthService
+	jiraFactory        *jira.ClientFactory
 	oauthStateStore    oauth.StateStore
+	authzService       *services.AuthorizationService
 
 	// Auth
-	authMiddleware *middleware.AuthMiddleware
-	auth0Client    *auth0.ManagementClient
+	authMiddleware      *middleware.AuthMiddleware
+	localAuthMiddleware *middleware.LocalAuthMiddleware
+	auth0Client         *auth0.ManagementClient
 
 	// GraphQL
 	graphServer *handler.Server
@@ -114,6 +119,37 @@ func New(cfg *config.Config, log *logger.Logger) (*App, error) {
 }
 
 func (a *App) initDatabase() error {
+	if a.Config.IsLocalDev() {
+		return a.initSQLiteDatabase()
+	}
+	return a.initPostgresDatabase()
+}
+
+func (a *App) initSQLiteDatabase() error {
+	a.Logger.Info("Using SQLite database for local development", "path", a.Config.SQLitePath)
+
+	// Create initial connection for migrations
+	sqliteDB, err := dbx.NewSQLiteDB(a.Config.SQLitePath)
+	if err != nil {
+		return fmt.Errorf("failed to create SQLite database: %w", err)
+	}
+
+	if err := database.RunSQLiteMigrations(sqliteDB.DB()); err != nil {
+		return fmt.Errorf("failed to run SQLite migrations: %w", err)
+	}
+
+	// Reconnect after migrations (golang-migrate closes the db connection)
+	sqliteDB, err = dbx.NewSQLiteDB(a.Config.SQLitePath)
+	if err != nil {
+		return fmt.Errorf("failed to reconnect to SQLite after migrations: %w", err)
+	}
+
+	a.db = sqliteDB
+	a.Logger.Info("SQLite database initialized successfully")
+	return nil
+}
+
+func (a *App) initPostgresDatabase() error {
 	// Run migrations first (before creating the connection pool)
 	if err := database.RunMigrations(a.Config.DatabaseURL); err != nil {
 		return fmt.Errorf("failed to run migrations: %w", err)
@@ -138,20 +174,22 @@ func (a *App) initDatabase() error {
 		return err
 	}
 	a.DB = pool
+	a.db = dbx.NewPostgresDB(pool)
 
 	return nil
 }
 
 func (a *App) initRepositories() error {
-	a.userRepo = database.NewUserRepository(a.DB)
-	a.squadRepo = database.NewSquadRepository(a.DB)
-	a.departmentRepo = database.NewDepartmentRepository(a.DB)
-	a.invitationRepo = database.NewInvitationRepositoryWithConfig(a.DB, a.Config.InvitationExpiryDays)
-	a.orgJiraRepo = database.NewOrgJiraRepository(a.DB)
-	a.orgChartRepo = database.NewOrgChartRepository(a.DB, a.squadRepo)
-	a.timeOffRepo = database.NewTimeOffRepository(a.DB)
-	a.taskRepo = database.NewTaskRepository(a.DB)
-	a.meetingRepo = database.NewMeetingRepository(a.DB)
+	// Single constructor pattern - all repositories use dbx.DB interface
+	a.userRepo = database.NewUserRepository(a.db)
+	a.squadRepo = database.NewSquadRepository(a.db)
+	a.departmentRepo = database.NewDepartmentRepository(a.db)
+	a.invitationRepo = database.NewInvitationRepository(a.db, a.Config.InvitationExpiryDays)
+	a.orgJiraRepo = database.NewOrgJiraRepository(a.db)
+	a.orgChartRepo = database.NewOrgChartRepository(a.db, a.squadRepo)
+	a.timeOffRepo = database.NewTimeOffRepository(a.db)
+	a.taskRepo = database.NewTaskRepository(a.db)
+	a.meetingRepo = database.NewMeetingRepository(a.db)
 	return nil
 }
 
@@ -179,6 +217,14 @@ func (a *App) initServices() error {
 		a.Logger.Info("Jira OAuth service initialized")
 	} else {
 		a.Logger.Info("Jira OAuth not configured - using legacy API token auth only")
+	}
+
+	// Initialize Jira client factory for local dev mode
+	if a.Config.IsLocalDev() {
+		if sqliteDB, ok := a.db.(*dbx.SQLiteDB); ok {
+			a.jiraFactory = jira.NewClientFactory(true, sqliteDB.DB())
+			a.Logger.Info("Mock Jira client factory initialized for local development")
+		}
 	}
 
 	// Initialize Resend email service (optional)
@@ -212,10 +258,19 @@ func (a *App) initServices() error {
 	jiraCalendarClient := jira.NewCalendarJiraClient()
 	a.calendarBFFService = services.NewCalendarBFFService(calendarRepo, a.orgJiraRepo, jiraCalendarClient)
 
+	// Initialize Authorization service
+	a.authzService = services.NewAuthorizationService(a.userRepo)
+
 	return nil
 }
 
 func (a *App) initAuth() error {
+	if a.Config.IsLocalDevAuth() {
+		a.localAuthMiddleware = middleware.NewLocalAuthMiddleware(a.userRepo)
+		a.Logger.Info("Local auth middleware enabled - bypassing Auth0 authentication")
+		return nil
+	}
+
 	authMiddleware, err := middleware.NewAuthMiddleware(a.Config.Auth0Domain, a.Config.Auth0Audience, a.userRepo, a.Config.JWKSCacheTTLMinutes)
 	if err != nil {
 		return err
@@ -233,11 +288,19 @@ func (a *App) initAuth() error {
 	return nil
 }
 
+// getAuthMiddleware returns the appropriate auth middleware based on config
+func (a *App) getAuthMiddleware() func(http.Handler) http.Handler {
+	if a.localAuthMiddleware != nil {
+		return a.localAuthMiddleware.Authenticate
+	}
+	return a.authMiddleware.Authenticate
+}
+
 func (a *App) initHandlers() error {
 	a.handlers = handlers.New(a.userRepo, a.squadRepo, a.departmentRepo)
 	a.avatarHandlers = handlers.NewAvatarHandlersWithConfig(a.userRepo, a.avatarService, a.Config.AvatarMaxSizeMB)
 	a.invitationHandlers = handlers.NewInvitationHandlers(a.invitationRepo, a.userRepo, a.emailService)
-	a.jiraHandlers = handlers.NewJiraHandlersWithConfig(a.userRepo, a.orgJiraRepo, a.timeOffRepo, a.jiraOAuthService, a.oauthStateStore, a.Config.FrontendURL, a.Config.JiraMaxUsersPagination, 0, a.Logger)
+	a.jiraHandlers = handlers.NewJiraHandlersWithConfig(a.userRepo, a.orgJiraRepo, a.timeOffRepo, a.jiraOAuthService, a.oauthStateStore, a.Config.FrontendURL, a.Config.JiraMaxUsersPagination, 0, a.Logger, a.jiraFactory)
 	a.orgChartHandlers = handlers.NewOrgChartHandlers(a.orgChartRepo, a.userRepo)
 	a.timeOffHandlers = handlers.NewTimeOffHandlers(a.timeOffRepo, a.userRepo)
 	a.calendarHandlers = handlers.NewCalendarHandlers(a.calendarBFFService, a.taskRepo, a.meetingRepo)
@@ -321,7 +384,7 @@ func (a *App) registerHealthRoutes(r chi.Router) {
 		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 		defer cancel()
 
-		if err := a.DB.Ping(ctx); err != nil {
+		if err := a.db.Ping(ctx); err != nil {
 			w.WriteHeader(http.StatusServiceUnavailable)
 			_ = json.NewEncoder(w).Encode(map[string]string{
 				"status": "unhealthy",
@@ -359,18 +422,20 @@ func (a *App) registerHealthRoutes(r chi.Router) {
 		defer cancel()
 
 		// Check database connectivity
-		if err := a.DB.Ping(ctx); err != nil {
+		if err := a.db.Ping(ctx); err != nil {
 			w.WriteHeader(http.StatusServiceUnavailable)
 			_, _ = w.Write([]byte("NOT READY: database unavailable"))
 			return
 		}
 
-		// Check if we have available connections
-		stats := a.DB.Stat()
-		if stats.AcquiredConns() >= stats.MaxConns() {
-			w.WriteHeader(http.StatusServiceUnavailable)
-			_, _ = w.Write([]byte("NOT READY: connection pool exhausted"))
-			return
+		// Check if we have available connections (PostgreSQL only)
+		if a.DB != nil {
+			stats := a.DB.Stat()
+			if stats.AcquiredConns() >= stats.MaxConns() {
+				w.WriteHeader(http.StatusServiceUnavailable)
+				_, _ = w.Write([]byte("NOT READY: connection pool exhausted"))
+				return
+			}
 		}
 
 		w.WriteHeader(http.StatusOK)
@@ -396,7 +461,7 @@ func (a *App) registerGraphQLRoutes(r chi.Router) {
 
 	// GraphQL endpoint (protected)
 	r.Group(func(r chi.Router) {
-		r.Use(a.authMiddleware.Authenticate)
+		r.Use(a.getAuthMiddleware())
 		r.Use(a.graphqlTimeoutMiddleware) // Apply operation timeout
 		r.Use(a.dataloaderMiddleware)     // Inject dataloaders for N+1 prevention
 		r.Post("/graphql", a.graphServer.ServeHTTP)
@@ -429,7 +494,8 @@ func (a *App) registerAPIRoutes(r chi.Router) {
 	r.Route("/api", func(r chi.Router) {
 		// Protected routes
 		r.Group(func(r chi.Router) {
-			r.Use(a.authMiddleware.Authenticate)
+			r.Use(a.getAuthMiddleware())
+			r.Use(middleware.AuthorizationMiddleware(a.authzService))
 
 			// Current user
 			r.Get("/me", a.handlers.GetCurrentUser)
@@ -580,7 +646,7 @@ func (a *App) Shutdown(ctx context.Context) error {
 	}
 
 	// Close database connection
-	a.DB.Close()
+	a.db.Close()
 	a.Logger.Info("Database connection closed")
 
 	a.Logger.Info("Server exited gracefully")
@@ -651,7 +717,7 @@ func (a *App) buildDetailedHealthResponse(ctx context.Context) DetailedHealthRes
 // checkDatabase performs a database health check
 func (a *App) checkDatabase(ctx context.Context) HealthCheck {
 	start := time.Now()
-	err := a.DB.Ping(ctx)
+	err := a.db.Ping(ctx)
 	latency := time.Since(start)
 
 	if err != nil {
@@ -664,19 +730,23 @@ func (a *App) checkDatabase(ctx context.Context) HealthCheck {
 		}
 	}
 
-	// Get pool statistics
-	stats := a.DB.Stat()
+	// Get pool statistics (PostgreSQL only)
+	details := map[string]any{}
+	if a.DB != nil {
+		stats := a.DB.Stat()
+		details["total_conns"] = stats.TotalConns()
+		details["acquired_conns"] = stats.AcquiredConns()
+		details["idle_conns"] = stats.IdleConns()
+		details["max_conns"] = stats.MaxConns()
+		details["empty_acquire"] = stats.EmptyAcquireCount()
+		details["canceled_acquire"] = stats.CanceledAcquireCount()
+	} else {
+		details["database_type"] = "sqlite"
+	}
 
 	return HealthCheck{
 		Status:  "healthy",
 		Latency: latency.String(),
-		Details: map[string]any{
-			"total_conns":      stats.TotalConns(),
-			"acquired_conns":   stats.AcquiredConns(),
-			"idle_conns":       stats.IdleConns(),
-			"max_conns":        stats.MaxConns(),
-			"empty_acquire":    stats.EmptyAcquireCount(),
-			"canceled_acquire": stats.CanceledAcquireCount(),
-		},
+		Details: details,
 	}
 }

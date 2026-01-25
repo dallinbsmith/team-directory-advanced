@@ -4,8 +4,10 @@ import (
 	"fmt"
 	"net/http"
 
+	"github.com/smith-dallin/manager-dashboard/internal/middleware"
 	"github.com/smith-dallin/manager-dashboard/internal/models"
 	"github.com/smith-dallin/manager-dashboard/internal/repository"
+	"github.com/smith-dallin/manager-dashboard/internal/services"
 )
 
 type TimeOffHandlers struct {
@@ -38,26 +40,28 @@ func (h *TimeOffHandlers) Create(w http.ResponseWriter, r *http.Request) {
 
 	// If user_id is provided, this is a supervisor/admin creating for another user
 	if req.UserID != nil && *req.UserID != currentUser.ID {
-		// Only supervisors and admins can create time off for others
-		if !currentUser.IsSupervisorOrAdmin() {
-			respondError(w, http.StatusForbidden, "Forbidden: only supervisors and admins can create time off for others")
+		authz := middleware.GetAuthorizationService(r.Context())
+		if authz == nil {
+			respondError(w, http.StatusInternalServerError, "Authorization service unavailable")
 			return
 		}
 
-		// Get the target user to verify permissions
+		// Use centralized authorization for creating time-off for others
+		if err := authz.Can(r.Context(), services.ActionCreate, services.PermissionContext{
+			Actor:        currentUser,
+			Resource:     services.ResourceTimeOff,
+			TargetUserID: *req.UserID,
+		}); err != nil {
+			respondError(w, http.StatusForbidden, err.Error())
+			return
+		}
+
+		// Get the target user for the response
 		var err error
 		targetUser, err = h.userRepo.GetByID(r.Context(), *req.UserID)
 		if err != nil || targetUser == nil {
 			respondError(w, http.StatusBadRequest, "Invalid user ID")
 			return
-		}
-
-		// For supervisors, verify the target is their direct report
-		if !currentUser.IsAdmin() {
-			if targetUser.SupervisorID == nil || *targetUser.SupervisorID != currentUser.ID {
-				respondError(w, http.StatusForbidden, "Forbidden: can only create time off for direct reports")
-				return
-			}
 		}
 
 		targetUserID = *req.UserID
@@ -147,9 +151,19 @@ func (h *TimeOffHandlers) GetByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Check permission: owner, supervisor, or admin
-	if !h.canViewTimeOff(currentUser, timeOff) {
-		respondError(w, http.StatusForbidden, "Forbidden: you don't have permission to view this time off request")
+	// Check permission using centralized authorization
+	authz := middleware.GetAuthorizationService(r.Context())
+	if authz == nil {
+		respondError(w, http.StatusInternalServerError, "Authorization service unavailable")
+		return
+	}
+
+	if err := authz.Can(r.Context(), services.ActionView, services.PermissionContext{
+		Actor:          currentUser,
+		Resource:       services.ResourceTimeOff,
+		TimeOffRequest: timeOff,
+	}); err != nil {
+		respondError(w, http.StatusForbidden, err.Error())
 		return
 	}
 
@@ -185,9 +199,18 @@ func (h *TimeOffHandlers) GetPending(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Only supervisors and admins can view pending requests
-	if !currentUser.IsSupervisorOrAdmin() {
-		respondError(w, http.StatusForbidden, "Forbidden: supervisor or admin access required")
+	// Use centralized authorization - only supervisors and admins can review
+	authz := middleware.GetAuthorizationService(r.Context())
+	if authz == nil {
+		respondError(w, http.StatusInternalServerError, "Authorization service unavailable")
+		return
+	}
+
+	if err := authz.Can(r.Context(), services.ActionReview, services.PermissionContext{
+		Actor:    currentUser,
+		Resource: services.ResourceTimeOff,
+	}); err != nil {
+		respondError(w, http.StatusForbidden, err.Error())
 		return
 	}
 
@@ -229,12 +252,6 @@ func (h *TimeOffHandlers) Review(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Only supervisors and admins can review
-	if !currentUser.IsSupervisorOrAdmin() {
-		respondError(w, http.StatusForbidden, "Forbidden: supervisor or admin access required")
-		return
-	}
-
 	id, err := parseIDParam(r, "id")
 	if err != nil {
 		respondError(w, http.StatusBadRequest, "Invalid time off request ID")
@@ -252,18 +269,20 @@ func (h *TimeOffHandlers) Review(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Check if supervisor can review this request (only their direct reports)
-	if !currentUser.IsAdmin() {
-		// Get the requesting user to check supervisor
-		requestingUser, err := h.userRepo.GetByID(r.Context(), timeOff.UserID)
-		if err != nil || requestingUser == nil {
-			respondError(w, http.StatusInternalServerError, "Failed to verify authorization")
-			return
-		}
-		if requestingUser.SupervisorID == nil || *requestingUser.SupervisorID != currentUser.ID {
-			respondError(w, http.StatusForbidden, "Forbidden: can only review direct reports' requests")
-			return
-		}
+	// Use centralized authorization for review permission
+	authz := middleware.GetAuthorizationService(r.Context())
+	if authz == nil {
+		respondError(w, http.StatusInternalServerError, "Authorization service unavailable")
+		return
+	}
+
+	if err := authz.Can(r.Context(), services.ActionReview, services.PermissionContext{
+		Actor:        currentUser,
+		Resource:     services.ResourceTimeOff,
+		TargetUserID: timeOff.UserID,
+	}); err != nil {
+		respondError(w, http.StatusForbidden, err.Error())
+		return
 	}
 
 	var req models.ReviewTimeOffRequestInput
@@ -289,10 +308,22 @@ func (h *TimeOffHandlers) GetTeamTimeOff(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	// Only supervisors and admins can view team time off
-	if !currentUser.IsSupervisorOrAdmin() {
-		respondError(w, http.StatusForbidden, "Forbidden: supervisor or admin access required")
+	// Use centralized authorization - supervisors and admins can view team time off
+	authz := middleware.GetAuthorizationService(r.Context())
+	if authz == nil {
+		respondError(w, http.StatusInternalServerError, "Authorization service unavailable")
 		return
+	}
+
+	if err := authz.Can(r.Context(), services.ActionView, services.PermissionContext{
+		Actor:    currentUser,
+		Resource: services.ResourceTimeOff,
+	}); err != nil {
+		// For team time off, we need to check supervisor role explicitly
+		if !currentUser.IsSupervisorOrAdmin() {
+			respondError(w, http.StatusForbidden, "Forbidden: supervisor or admin access required")
+			return
+		}
 	}
 
 	var requests []models.TimeOffRequest
@@ -326,22 +357,3 @@ func (h *TimeOffHandlers) GetTeamTimeOff(w http.ResponseWriter, r *http.Request)
 	respondJSON(w, http.StatusOK, requests)
 }
 
-// canViewTimeOff checks if a user can view a time off request
-func (h *TimeOffHandlers) canViewTimeOff(user *models.User, timeOff *models.TimeOffRequest) bool {
-	// Admin can see all
-	if user.IsAdmin() {
-		return true
-	}
-
-	// Owner can see their own
-	if timeOff.UserID == user.ID {
-		return true
-	}
-
-	// Supervisor can see their direct reports' requests
-	if user.IsSupervisor() && timeOff.User != nil && timeOff.User.SupervisorID != nil {
-		return *timeOff.User.SupervisorID == user.ID
-	}
-
-	return false
-}

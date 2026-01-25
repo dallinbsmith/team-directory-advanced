@@ -29,16 +29,41 @@ This document captures the coding standards and best practices for this codebase
 - Extract logic into custom hooks when it becomes complex
 
 ### Folder Structure
-- Group by feature, not by file type
-- Each feature folder contains its components, hooks, types, and actions:
-  ```
-  app/(pages)/(dashboard)/calendar/
-  ├── actions/
-  ├── components/
-  ├── types.ts
-  ├── hooks.ts
-  └── CalendarPageClient.tsx
-  ```
+
+**Top-level directories (frontend/):**
+```
+frontend/
+├── app/           # Next.js App Router pages, routes, layouts, globals.css
+├── components/    # Shared reusable UI components
+│   ├── ui/        # Low-level primitives (Button, Avatar, StatusBadge, etc.)
+│   ├── modals/    # Modal components (BaseModal, CreateEmployeeModal, etc.)
+│   └── filters/   # Filter components (FilterDropdown, SearchableFilterList, etc.)
+├── lib/           # Utilities, API functions, and types
+│   ├── types/     # All shared type definitions
+│   └── ...        # api.ts, errors.ts, query-keys.ts, utils.ts, etc.
+├── hooks/         # Shared custom hooks
+├── providers/     # React context providers
+└── features/      # Feature-specific code (e.g., jira integration)
+```
+
+**Rules:**
+- **No `shared/` folder** - Use `components/` for UI components and `lib/types/` for types
+- **Types live in `lib/types/`** - All shared type definitions go here, organized by domain
+- **UI primitives in `components/ui/`** - Reusable building blocks like Button, Avatar, LoadingSpinner
+- **Feature pages in `app/(pages)/`** - Each page can have its own components/, actions/, types.ts, hooks.ts
+
+**Feature folder structure:**
+```
+app/(pages)/calendar/
+├── actions/
+│   ├── api.ts      # Client-side API functions
+│   └── server.ts   # Server actions
+├── components/     # Page-specific components
+├── __tests__/      # Tests for this feature
+├── types.ts        # Page-specific types
+├── hooks.ts        # Page-specific hooks
+└── CalendarPageClient.tsx
+```
 
 ### Functional Components Only
 - No class components
@@ -135,7 +160,17 @@ This document captures the coding standards and best practices for this codebase
 
 ### Path Aliases
 - Use `@/` alias for all imports from project root
-- Example: `import { User } from "@/shared/types/user"`
+- Example: `import { User } from "@/lib/types/user"`
+
+### Standard Import Paths
+| Import | Path |
+|--------|------|
+| Types (User, Squad, etc.) | `@/lib/types/user` or `@/lib/types` |
+| UI components | `@/components/ui/Avatar` or `@/components` |
+| Modals | `@/components/modals/BaseModal` or `@/components` |
+| Hooks | `@/hooks` |
+| API utilities | `@/lib/api` |
+| Providers | `@/providers/CurrentUserProvider` |
 
 ### Import Order
 1. React/Next.js imports

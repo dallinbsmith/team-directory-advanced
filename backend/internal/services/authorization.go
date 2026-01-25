@@ -2,11 +2,50 @@ package services
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/smith-dallin/manager-dashboard/internal/apperrors"
 	"github.com/smith-dallin/manager-dashboard/internal/models"
 	"github.com/smith-dallin/manager-dashboard/internal/repository"
 )
+
+// Action represents a permission action type
+type Action string
+
+const (
+	ActionView    Action = "view"
+	ActionCreate  Action = "create"
+	ActionUpdate  Action = "update"
+	ActionDelete  Action = "delete"
+	ActionReview  Action = "review"
+	ActionManage  Action = "manage"
+	ActionPublish Action = "publish"
+)
+
+// Resource represents a resource type for permission checks
+type Resource string
+
+const (
+	ResourceUser        Resource = "user"
+	ResourceTimeOff     Resource = "time_off"
+	ResourceSquad       Resource = "squad"
+	ResourceDepartment  Resource = "department"
+	ResourceInvitation  Resource = "invitation"
+	ResourceJira        Resource = "jira"
+	ResourceOrgChart    Resource = "org_chart"
+	ResourceMeeting     Resource = "meeting"
+	ResourceCalendar    Resource = "calendar"
+)
+
+// PermissionContext provides context for permission checks
+type PermissionContext struct {
+	Actor          *models.User
+	Resource       Resource
+	TargetUserID   int64
+	TargetUser     *models.User
+	TimeOffRequest *models.TimeOffRequest
+	Meeting        *models.Meeting
+}
 
 // AuthorizationService handles authorization logic across the application
 type AuthorizationService struct {
@@ -236,4 +275,214 @@ func (s *AuthorizationService) CanPublishOrgChart(currentUser *models.User) erro
 		return nil
 	}
 	return apperrors.NewForbiddenError("Only admins can publish org chart changes")
+}
+
+// Can performs a centralized permission check based on action and context
+func (s *AuthorizationService) Can(ctx context.Context, action Action, pc PermissionContext) error {
+	if pc.Actor == nil {
+		return apperrors.NewUnauthorizedError("Authentication required")
+	}
+
+	switch pc.Resource {
+	case ResourceUser:
+		return s.canUser(ctx, action, pc)
+	case ResourceTimeOff:
+		return s.canTimeOff(ctx, action, pc)
+	case ResourceSquad:
+		return s.canSquad(action, pc)
+	case ResourceDepartment:
+		return s.canDepartment(action, pc)
+	case ResourceInvitation:
+		return s.canInvitation(action, pc)
+	case ResourceJira:
+		return s.canJira(action, pc)
+	case ResourceOrgChart:
+		return s.canOrgChart(action, pc)
+	case ResourceMeeting:
+		return s.canMeeting(action, pc)
+	case ResourceCalendar:
+		return s.canCalendar(action, pc)
+	default:
+		return apperrors.NewForbiddenError(fmt.Sprintf("Unknown resource: %s", pc.Resource))
+	}
+}
+
+func (s *AuthorizationService) canUser(ctx context.Context, action Action, pc PermissionContext) error {
+	switch action {
+	case ActionView:
+		return s.CanViewUser(ctx, pc.Actor, pc.TargetUserID)
+	case ActionUpdate:
+		return s.CanUpdateUser(ctx, pc.Actor, pc.TargetUserID)
+	case ActionDelete:
+		return s.CanDeleteUser(ctx, pc.Actor, pc.TargetUserID)
+	case ActionCreate:
+		// Only admins can create users (via invitations)
+		if pc.Actor.IsAdmin() {
+			return nil
+		}
+		return apperrors.NewForbiddenError("Only admins can create users")
+	default:
+		return apperrors.NewForbiddenError(fmt.Sprintf("Unknown action %s for user", action))
+	}
+}
+
+func (s *AuthorizationService) canTimeOff(ctx context.Context, action Action, pc PermissionContext) error {
+	switch action {
+	case ActionView:
+		if pc.TimeOffRequest != nil {
+			return s.CanViewTimeOffRequest(pc.Actor, pc.TimeOffRequest)
+		}
+		// Viewing time-off list: users see their own, supervisors see team
+		return nil
+	case ActionCreate:
+		// Creating for self is always allowed
+		if pc.TargetUserID == 0 || pc.TargetUserID == pc.Actor.ID {
+			return nil
+		}
+		// Creating for others requires supervisor check
+		return s.CanCreateTimeOffForOther(ctx, pc.Actor, pc.TargetUserID)
+	case ActionUpdate:
+		// Users can update their own pending requests
+		if pc.TimeOffRequest != nil && pc.TimeOffRequest.UserID == pc.Actor.ID {
+			if pc.TimeOffRequest.Status != models.TimeOffStatusPending {
+				return apperrors.NewForbiddenError("Cannot update non-pending time off requests")
+			}
+			return nil
+		}
+		// Supervisors/admins can update their reports' requests
+		if pc.Actor.IsSupervisorOrAdmin() {
+			return nil
+		}
+		return apperrors.NewForbiddenError("You do not have permission to update this time-off request")
+	case ActionDelete:
+		// Users can delete their own pending requests
+		if pc.TimeOffRequest != nil && pc.TimeOffRequest.UserID == pc.Actor.ID {
+			if pc.TimeOffRequest.Status != models.TimeOffStatusPending {
+				return apperrors.NewForbiddenError("Cannot delete non-pending time off requests")
+			}
+			return nil
+		}
+		// Admins can delete any request
+		if pc.Actor.IsAdmin() {
+			return nil
+		}
+		return apperrors.NewForbiddenError("You do not have permission to delete this time-off request")
+	case ActionReview:
+		if pc.TargetUserID > 0 {
+			return s.CanReviewTimeOffRequest(ctx, pc.Actor, pc.TargetUserID)
+		}
+		// General review permission check
+		if !pc.Actor.IsSupervisorOrAdmin() {
+			return apperrors.NewForbiddenError("Only supervisors and admins can review time-off requests")
+		}
+		return nil
+	default:
+		return apperrors.NewForbiddenError(fmt.Sprintf("Unknown action %s for time_off", action))
+	}
+}
+
+func (s *AuthorizationService) canSquad(_ Action, pc PermissionContext) error {
+	return s.CanManageSquads(pc.Actor)
+}
+
+func (s *AuthorizationService) canDepartment(_ Action, pc PermissionContext) error {
+	return s.CanManageDepartments(pc.Actor)
+}
+
+func (s *AuthorizationService) canInvitation(_ Action, pc PermissionContext) error {
+	return s.CanManageInvitations(pc.Actor)
+}
+
+func (s *AuthorizationService) canJira(action Action, pc PermissionContext) error {
+	switch action {
+	case ActionManage:
+		return s.CanConfigureJira(pc.Actor)
+	case ActionView:
+		// Supervisors and admins can view Jira data
+		if pc.Actor.IsSupervisorOrAdmin() {
+			return nil
+		}
+		return apperrors.NewForbiddenError("Jira integration is only available for supervisors and admins")
+	default:
+		return s.CanConfigureJira(pc.Actor)
+	}
+}
+
+func (s *AuthorizationService) canOrgChart(action Action, pc PermissionContext) error {
+	switch action {
+	case ActionPublish:
+		return s.CanPublishOrgChart(pc.Actor)
+	default:
+		return s.CanManageOrgChart(pc.Actor)
+	}
+}
+
+func (s *AuthorizationService) canMeeting(action Action, pc PermissionContext) error {
+	switch action {
+	case ActionView:
+		// Users can view their own meetings or meetings they're invited to
+		if pc.Meeting != nil {
+			if pc.Meeting.CreatedByID == pc.Actor.ID {
+				return nil
+			}
+			for _, attendee := range pc.Meeting.Attendees {
+				if attendee.UserID == pc.Actor.ID {
+					return nil
+				}
+			}
+			// Supervisors can view their reports' meetings
+			if pc.Actor.IsSupervisor() {
+				for _, attendee := range pc.Meeting.Attendees {
+					if attendee.User != nil && attendee.User.SupervisorID != nil && *attendee.User.SupervisorID == pc.Actor.ID {
+						return nil
+					}
+				}
+			}
+			// Admins can view all
+			if pc.Actor.IsAdmin() {
+				return nil
+			}
+			return apperrors.NewForbiddenError("You do not have permission to view this meeting")
+		}
+		return nil
+	case ActionCreate, ActionUpdate, ActionDelete:
+		// Users can manage their own meetings
+		if pc.Meeting != nil && pc.Meeting.CreatedByID == pc.Actor.ID {
+			return nil
+		}
+		// Admins can manage all meetings
+		if pc.Actor.IsAdmin() {
+			return nil
+		}
+		if pc.Meeting == nil {
+			// Creating new meeting - always allowed
+			return nil
+		}
+		return apperrors.NewForbiddenError("You do not have permission to modify this meeting")
+	default:
+		return apperrors.NewForbiddenError(fmt.Sprintf("Unknown action %s for meeting", action))
+	}
+}
+
+func (s *AuthorizationService) canCalendar(action Action, pc PermissionContext) error {
+	switch action {
+	case ActionView:
+		// Users can view their own calendar
+		if pc.TargetUserID == 0 || pc.TargetUserID == pc.Actor.ID {
+			return nil
+		}
+		// Supervisors can view their reports' calendars
+		if pc.Actor.IsSupervisor() && pc.TargetUser != nil {
+			if pc.TargetUser.SupervisorID != nil && *pc.TargetUser.SupervisorID == pc.Actor.ID {
+				return nil
+			}
+		}
+		// Admins can view all
+		if pc.Actor.IsAdmin() {
+			return nil
+		}
+		return apperrors.NewForbiddenError("You do not have permission to view this calendar")
+	default:
+		return apperrors.NewForbiddenError(fmt.Sprintf("Unknown action %s for calendar", action))
+	}
 }

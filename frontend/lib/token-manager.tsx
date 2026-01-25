@@ -10,12 +10,12 @@ import React, {
 } from "react";
 import { TOKEN } from "@/lib/constants";
 
-interface TokenState {
+type TokenState = {
   accessToken: string | null;
   expiresAt: number | null;
 }
 
-interface TokenContextType {
+type TokenContextType = {
   getAccessToken: () => Promise<string | null>;
   clearTokens: () => void;
   isAuthenticated: boolean;

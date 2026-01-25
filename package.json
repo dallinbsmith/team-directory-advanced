@@ -1,0 +1,20 @@
+{
+  "name": "team-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Team Dashboard - Management tool for employees and supervisors",
+  "scripts": {
+    "dev:local": "./scripts/dev-local.sh",
+    "seed": "cd backend && go run cmd/seed-local/main.go",
+    "reset": "rm -rf data/*.db backend/uploads/avatars/* && npm run seed",
+    "frontend": "cd frontend && npm run dev",
+    "backend": "cd backend && go run cmd/server/main.go"
+  },
+  "keywords": [
+    "dashboard",
+    "management",
+    "nextjs",
+    "go"
+  ],
+  "license": "UNLICENSED"
+}

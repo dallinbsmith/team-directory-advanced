@@ -1,4 +1,17 @@
 import React from "react";
+import {
+  DueDateInfo,
+  DueDateInfoCompact,
+  DueDateDisplayProps,
+  TaskStatusBadgeProps,
+} from "./utils/types";
+
+export type {
+  DueDateInfo,
+  DueDateInfoCompact,
+  DueDateDisplayProps,
+  TaskStatusBadgeProps,
+} from "./utils/types";
 
 export const getStatusColor = (status: string): string => {
   const statusLower = status.toLowerCase();
@@ -37,14 +50,7 @@ export const getDueDateDiffDays = (dateString: string): number => {
   return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 };
 
-export const getDueDateInfo = (
-  dateString: string,
-): {
-  text: string;
-  colorClass: string;
-  isOverdue: boolean;
-  isUrgent: boolean;
-} => {
+export const getDueDateInfo = (dateString: string): DueDateInfo => {
   const diffDays = getDueDateDiffDays(dateString);
   const date = new Date(dateString);
 
@@ -88,12 +94,7 @@ export const getDueDateInfo = (
   };
 };
 
-export const getDueDateInfoCompact = (
-  dateString: string,
-): {
-  text: string;
-  colorClass: string;
-} => {
+export const getDueDateInfoCompact = (dateString: string): DueDateInfoCompact => {
   const diffDays = getDueDateDiffDays(dateString);
   const date = new Date(dateString);
 
@@ -131,11 +132,7 @@ export const DueDateDisplay = ({
   dueDate,
   compact = false,
   className = "",
-}: {
-  dueDate: string;
-  compact?: boolean;
-  className?: string;
-}): React.ReactElement => {
+}: DueDateDisplayProps): React.ReactElement => {
   const info = compact
     ? getDueDateInfoCompact(dueDate)
     : getDueDateInfo(dueDate);
@@ -149,10 +146,7 @@ export const DueDateDisplay = ({
 export const TaskStatusBadge = ({
   status,
   className = "",
-}: {
-  status: string;
-  className?: string;
-}): React.ReactElement => {
+}: TaskStatusBadgeProps): React.ReactElement => {
   const colorClass = getStatusColor(status);
   return React.createElement(
     "span",

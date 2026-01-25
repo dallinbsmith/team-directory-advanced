@@ -278,21 +278,181 @@ You should see:
 
 ---
 
+## Local Development (Zero Dependencies)
+
+For quick local development without setting up PostgreSQL, Auth0, or any external services, use the isolated local dev environment.
+
+### What's Different in Local Mode
+
+| Component | Production | Local Dev |
+|-----------|------------|-----------|
+| Database | PostgreSQL | SQLite |
+| Authentication | Auth0 JWT | Auto-login (mock) |
+| File Storage | AWS S3 | Local filesystem |
+| Jira Integration | Real Jira API | Mock data from DB |
+
+### Quick Start (Local)
+
+```bash
+# From project root - single command starts everything
+npm run dev:local
+```
+
+This will:
+1. Create the SQLite database if it doesn't exist
+2. Run migrations and seed demo data
+3. Start the backend on http://localhost:8080
+4. Start the frontend on http://localhost:3000
+5. Auto-login as "Local Admin" (admin@localhost.dev)
+
+### Demo Data
+
+The local environment comes pre-seeded with:
+- **20 users**: 1 admin, 5 supervisors, 14 employees
+- **3 departments**: Engineering, Product, Design
+- **10 squads/teams**: Distributed across departments
+- **13 Jira issues**: Across 4 mock projects (different statuses)
+- **8 time-off requests**: Approved, pending, and denied
+- **8 tasks** and **6 meetings**: On the calendar
+- **5 pending invitations**: For testing the invite flow
+
+### Other Local Commands
+
+```bash
+# Re-seed the database (deletes and recreates all data)
+npm run reset
+
+# Just run the seed without starting servers
+npm run seed
+
+# Start only the backend
+npm run backend
+
+# Start only the frontend
+npm run frontend
+```
+
+### Manual Setup (Alternative)
+
+If you prefer to set environment variables manually instead of using the startup script:
+
+**Backend** (create `backend/.env` from `backend/.env.local.example`):
+```bash
+LOCAL_DEV=true
+LOCAL_DEV_AUTH=true
+SQLITE_PATH=../data/local.db
+PORT=8080
+FRONTEND_URL=http://localhost:3000
+S3_ENABLED=false
+```
+
+**Frontend** (create `frontend/.env.local` from `frontend/.env.local.localdev`):
+```bash
+NEXT_PUBLIC_LOCAL_DEV=true
+LOCAL_DEV=true
+NEXT_PUBLIC_API_URL=http://localhost:8080
+# Auth0 placeholders (not validated in local mode)
+AUTH0_SECRET=any-value
+AUTH0_BASE_URL=http://localhost:3000
+AUTH0_ISSUER_BASE_URL=https://placeholder.auth0.com
+AUTH0_CLIENT_ID=placeholder
+AUTH0_CLIENT_SECRET=placeholder
+AUTH0_AUDIENCE=https://placeholder
+```
+
+Then run each server manually:
+```bash
+# Terminal 1 - Backend
+cd backend && go run cmd/server/main.go
+
+# Terminal 2 - Frontend
+cd frontend && npm run dev
+```
+
+---
+
+## Docker Development (PostgreSQL Parity)
+
+For development with PostgreSQL (matching production more closely), use Docker Compose:
+
+### Quick Start (Docker)
+
+```bash
+# Start all services (PostgreSQL, backend, frontend)
+./scripts/dev-docker.sh up
+
+# Or use npm script
+npm run dev:docker
+```
+
+This starts:
+- **PostgreSQL 16** on port 5432
+- **Backend** on port 8080 (with hot reload)
+- **Frontend** on port 3000 (with hot reload)
+
+### Docker Commands
+
+```bash
+# Start services
+./scripts/dev-docker.sh up
+
+# Stop services
+./scripts/dev-docker.sh down
+
+# View logs
+./scripts/dev-docker.sh logs
+
+# Rebuild containers (after dependency changes)
+./scripts/dev-docker.sh build
+
+# Reset database (delete volume and restart)
+./scripts/dev-docker.sh reset
+```
+
+### Environment Templates
+
+The backend provides multiple environment templates:
+
+| File | Purpose |
+|------|---------|
+| `backend/.env.example` | Comprehensive template with all options documented |
+| `backend/.env.local.example` | Minimal local development config |
+| `backend/.env.production.example` | Production deployment template |
+
+### Configuration Validation
+
+The backend validates critical configuration on startup in production mode. Missing required values will cause the server to fail fast with clear error messages.
+
+### Files Location
+
+| Data | Location |
+|------|----------|
+| SQLite Database | `data/local.db` |
+| Avatar Uploads | `backend/uploads/avatars/` |
+
+---
+
 ## Project Structure
 
 ```
 ├── backend/                    # Go API server
 │   ├── cmd/
 │   │   ├── server/            # Entry point (main.go)
-│   │   └── seed/              # Database seeding utility
+│   │   ├── seed/              # Production database seeding
+│   │   └── seed-local/        # Local dev database seeding
 │   ├── config/                # Environment configuration
+│   ├── Dockerfile.dev         # Development Dockerfile with hot reload
 │   └── internal/
 │       ├── app/               # Application setup and routing
 │       ├── apperrors/         # Custom error types
 │       ├── auth0/             # Auth0 Management API client
 │       ├── cache/             # In-memory caching layer
-│       ├── database/          # PostgreSQL connection & repositories
-│       │   └── migrations/    # SQL migration files (golang-migrate)
+│       ├── database/          # Database connection & repositories
+│       │   ├── migrations/         # PostgreSQL migrations
+│       │   ├── migrations_sqlite/  # SQLite migrations
+│       │   ├── dbx/                # Database abstraction layer
+│       │   ├── seed/               # Seed data for local development
+│       │   └── MIGRATIONS.md       # Migration documentation
 │       ├── graph/             # GraphQL schema and resolvers
 │       ├── handlers/          # REST API handlers
 │       ├── jira/              # Jira integration client
@@ -303,7 +463,8 @@ You should see:
 │       ├── repository/        # Repository interfaces for testing
 │       │   └── mocks/         # Mock implementations
 │       ├── services/          # Business logic layer
-│       └── storage/           # S3 file storage service
+│       ├── storage/           # S3 file storage service
+│       └── testing/           # Integration test infrastructure
 │
 ├── frontend/                   # Next.js application
 │   ├── app/                   # Next.js App Router
@@ -329,6 +490,7 @@ You should see:
 │   │   └── __tests__/         # Component unit tests
 │   ├── hooks/                 # Global React hooks
 │   │   ├── queries/           # React Query hooks
+│   │   │   └── __tests__/     # Query hook tests
 │   │   ├── mutations/         # Mutation hooks
 │   │   └── __tests__/         # Hook tests
 │   ├── lib/                   # Utilities
@@ -337,12 +499,18 @@ You should see:
 │   │   ├── styles.ts          # Reusable Tailwind style constants
 │   │   ├── utils.ts           # Utility functions (cn, formatters)
 │   │   ├── server-actions.ts  # Shared Server Action utilities
+│   │   ├── test-utils.tsx     # React Query test utilities
 │   │   └── __tests__/         # Utility tests
 │   ├── providers/             # React context providers
 │   │   └── __tests__/         # Provider tests
 │   └── test-utils/            # Testing utilities and wrappers
 │
-├── docker-compose.yml         # PostgreSQL container config
+├── docker-compose.yml         # PostgreSQL container (production-like)
+├── docker-compose.dev.yml     # Full development stack with hot reload
+├── scripts/
+│   ├── dev-docker.sh          # Docker development helper script
+│   ├── check-migration-parity.sh  # Migration consistency checker
+│   └── ...                    # Other utility scripts
 └── README.md
 ```
 
@@ -679,7 +847,12 @@ npm run dev
 
 ### Database Migrations
 
-Migrations run automatically when the backend starts using [golang-migrate](https://github.com/golang-migrate/migrate). Migration files are located in `backend/internal/database/migrations/` and are embedded into the binary at compile time.
+Migrations run automatically when the backend starts using [golang-migrate](https://github.com/golang-migrate/migrate). The application supports dual database backends with separate migration files:
+
+| Database | Directory | Used For |
+|----------|-----------|----------|
+| PostgreSQL | `backend/internal/database/migrations/` | Production, Docker dev |
+| SQLite | `backend/internal/database/migrations_sqlite/` | Local dev without Docker |
 
 **Migration files follow the naming convention:**
 ```
@@ -688,10 +861,25 @@ Migrations run automatically when the backend starts using [golang-migrate](http
 ```
 
 **To add a new migration:**
-1. Create two files with the next sequence number:
-   - `000002_add_feature.up.sql` - SQL to apply the change
-   - `000002_add_feature.down.sql` - SQL to rollback the change
-2. Restart the server - migrations run automatically on startup
+1. Create PostgreSQL migration files with the next sequence number:
+   - `migrations/000003_add_feature.up.sql`
+   - `migrations/000003_add_feature.down.sql`
+2. Create corresponding SQLite migration files:
+   - `migrations_sqlite/000003_add_feature.up.sql`
+   - `migrations_sqlite/000003_add_feature.down.sql`
+3. Run the parity check to verify consistency:
+   ```bash
+   ./scripts/check-migration-parity.sh
+   ```
+4. Restart the server - migrations run automatically on startup
+
+**Migration parity check:**
+```bash
+# Verify PostgreSQL and SQLite migrations are in sync
+./scripts/check-migration-parity.sh
+```
+
+For detailed migration documentation including type conversion guides, see `backend/internal/database/MIGRATIONS.md`.
 
 **Migration tracking:**
 - golang-migrate creates a `schema_migrations` table to track applied versions
@@ -721,9 +909,9 @@ UPDATE users SET supervisor_id = <supervisor_id> WHERE email = 'employee@example
 
 ## Testing
 
-The frontend has comprehensive test coverage with 1500+ tests across 60+ test files.
+### Frontend Tests
 
-### Running Tests
+The frontend has comprehensive test coverage with 1500+ tests across 60+ test files.
 
 ```bash
 cd frontend
@@ -741,43 +929,90 @@ npm run test:coverage
 npm run test:ci
 ```
 
-### Test Structure
-
-Tests are co-located with the code they test:
+**Test Structure:**
 
 ```
 frontend/
-├── components/__tests__/      # Component tests
-├── hooks/__tests__/           # Hook tests
-├── lib/__tests__/             # Utility tests
-├── providers/__tests__/       # Provider tests
-└── test-utils/                # Testing utilities
-    ├── index.ts               # Barrel exports
-    ├── render.tsx             # Custom render with providers
-    └── query-wrapper.tsx      # React Query test wrapper
+├── components/__tests__/           # Component tests
+├── hooks/__tests__/                # Hook tests
+├── hooks/queries/__tests__/        # React Query hook tests
+├── lib/__tests__/                  # Utility tests
+├── providers/__tests__/            # Provider tests
+└── lib/test-utils.tsx              # Testing utilities
 ```
 
-### Test Utilities
-
-Custom test utilities are provided in `test-utils/`:
+**Test Utilities:**
 
 ```typescript
-import { render, createQueryWrapper } from "@/test-utils";
+import { render, createWrapper, mockUser } from "@/lib/test-utils";
 
 // Render with all providers (Auth0, React Query, etc.)
 render(<MyComponent />);
 
 // Create a React Query wrapper for hook testing
-const wrapper = createQueryWrapper();
+const wrapper = createWrapper();
 const { result } = renderHook(() => useMyHook(), { wrapper });
+```
+
+### Backend Tests
+
+The backend includes unit tests, SQL translation tests, and integration tests.
+
+```bash
+cd backend
+
+# Run unit tests
+go test ./...
+
+# Run SQL translation tests
+go test ./internal/database/dbx/...
+
+# Run integration tests (uses SQLite by default)
+go test -tags=integration ./...
+
+# Run integration tests against PostgreSQL
+TEST_DATABASE_URL=postgres://... go test -tags=integration ./...
+```
+
+**Test Structure:**
+
+```
+backend/
+├── internal/database/
+│   ├── users_test.go              # Repository unit tests
+│   └── dbx/
+│       └── sqlite_test.go         # SQL translation tests
+├── internal/handlers/
+│   └── handlers_integration_test.go  # Integration tests
+└── internal/testing/
+    └── integration.go             # Test infrastructure
+```
+
+**Integration Test Infrastructure:**
+
+Integration tests use a shared test infrastructure that supports both SQLite and PostgreSQL:
+
+```go
+func TestSomething(t *testing.T) {
+    testDB := testutil.SetupTestDB(t)
+    defer testDB.Cleanup()
+
+    // Seed test data
+    userID, _ := testutil.SeedTestUser(ctx, testDB.DB, "test@example.com", "John", "Doe", "admin")
+
+    // Run tests...
+}
 ```
 
 ### Code Quality
 
 ```bash
-# Run linter
-npm run lint
+# Frontend linting
+cd frontend && npm run lint
 
 # Format code with Prettier
 npx prettier --write .
+
+# Backend linting (if golangci-lint is installed)
+cd backend && golangci-lint run
 ```

@@ -1,34 +1,20 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useUser } from "@auth0/nextjs-auth0/client";
+import { useAuth } from "@/hooks/useAuth";
 import { useCallback } from "react";
 import { getSquads, createSquad, deleteSquad, renameSquad } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
 import { refetchQueries, queryKeyGroups } from "@/lib/query-utils";
-import { Squad } from "@/shared/types/user";
+import { Squad } from "@/lib/types/user";
 import { STALE_TIMES } from "@/lib/constants";
+import { UseSquadsQueryOptions, UseSquadsQueryResult } from "./utils/types";
 
-export interface UseSquadsQueryOptions {
-  enabled?: boolean;
-}
-
-export interface UseSquadsQueryResult {
-  squads: Squad[];
-  isLoading: boolean;
-  error: string | null;
-  refetch: () => Promise<void>;
-  addSquad: (name: string) => Promise<Squad>;
-  updateSquad: (id: number, newName: string) => Promise<Squad>;
-  removeSquad: (id: number) => Promise<void>;
-  isMutating: boolean;
-}
+export type { UseSquadsQueryOptions, UseSquadsQueryResult } from "./utils/types";
 
 export const useSquadsQuery = (
   options: UseSquadsQueryOptions = {},
 ): UseSquadsQueryResult => {
-  const { user: auth0User, isLoading: authLoading } = useUser();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const queryClient = useQueryClient();
-
-  const isAuthenticated = !!auth0User && !authLoading;
 
   const {
     data: squads = [],

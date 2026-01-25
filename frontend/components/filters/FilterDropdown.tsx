@@ -6,7 +6,7 @@ import { Filter } from "lucide-react";
 
 export type DropdownPosition = "auto" | "above" | "below" | "left" | "right";
 
-export interface FilterDropdownProps {
+export type FilterDropdownProps = {
   isOpen: boolean;
   onToggle: () => void;
   onClose: () => void;

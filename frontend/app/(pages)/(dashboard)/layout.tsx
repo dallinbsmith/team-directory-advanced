@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useUser } from "@auth0/nextjs-auth0/client";
+import { useAuth } from "@/hooks/useAuth";
 import { useCurrentUser } from "@/providers/CurrentUserProvider";
-import Sidebar from "@/shared/common/Sidebar";
-import ImpersonationBanner from "@/shared/common/ImpersonationBanner";
+import Sidebar from "@/components/ui/Sidebar";
+import ImpersonationBanner from "@/components/ui/ImpersonationBanner";
 import { Menu } from "lucide-react";
 
 export default function DashboardLayout({
@@ -12,7 +12,7 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user: auth0User, isLoading: authLoading } = useUser();
+  const { user: authUser, isAuthenticated, isLoading: authLoading } = useAuth();
   const { currentUser, loading, isImpersonating } = useCurrentUser();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -24,7 +24,7 @@ export default function DashboardLayout({
     );
   }
 
-  if (!auth0User) {
+  if (!isAuthenticated) {
     return null;
   }
 
@@ -49,7 +49,7 @@ export default function DashboardLayout({
         user={{
           firstName: currentUser?.first_name,
           lastName: currentUser?.last_name,
-          email: currentUser?.email || auth0User.email || undefined,
+          email: currentUser?.email || authUser?.email || undefined,
           s3AvatarUrl: currentUser?.avatar_url,
         }}
         role={currentUser?.role}

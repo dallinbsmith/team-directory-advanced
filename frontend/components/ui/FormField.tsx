@@ -1,45 +1,22 @@
 "use client";
 
-import { ReactNode, forwardRef } from "react";
+import { forwardRef } from "react";
+import {
+  FormFieldProps,
+  InputFieldProps,
+  TextareaFieldProps,
+  SelectFieldProps,
+} from "./utils/types";
+
+export type {
+  FormFieldProps,
+  InputFieldProps,
+  TextareaFieldProps,
+  SelectFieldProps,
+} from "./utils/types";
 
 const baseInputClass =
   "w-full px-3 py-2 border border-theme-border bg-theme-elevated text-theme-text rounded focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed";
-
-export interface FormFieldProps {
-  label: string;
-  required?: boolean;
-  error?: string;
-  helperText?: string;
-  id?: string;
-  className?: string;
-  children?: ReactNode;
-}
-
-interface InputFieldProps
-  extends
-    FormFieldProps,
-    Omit<React.InputHTMLAttributes<HTMLInputElement>, "id" | "className"> {
-  /** Input type */
-  type?: "text" | "email" | "password" | "date" | "time" | "number";
-}
-
-interface TextareaFieldProps
-  extends
-    FormFieldProps,
-    Omit<
-      React.TextareaHTMLAttributes<HTMLTextAreaElement>,
-      "id" | "className"
-    > {
-  rows?: number;
-}
-
-interface SelectFieldProps
-  extends
-    FormFieldProps,
-    Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "id" | "className"> {
-  options: { value: string; label: string }[];
-  placeholder?: string;
-}
 
 export const FormField = ({
   label,

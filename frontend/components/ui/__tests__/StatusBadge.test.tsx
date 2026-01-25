@@ -10,8 +10,8 @@ import {
   RoleBadge,
   BadgeVariant,
   BadgeSize,
-  UserRole,
 } from "../StatusBadge";
+import { Role } from "@/lib/types/user";
 
 describe("StatusBadge", () => {
   describe("rendering", () => {
@@ -287,8 +287,8 @@ describe("RoleBadge", () => {
   });
 
   describe("all roles render correctly", () => {
-    const roles: UserRole[] = ["admin", "supervisor", "employee"];
-    const expectedLabels: Record<UserRole, string> = {
+    const roles: Role[] = ["admin", "supervisor", "employee"];
+    const expectedLabels: Record<Role, string> = {
       admin: "Admin",
       supervisor: "Supervisor",
       employee: "Employee",

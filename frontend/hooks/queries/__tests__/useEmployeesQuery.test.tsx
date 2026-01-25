@@ -9,7 +9,7 @@ import { useUser } from "@auth0/nextjs-auth0/client";
 import React, { ReactNode } from "react";
 import { useEmployeesQuery, useEmployeeQuery } from "../useEmployeesQuery";
 import * as api from "@/lib/api";
-import { User } from "@/shared/types/user";
+import { User } from "@/lib/types/user";
 import { queryKeys } from "@/lib/query-keys";
 
 // Mock the Auth0 hook

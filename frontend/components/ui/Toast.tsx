@@ -8,22 +8,14 @@ import {
   ReactNode,
 } from "react";
 import { X, CheckCircle, AlertCircle, AlertTriangle, Info } from "lucide-react";
+import {
+  ToastVariant,
+  Toast,
+  ToastContextType,
+  ToastItemProps,
+} from "./utils/types";
 
-export type ToastVariant = "success" | "error" | "warning" | "info";
-
-interface Toast {
-  id: string;
-  message: string;
-  variant: ToastVariant;
-}
-
-interface ToastContextType {
-  toast: (message: string, variant?: ToastVariant) => void;
-  success: (message: string) => void;
-  error: (message: string) => void;
-  warning: (message: string) => void;
-  info: (message: string) => void;
-}
+export type { ToastVariant, ToastContextType } from "./utils/types";
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
@@ -58,11 +50,6 @@ const variantStyles: Record<
     icon: Info,
   },
 };
-
-interface ToastItemProps {
-  toast: Toast;
-  onDismiss: (id: string) => void;
-}
 
 const ToastItem = ({ toast, onDismiss }: ToastItemProps) => {
   const styles = variantStyles[toast.variant];

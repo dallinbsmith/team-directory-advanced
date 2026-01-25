@@ -1,22 +1,8 @@
 import { useState, useCallback } from "react";
 import { parseErrorMessage } from "@/lib/api-utils";
+import { UseAsyncOperationOptions, UseAsyncOperationReturn } from "./utils/types";
 
-export interface UseAsyncOperationOptions<T> {
-  onSuccess?: (result: T) => void;
-  onError?: (error: string) => void;
-  successMessage?: string | ((result: T) => string);
-  resetErrorOnStart?: boolean;
-}
-
-export interface UseAsyncOperationReturn<T, Args extends unknown[]> {
-  execute: (...args: Args) => Promise<T | undefined>;
-  loading: boolean;
-  error: string | null;
-  success: string | null;
-  clearError: () => void;
-  clearSuccess: () => void;
-  clearMessages: () => void;
-}
+export type { UseAsyncOperationOptions, UseAsyncOperationReturn } from "./utils/types";
 
 /**
  * A hook that wraps async operations with loading, error, and success states.

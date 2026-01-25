@@ -1,6 +1,3 @@
-export { useModalManager } from "./useModalManager";
-export type { ModalState } from "./useModalManager";
-
 export { useEmployeeList } from "./useEmployeeList";
 
 export { useAsyncOperation, useAsyncLoading } from "./useAsyncOperation";

@@ -1,22 +1,10 @@
 "use client";
 
-import { ReactNode } from "react";
-import { LucideIcon, Inbox } from "lucide-react";
-import { Button, ButtonVariant } from "./Button";
+import { Inbox } from "lucide-react";
+import { Button } from "./Button";
+import { EmptyStateProps, NoResultsProps } from "./utils/types";
 
-export interface EmptyStateProps {
-  icon?: LucideIcon;
-  title: string;
-  description?: string;
-  action?: {
-    label: string;
-    onClick: () => void;
-    variant?: ButtonVariant;
-    icon?: LucideIcon;
-  };
-  children?: ReactNode;
-  className?: string;
-}
+export type { EmptyStateProps, NoResultsProps } from "./utils/types";
 
 /**
  * EmptyState Component
@@ -77,12 +65,6 @@ export const EmptyState = ({
     </div>
   );
 };
-
-export interface NoResultsProps {
-  query?: string;
-  onClearFilters?: () => void;
-  className?: string;
-}
 
 export const NoResults = ({
   query,

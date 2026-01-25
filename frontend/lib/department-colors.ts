@@ -1,7 +1,7 @@
 // Department color configuration for consistent styling across the app
 // Each department has a bg class for backgrounds and a text class for text/border colors
 
-export interface DepartmentColors {
+export type DepartmentColors = {
   bg: string;
   text: string;
   border: string;

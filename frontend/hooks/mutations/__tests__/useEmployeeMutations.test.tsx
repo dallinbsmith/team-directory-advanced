@@ -12,7 +12,7 @@ import {
 } from "../useEmployeeMutations";
 import * as api from "@/lib/api";
 import * as queryUtils from "@/lib/query-utils";
-import { User } from "@/shared/types/user";
+import { User } from "@/lib/types/user";
 import { queryKeys } from "@/lib/query-keys";
 
 // Mock the API

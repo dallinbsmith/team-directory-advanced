@@ -9,7 +9,7 @@ import {
   ImpersonationProvider,
   useImpersonation,
 } from "../ImpersonationProvider";
-import { User } from "@/shared/types/user";
+import { User } from "@/lib/types/user";
 
 // Mock sessionStorage
 const mockSessionStorage = (() => {

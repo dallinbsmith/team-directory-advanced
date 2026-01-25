@@ -2,7 +2,7 @@
 
 import { Check } from "lucide-react";
 
-export interface FilterCheckboxProps {
+export type FilterCheckboxProps = {
   label: string;
   checked: boolean;
   onChange: (checked: boolean) => void;

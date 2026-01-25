@@ -5,8 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/smith-dallin/manager-dashboard/internal/database/dbx"
 	"github.com/smith-dallin/manager-dashboard/internal/models"
 )
 
@@ -15,15 +14,14 @@ const taskColumns = `id, title, description, status, due_date, start_time, end_t
 	created_at, updated_at`
 
 type TaskRepository struct {
-	pool *pgxpool.Pool
+	db dbx.DB
 }
 
-func NewTaskRepository(pool *pgxpool.Pool) *TaskRepository {
-	return &TaskRepository{pool: pool}
+func NewTaskRepository(db dbx.DB) *TaskRepository {
+	return &TaskRepository{db: db}
 }
 
-// scanTask scans a row into a Task struct
-func scanTask(row pgx.Row) (*models.Task, error) {
+func scanTask(row dbx.Row) (*models.Task, error) {
 	var task models.Task
 	err := row.Scan(
 		&task.ID, &task.Title, &task.Description, &task.Status, &task.DueDate,
@@ -38,8 +36,7 @@ func scanTask(row pgx.Row) (*models.Task, error) {
 	return &task, nil
 }
 
-// scanTasks scans multiple rows into a slice of Tasks
-func scanTasks(rows pgx.Rows) ([]models.Task, error) {
+func scanTasks(rows dbx.Rows) ([]models.Task, error) {
 	var tasks []models.Task
 	for rows.Next() {
 		var task models.Task
@@ -58,9 +55,7 @@ func scanTasks(rows pgx.Rows) ([]models.Task, error) {
 	return tasks, nil
 }
 
-// Create creates a new task
 func (r *TaskRepository) Create(ctx context.Context, req *models.CreateTaskRequest, createdByID int64) (*models.Task, error) {
-	// Default all_day to true if not specified
 	allDay := true
 	if req.AllDay != nil {
 		allDay = *req.AllDay
@@ -72,7 +67,7 @@ func (r *TaskRepository) Create(ctx context.Context, req *models.CreateTaskReque
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
 		RETURNING ` + taskColumns
 
-	task, err := scanTask(r.pool.QueryRow(ctx, query,
+	task, err := scanTask(r.db.QueryRow(ctx, query,
 		req.Title, req.Description, req.DueDate, req.StartTime, req.EndTime, allDay,
 		createdByID, req.AssignmentType, req.AssignedUserID, req.AssignedSquadID, req.AssignedDepartment,
 	))
@@ -82,17 +77,15 @@ func (r *TaskRepository) Create(ctx context.Context, req *models.CreateTaskReque
 	return task, nil
 }
 
-// GetByID retrieves a task by ID
 func (r *TaskRepository) GetByID(ctx context.Context, id int64) (*models.Task, error) {
 	query := `SELECT ` + taskColumns + ` FROM tasks WHERE id = $1`
-	task, err := scanTask(r.pool.QueryRow(ctx, query, id))
+	task, err := scanTask(r.db.QueryRow(ctx, query, id))
 	if err != nil {
 		return nil, fmt.Errorf("failed to get task by ID: %w", err)
 	}
 	return task, nil
 }
 
-// Update updates a task
 func (r *TaskRepository) Update(ctx context.Context, id int64, req *models.UpdateTaskRequest) (*models.Task, error) {
 	query := `
 		UPDATE tasks SET
@@ -122,7 +115,7 @@ func (r *TaskRepository) Update(ctx context.Context, id int64, req *models.Updat
 		assignmentType = &a
 	}
 
-	task, err := scanTask(r.pool.QueryRow(ctx, query,
+	task, err := scanTask(r.db.QueryRow(ctx, query,
 		id, req.Title, req.Description, status, req.DueDate,
 		req.StartTime, req.EndTime, req.AllDay,
 		assignmentType, req.AssignedUserID, req.AssignedSquadID, req.AssignedDepartment,
@@ -133,9 +126,8 @@ func (r *TaskRepository) Update(ctx context.Context, id int64, req *models.Updat
 	return task, nil
 }
 
-// Delete deletes a task
 func (r *TaskRepository) Delete(ctx context.Context, id int64) error {
-	result, err := r.pool.Exec(ctx, `DELETE FROM tasks WHERE id = $1`, id)
+	result, err := r.db.Exec(ctx, `DELETE FROM tasks WHERE id = $1`, id)
 	if err != nil {
 		return fmt.Errorf("failed to delete task: %w", err)
 	}
@@ -145,7 +137,6 @@ func (r *TaskRepository) Delete(ctx context.Context, id int64) error {
 	return nil
 }
 
-// GetByDateRange retrieves tasks within a date range for a user
 func (r *TaskRepository) GetByDateRange(ctx context.Context, userID int64, start, end time.Time) ([]models.Task, error) {
 	query := `
 		SELECT ` + taskColumns + `
@@ -157,7 +148,7 @@ func (r *TaskRepository) GetByDateRange(ctx context.Context, userID int64, start
 		)
 		ORDER BY due_date`
 
-	rows, err := r.pool.Query(ctx, query, start, end, userID)
+	rows, err := r.db.Query(ctx, query, start, end, userID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get tasks by date range: %w", err)
 	}
@@ -170,7 +161,6 @@ func (r *TaskRepository) GetByDateRange(ctx context.Context, userID int64, start
 	return tasks, nil
 }
 
-// GetByDateRangeForSquad retrieves tasks within a date range for a specific squad
 func (r *TaskRepository) GetByDateRangeForSquad(ctx context.Context, squadID int64, start, end time.Time) ([]models.Task, error) {
 	query := `
 		SELECT ` + taskColumns + `
@@ -179,7 +169,7 @@ func (r *TaskRepository) GetByDateRangeForSquad(ctx context.Context, squadID int
 		AND assigned_squad_id = $3
 		ORDER BY due_date`
 
-	rows, err := r.pool.Query(ctx, query, start, end, squadID)
+	rows, err := r.db.Query(ctx, query, start, end, squadID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get squad tasks by date range: %w", err)
 	}
@@ -192,7 +182,6 @@ func (r *TaskRepository) GetByDateRangeForSquad(ctx context.Context, squadID int
 	return tasks, nil
 }
 
-// GetByDateRangeForDepartment retrieves tasks within a date range for a department
 func (r *TaskRepository) GetByDateRangeForDepartment(ctx context.Context, department string, start, end time.Time) ([]models.Task, error) {
 	query := `
 		SELECT ` + taskColumns + `
@@ -201,7 +190,7 @@ func (r *TaskRepository) GetByDateRangeForDepartment(ctx context.Context, depart
 		AND assigned_department = $3
 		ORDER BY due_date`
 
-	rows, err := r.pool.Query(ctx, query, start, end, department)
+	rows, err := r.db.Query(ctx, query, start, end, department)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get department tasks by date range: %w", err)
 	}
@@ -214,7 +203,6 @@ func (r *TaskRepository) GetByDateRangeForDepartment(ctx context.Context, depart
 	return tasks, nil
 }
 
-// GetAllByDateRange retrieves all tasks within a date range (admin only)
 func (r *TaskRepository) GetAllByDateRange(ctx context.Context, start, end time.Time) ([]models.Task, error) {
 	query := `
 		SELECT ` + taskColumns + `
@@ -222,7 +210,7 @@ func (r *TaskRepository) GetAllByDateRange(ctx context.Context, start, end time.
 		WHERE due_date >= $1 AND due_date <= $2
 		ORDER BY due_date`
 
-	rows, err := r.pool.Query(ctx, query, start, end)
+	rows, err := r.db.Query(ctx, query, start, end)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get all tasks by date range: %w", err)
 	}
@@ -235,14 +223,11 @@ func (r *TaskRepository) GetAllByDateRange(ctx context.Context, start, end time.
 	return tasks, nil
 }
 
-// GetVisibleTasks retrieves all tasks visible to a user within a date range
 func (r *TaskRepository) GetVisibleTasks(ctx context.Context, user *models.User, start, end time.Time) ([]models.Task, error) {
-	// Admin sees all tasks
 	if user.IsAdmin() {
 		return r.GetAllByDateRange(ctx, start, end)
 	}
 
-	// Get user's squad IDs for the query
 	var squadIDs []int64
 	for _, squad := range user.Squads {
 		squadIDs = append(squadIDs, squad.ID)
@@ -260,7 +245,7 @@ func (r *TaskRepository) GetVisibleTasks(ctx context.Context, user *models.User,
 		)
 		ORDER BY due_date`
 
-	rows, err := r.pool.Query(ctx, query, start, end, user.ID, squadIDs, user.Department)
+	rows, err := r.db.Query(ctx, query, start, end, user.ID, squadIDs, user.Department)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get visible tasks: %w", err)
 	}

@@ -5,19 +5,18 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/smith-dallin/manager-dashboard/internal/database/dbx"
 	"github.com/smith-dallin/manager-dashboard/internal/models"
 )
 
 // OrgJiraRepository handles organization-wide Jira settings
 type OrgJiraRepository struct {
-	pool *pgxpool.Pool
+	db dbx.DB
 }
 
 // NewOrgJiraRepository creates a new OrgJiraRepository
-func NewOrgJiraRepository(pool *pgxpool.Pool) *OrgJiraRepository {
-	return &OrgJiraRepository{pool: pool}
+func NewOrgJiraRepository(db dbx.DB) *OrgJiraRepository {
+	return &OrgJiraRepository{db: db}
 }
 
 // Get returns the organization Jira settings (there's only one)
@@ -31,7 +30,7 @@ func (r *OrgJiraRepository) Get(ctx context.Context) (*models.OrgJiraSettings, e
 	`
 
 	var settings models.OrgJiraSettings
-	err := r.pool.QueryRow(ctx, query).Scan(
+	err := r.db.QueryRow(ctx, query).Scan(
 		&settings.ID,
 		&settings.OAuthAccessToken,
 		&settings.OAuthRefreshToken,
@@ -44,7 +43,7 @@ func (r *OrgJiraRepository) Get(ctx context.Context) (*models.OrgJiraSettings, e
 		&settings.UpdatedAt,
 	)
 
-	if err == pgx.ErrNoRows {
+	if dbx.IsNoRows(err) {
 		return nil, nil // No settings configured
 	}
 	if err != nil {
@@ -57,7 +56,7 @@ func (r *OrgJiraRepository) Get(ctx context.Context) (*models.OrgJiraSettings, e
 // Save creates or updates the organization Jira settings
 func (r *OrgJiraRepository) Save(ctx context.Context, settings *models.OrgJiraSettings) error {
 	// Delete any existing settings (we only want one)
-	_, err := r.pool.Exec(ctx, "DELETE FROM org_jira_settings")
+	_, err := r.db.Exec(ctx, "DELETE FROM org_jira_settings")
 	if err != nil {
 		return fmt.Errorf("failed to clear old settings: %w", err)
 	}
@@ -70,7 +69,7 @@ func (r *OrgJiraRepository) Save(ctx context.Context, settings *models.OrgJiraSe
 		RETURNING id, created_at, updated_at
 	`
 
-	err = r.pool.QueryRow(ctx, query,
+	err = r.db.QueryRow(ctx, query,
 		settings.OAuthAccessToken,
 		settings.OAuthRefreshToken,
 		settings.OAuthTokenExpiresAt,
@@ -95,7 +94,7 @@ func (r *OrgJiraRepository) UpdateTokens(ctx context.Context, accessToken, refre
 		SET oauth_access_token = $1, oauth_refresh_token = $2, oauth_token_expires_at = $3, updated_at = NOW()
 	`
 
-	_, err := r.pool.Exec(ctx, query, accessToken, refreshToken, expiresAt)
+	_, err := r.db.Exec(ctx, query, accessToken, refreshToken, expiresAt)
 	if err != nil {
 		return fmt.Errorf("failed to update tokens: %w", err)
 	}
@@ -105,7 +104,7 @@ func (r *OrgJiraRepository) UpdateTokens(ctx context.Context, accessToken, refre
 
 // Delete removes the organization Jira settings
 func (r *OrgJiraRepository) Delete(ctx context.Context) error {
-	_, err := r.pool.Exec(ctx, "DELETE FROM org_jira_settings")
+	_, err := r.db.Exec(ctx, "DELETE FROM org_jira_settings")
 	if err != nil {
 		return fmt.Errorf("failed to delete org jira settings: %w", err)
 	}

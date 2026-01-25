@@ -54,12 +54,6 @@ const config: Config = {
       statements: 100,
     },
     // Tested hooks - maintain high coverage
-    "hooks/useModalManager.ts": {
-      branches: 90,
-      functions: 100,
-      lines: 90,
-      statements: 90,
-    },
     "hooks/useAsyncOperation.ts": {
       branches: 90,
       functions: 100,
@@ -251,19 +245,19 @@ const config: Config = {
       statements: 75,
     },
     // OrgChart components
-    "app/(pages)/(dashboard)/orgchart/components/FilterButton.tsx": {
+    "app/(pages)/orgchart/components/FilterButton.tsx": {
       branches: 80,
       functions: 85,
       lines: 90,
       statements: 90,
     },
-    "app/(pages)/(dashboard)/orgchart/components/OrgChartTreeSkeleton.tsx": {
+    "app/(pages)/orgchart/components/OrgChartTreeSkeleton.tsx": {
       branches: 90,
       functions: 100,
       lines: 95,
       statements: 95,
     },
-    "app/(pages)/(dashboard)/orgchart/components/EmployeeCard.tsx": {
+    "app/(pages)/orgchart/components/EmployeeCard.tsx": {
       branches: 80,
       functions: 90,
       lines: 90,

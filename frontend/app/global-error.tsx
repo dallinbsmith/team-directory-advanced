@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-interface GlobalErrorProps {
+type GlobalErrorProps = {
   error: Error & { digest?: string };
   reset: () => void;
 }

@@ -2,11 +2,17 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createDepartment, deleteDepartment, renameDepartment } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
 import { refetchQueries, queryKeyGroups } from "@/lib/query-utils";
+import {
+  UseCreateDepartmentOptions,
+  UseRenameDepartmentOptions,
+  UseDeleteDepartmentOptions,
+} from "./utils/types";
 
-export interface UseCreateDepartmentOptions {
-  onSuccess?: (department: { id: number; name: string }) => void;
-  onError?: (error: Error) => void;
-}
+export type {
+  UseCreateDepartmentOptions,
+  UseRenameDepartmentOptions,
+  UseDeleteDepartmentOptions,
+} from "./utils/types";
 
 /**
  * Hook for creating a new department.
@@ -60,11 +66,6 @@ export const useCreateDepartment = (
   });
 };
 
-export interface UseRenameDepartmentOptions {
-  onSuccess?: () => void;
-  onError?: (error: Error) => void;
-}
-
 /**
  * Hook for renaming a department.
  * Automatically invalidates related queries on success.
@@ -116,11 +117,6 @@ export const useRenameDepartment = (
     },
   });
 };
-
-export interface UseDeleteDepartmentOptions {
-  onSuccess?: () => void;
-  onError?: (error: Error) => void;
-}
 
 /**
  * Hook for deleting a department.
