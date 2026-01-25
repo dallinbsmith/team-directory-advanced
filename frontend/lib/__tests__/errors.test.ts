@@ -1,8 +1,3 @@
-/**
- * Tests for lib/errors.ts
- * Error parsing and pattern matching utilities
- */
-
 import {
   parseErrorMessage,
   parseSquadErrorMessage,

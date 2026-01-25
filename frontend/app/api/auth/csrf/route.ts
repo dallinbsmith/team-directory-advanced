@@ -2,10 +2,6 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { randomBytes } from "crypto";
 
-// CSRF token generation and validation
-// The token is stored in an HTTP-only cookie and returned to the client
-// Client must send the token in the X-CSRF-Token header for protected endpoints
-
 const CSRF_COOKIE_NAME = "csrf_token";
 const CSRF_TOKEN_LENGTH = 32;
 

@@ -82,7 +82,6 @@ export default function FilterDropdown({
       const handleScroll = (event: Event) => {
         if (!scrollListenerActive) return;
 
-        // Don't close if scrolling inside the dropdown panel
         const target = event.target as Node;
         if (panelRef.current && panelRef.current.contains(target)) {
           return;
@@ -161,15 +160,12 @@ const DropdownPanel = ({
   const gap = 8;
   const viewportPadding = 16;
 
-  // Calculate available space above/below for auto positioning
   const spaceBelow = window.innerHeight - buttonRect.bottom - gap;
   const spaceAbove = buttonRect.top - gap;
 
-  // Determine actual position based on preference and available space
   let actualPosition: "above" | "below" | "left" | "right";
 
   if (preferredPosition === "auto") {
-    // Auto: prefer below, fall back to above if not enough space
     actualPosition =
       spaceBelow < estimatedPanelHeight && spaceAbove > spaceBelow
         ? "above"
@@ -178,7 +174,6 @@ const DropdownPanel = ({
     actualPosition = preferredPosition;
   }
 
-  // Calculate position coordinates based on actual position
   let top: number;
   let left: number;
   let maxHeight: number;
@@ -207,7 +202,6 @@ const DropdownPanel = ({
       break;
 
     case "left":
-      // Position to the left of the button, vertically centered or aligned to top
       top = Math.min(
         Math.max(viewportPadding, buttonRect.top),
         window.innerHeight - estimatedPanelHeight - viewportPadding,
@@ -217,7 +211,6 @@ const DropdownPanel = ({
       break;
 
     case "right":
-      // Position to the right of the button, vertically centered or aligned to top
       top = Math.min(
         Math.max(viewportPadding, buttonRect.top),
         window.innerHeight - estimatedPanelHeight - viewportPadding,

@@ -1,8 +1,3 @@
-/**
- * Tests for lib/sanitize.ts
- * Input sanitization utilities
- */
-
 import {
   sanitizeName,
   validateName,

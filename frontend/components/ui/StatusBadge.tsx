@@ -17,13 +17,9 @@ export type BadgeVariant =
 export type BadgeSize = "sm" | "md";
 
 export interface StatusBadgeProps {
-  /** Badge content */
   children: ReactNode;
-  /** Visual variant */
   variant?: BadgeVariant;
-  /** Badge size */
   size?: BadgeSize;
-  /** Additional className */
   className?: string;
 }
 
@@ -56,7 +52,6 @@ const variantStyles: Record<
     text: "text-blue-400",
     border: "border-blue-500/20",
   },
-  // Time-off status variants
   pending: {
     bg: "bg-yellow-500/10",
     text: "text-yellow-400",

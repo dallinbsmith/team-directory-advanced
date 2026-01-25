@@ -174,7 +174,6 @@ export default function TeamJiraTasks({ compact = false }: TeamJiraTasksProps) {
     return null;
   }
 
-  // Not configured - show setup prompt
   if (!settings?.org_configured) {
     return (
       <div className="bg-theme-surface border border-theme-border overflow-hidden">

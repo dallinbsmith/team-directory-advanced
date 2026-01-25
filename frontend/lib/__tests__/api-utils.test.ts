@@ -1,14 +1,5 @@
-/**
- * Tests for lib/api-utils.ts
- * API error extraction and parsing utilities
- */
-
 import { extractErrorMessage, parseErrorMessage } from "../api-utils";
 
-/**
- * Helper to create a mock Response object
- * (Response is not available in jsdom by default)
- */
 function createMockResponse(
   body: string,
   options: { status?: number } = {},

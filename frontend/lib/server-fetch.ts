@@ -23,7 +23,6 @@ export const extractErrorMessage = async (
       if (json.message) return json.message;
       if (json.detail) return json.detail;
     } catch {
-      // Not JSON, use the text directly if it's not empty
     }
     return text || fallback;
   } catch {

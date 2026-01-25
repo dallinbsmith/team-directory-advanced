@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { auth0, isLocalDev } from "./lib/auth-wrapper";
 
-// Routes that require authentication
 const protectedRoutes = [
   "/",
   "/settings",
@@ -14,15 +13,12 @@ const protectedRoutes = [
 ];
 
 export const middleware = async (request: NextRequest) => {
-  // In local dev mode, skip all auth checks
   if (isLocalDev) {
     return NextResponse.next();
   }
 
-  // Let Auth0 handle its routes (/auth/login, /auth/logout, /auth/callback, etc.)
   const authResponse = await auth0.middleware(request);
 
-  // If Auth0 middleware handled the request (auth routes), return its response
   if (
     authResponse.status !== 200 ||
     request.nextUrl.pathname.startsWith("/auth")
@@ -30,7 +26,6 @@ export const middleware = async (request: NextRequest) => {
     return authResponse;
   }
 
-  // Check if this is a protected route
   const isProtectedRoute = protectedRoutes.some(
     (route) =>
       request.nextUrl.pathname === route ||
@@ -52,7 +47,6 @@ export const middleware = async (request: NextRequest) => {
 
 export const config = {
   matcher: [
-    // Match all routes except static files and images
     "/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)",
   ],
 };

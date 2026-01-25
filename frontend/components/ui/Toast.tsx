@@ -91,7 +91,6 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
 
       setToasts((prev) => [...prev, newToast]);
 
-      // Auto-dismiss after duration
       setTimeout(() => {
         dismissToast(id);
       }, TOAST_DURATION);

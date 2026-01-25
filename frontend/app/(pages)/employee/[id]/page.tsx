@@ -24,7 +24,6 @@ export default async function EmployeePage({ params }: EmployeePageProps) {
 
     return <EmployeePageClient employee={employee} currentUser={currentUser} />;
   } catch (error) {
-    // Check if it's a 404
     if (error instanceof Error && error.message.includes("not found")) {
       return (
         <div className="max-w-4xl">

@@ -2,7 +2,6 @@ import { ReactNode } from "react";
 import { LucideIcon } from "lucide-react";
 import { Role } from "@/lib/types/user";
 
-// ErrorAlert types
 export type AlertVariant = "error" | "warning" | "info" | "success";
 
 export type ErrorAlertProps = {
@@ -19,7 +18,6 @@ export type FormErrorProps = {
   className?: string;
 };
 
-// Toast types
 export type ToastVariant = "success" | "error" | "warning" | "info";
 
 export type Toast = {
@@ -41,7 +39,6 @@ export type ToastItemProps = {
   onDismiss: (id: string) => void;
 };
 
-// EmptyState types
 export type EmptyStateProps = {
   icon?: LucideIcon;
   title: string;
@@ -62,7 +59,6 @@ export type NoResultsProps = {
   className?: string;
 };
 
-// FormField types
 export type FormFieldProps = {
   label: string;
   required?: boolean;
@@ -89,7 +85,6 @@ export type SelectFieldProps = FormFieldProps &
     placeholder?: string;
   };
 
-// LoadingSpinner types
 export type SpinnerSize = "sm" | "md" | "lg" | "xl";
 
 export type LoadingSpinnerProps = {
@@ -112,7 +107,6 @@ export type SkeletonProps = {
   className?: string;
 };
 
-// Button types
 export type ButtonVariant =
   | "primary"
   | "secondary"
@@ -145,7 +139,6 @@ export type IconButtonProps = Omit<
   "aria-label": string;
 };
 
-// StatusBadge types
 export type BadgeVariant =
   | "default"
   | "success"

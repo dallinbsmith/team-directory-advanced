@@ -24,17 +24,13 @@ const config: Config = {
     "!postcss.config.mjs",
     "!tailwind.config.ts",
   ],
-  // Coverage thresholds for tested files
-  // These ensure code quality doesn't regress
   coverageThreshold: {
-    // Global threshold (required)
     global: {
       branches: 0,
       functions: 0,
       lines: 0,
       statements: 0,
     },
-    // Tested utility files - maintain high coverage
     "lib/errors.ts": {
       branches: 100,
       functions: 100,
@@ -53,7 +49,6 @@ const config: Config = {
       lines: 100,
       statements: 100,
     },
-    // Tested hooks - maintain high coverage
     "hooks/useAsyncOperation.ts": {
       branches: 90,
       functions: 100,
@@ -72,7 +67,6 @@ const config: Config = {
       lines: 90,
       statements: 90,
     },
-    // Tested UI components - maintain high coverage
     "components/ui/Button.tsx": {
       branches: 100,
       functions: 100,
@@ -85,7 +79,6 @@ const config: Config = {
       lines: 100,
       statements: 100,
     },
-    // Tested filter components - maintain high coverage
     "components/filters/FilterCheckbox.tsx": {
       branches: 100,
       functions: 100,
@@ -104,7 +97,6 @@ const config: Config = {
       lines: 90,
       statements: 90,
     },
-    // Tested modal components
     "components/BaseModal.tsx": {
       branches: 90,
       functions: 100,
@@ -117,7 +109,6 @@ const config: Config = {
       lines: 90,
       statements: 90,
     },
-    // Tested providers
     "providers/CurrentUserProvider.tsx": {
       branches: 70,
       functions: 80,
@@ -148,7 +139,6 @@ const config: Config = {
       lines: 100,
       statements: 100,
     },
-    // Query hooks
     "hooks/queries/useAllUsersQuery.ts": {
       branches: 80,
       functions: 90,
@@ -161,7 +151,6 @@ const config: Config = {
       lines: 85,
       statements: 85,
     },
-    // Mutation hooks
     "hooks/mutations/useEmployeeMutations.ts": {
       branches: 80,
       functions: 90,
@@ -174,7 +163,6 @@ const config: Config = {
       lines: 85,
       statements: 85,
     },
-    // Shared common components
     "shared/common/Avatar.tsx": {
       branches: 90,
       functions: 100,
@@ -205,7 +193,6 @@ const config: Config = {
       lines: 95,
       statements: 95,
     },
-    // UI components
     "components/ui/EmptyState.tsx": {
       branches: 90,
       functions: 100,
@@ -230,21 +217,18 @@ const config: Config = {
       lines: 95,
       statements: 95,
     },
-    // Other hooks
     "hooks/useEmployeeList.ts": {
       branches: 85,
       functions: 100,
       lines: 95,
       statements: 95,
     },
-    // ErrorBoundary
     "components/ErrorBoundary.tsx": {
       branches: 60,
       functions: 70,
       lines: 75,
       statements: 75,
     },
-    // OrgChart components
     "app/(pages)/orgchart/components/FilterButton.tsx": {
       branches: 80,
       functions: 85,

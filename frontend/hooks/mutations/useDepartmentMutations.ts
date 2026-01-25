@@ -43,7 +43,6 @@ export const useCreateDepartment = (
         queryKeys.departments.all(),
       );
 
-      // Optimistically add the new department
       queryClient.setQueryData<string[]>(queryKeys.departments.all(), (old) =>
         old ? [...old, name].sort() : [name],
       );

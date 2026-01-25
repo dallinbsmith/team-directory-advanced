@@ -262,7 +262,6 @@ const SelectorDropdown = ({
             </p>
           </div>
         ) : activeTab === "squad" ? (
-          // Squad list
           <div className="py-1">
             {filteredSquads.map((squad) => {
               const isSelected =
@@ -287,7 +286,6 @@ const SelectorDropdown = ({
             })}
           </div>
         ) : (
-          // Department list
           <div className="py-1">
             {filteredDepartments.map((dept) => {
               const isSelected =

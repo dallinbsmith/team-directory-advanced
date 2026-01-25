@@ -37,9 +37,7 @@ export const TokenProvider = ({ children }: { children: React.ReactNode }) => {
   const csrfTokenRef = useRef<string | null>(null);
   const csrfFetchPromiseRef = useRef<Promise<string | null> | null>(null);
 
-  // Fetch CSRF token - ensures only one fetch happens at a time
   const fetchCsrfToken = useCallback(async (): Promise<string | null> => {
-    // If already fetching, wait for that result
     if (csrfFetchPromiseRef.current) {
       return csrfFetchPromiseRef.current;
     }
@@ -65,19 +63,16 @@ export const TokenProvider = ({ children }: { children: React.ReactNode }) => {
     return csrfFetchPromiseRef.current;
   }, []);
 
-  // Fetch CSRF token on mount
   useEffect(() => {
     fetchCsrfToken();
   }, [fetchCsrfToken]);
 
   const refreshAccessToken = useCallback(async (): Promise<string | null> => {
     try {
-      // Ensure we have a CSRF token before making the request
       if (!csrfTokenRef.current) {
         await fetchCsrfToken();
       }
 
-      // Include CSRF token in the request header
       const headers: HeadersInit = {
         "Content-Type": "application/json",
       };
@@ -92,7 +87,6 @@ export const TokenProvider = ({ children }: { children: React.ReactNode }) => {
         headers,
       });
 
-      // If CSRF validation failed, refresh CSRF token and retry once
       if (response.status === 403) {
         await fetchCsrfToken();
         const retryHeaders: HeadersInit = {
@@ -133,10 +127,7 @@ export const TokenProvider = ({ children }: { children: React.ReactNode }) => {
       const data = await response.json();
 
       if (data.accessToken) {
-        // Store token in memory with expiration
-        // Auth0 access tokens typically expire in 24 hours, but we'll use
-        // the provided expiry or default to 1 hour for security
-        const expiresIn = data.expiresIn || 3600; // Default 1 hour
+        const expiresIn = data.expiresIn || 3600;
         inMemoryToken = {
           accessToken: data.accessToken,
           expiresAt: Date.now() + expiresIn * 1000,
@@ -157,7 +148,6 @@ export const TokenProvider = ({ children }: { children: React.ReactNode }) => {
   }, [fetchCsrfToken]);
 
   const getAccessToken = useCallback(async (): Promise<string | null> => {
-    // Check if we have a valid token in memory
     if (
       inMemoryToken.accessToken &&
       inMemoryToken.expiresAt &&
@@ -166,12 +156,10 @@ export const TokenProvider = ({ children }: { children: React.ReactNode }) => {
       return inMemoryToken.accessToken;
     }
 
-    // If a refresh is already in progress, wait for it
     if (refreshPromiseRef.current) {
       return refreshPromiseRef.current;
     }
 
-    // Start a new refresh
     refreshPromiseRef.current = refreshAccessToken();
     return refreshPromiseRef.current;
   }, [refreshAccessToken]);
@@ -202,7 +190,6 @@ export const useTokenManager = (): TokenContextType => {
   return context;
 };
 
-// Hook for making authenticated API calls
 export const useAuthenticatedFetch = () => {
   const { getAccessToken } = useTokenManager();
 

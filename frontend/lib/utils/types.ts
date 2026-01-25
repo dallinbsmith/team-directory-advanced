@@ -1,10 +1,8 @@
-// Error handling types (errors.ts)
 export type ErrorPattern = {
   match: string[];
   message: string;
 };
 
-// Jira utils types (jira-utils.ts)
 export type DueDateInfo = {
   text: string;
   colorClass: string;

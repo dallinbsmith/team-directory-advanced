@@ -1,9 +1,3 @@
-/**
- * Query Key Factory for React Query
- * Pattern: queryKeys.users.all() -> ['users'], queryKeys.users.detail(1) -> ['users', 1]
- */
-
-// Helpers to reduce boilerplate
 const entity = <T extends string>(name: T) => ({
   all: () => [name] as const,
   detail: (id: number) => [name, id] as const,

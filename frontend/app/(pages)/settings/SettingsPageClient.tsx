@@ -11,20 +11,22 @@ import {
 } from "@/features/jira/actions";
 import { useAsyncOperation } from "@/hooks";
 import { ConfirmModal, ErrorAlert } from "@/components";
-import Avatar from "@/components/ui/Avatar";
-import {
-  Settings,
-  CheckCircle,
-  ExternalLink,
-  AlertCircle,
-  Trash2,
-  Link2,
-  Users,
-  RefreshCw,
-  UserCheck,
-  Search,
-} from "lucide-react";
 import { SettingsPageClientProps } from "./types";
+import {
+  JiraIcon,
+  PageHeader,
+  SuccessAlert,
+  ConnectedBadge,
+  InfoBox,
+  SectionCard,
+  ConnectedSiteInfo,
+  ConnectedActions,
+  ConnectButton,
+  UserMappingHeader,
+  SearchInput,
+  JiraUserRow,
+  UsersIcon,
+} from "./utils/components";
 
 export type { SettingsPageClientProps } from "./types";
 
@@ -130,7 +132,7 @@ export const SettingsPageClient = ({
       const timer = setTimeout(() => updateMappingOp.clearSuccess(), 2000);
       return () => clearTimeout(timer);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only re-run when success changes, not on every object reference change
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only re-run when success changes
   }, [updateMappingOp.success]);
 
   const handleConnectJiraOAuth = async () => {
@@ -169,17 +171,7 @@ export const SettingsPageClient = ({
 
   return (
     <div className="max-w-4xl">
-      <div className="flex items-center gap-3 mb-8">
-        <div className="w-12 h-12 bg-primary-900/40 flex items-center justify-center">
-          <Settings className="w-6 h-6 text-primary-400" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold text-theme-text">Settings</h1>
-          <p className="text-theme-text-muted">
-            Manage your integrations and preferences
-          </p>
-        </div>
-      </div>
+      <PageHeader />
 
       {error && (
         <div className="mb-6">
@@ -187,303 +179,118 @@ export const SettingsPageClient = ({
         </div>
       )}
 
-      {displaySuccess && (
-        <div className="bg-green-900/30 border border-green-500/30 p-4 mb-6">
-          <div className="flex items-center gap-2">
-            <CheckCircle className="w-5 h-5 text-green-400" />
-            <p className="text-green-400">{displaySuccess}</p>
-          </div>
-        </div>
-      )}
+      {displaySuccess && <SuccessAlert message={displaySuccess} />}
 
-      <div className="bg-theme-surface border border-theme-border overflow-hidden mb-6">
-        <div className="px-6 py-4 border-b border-theme-border flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <svg className="w-8 h-8" viewBox="0 0 32 32" fill="none">
-              <path
-                d="M15.967 0C7.152 0 0 7.152 0 15.967c0 8.816 7.152 15.968 15.967 15.968 8.816 0 15.968-7.152 15.968-15.968C31.935 7.152 24.783 0 15.967 0z"
-                fill="#2684FF"
-              />
-              <path
-                d="M20.59 10.127H11.345c-.623 0-1.127.504-1.127 1.127v9.245c0 .623.504 1.127 1.127 1.127h9.245c.623 0 1.127-.504 1.127-1.127v-9.245c0-.623-.504-1.127-1.127-1.127z"
-                fill="white"
-              />
-            </svg>
-            <div>
-              <h2 className="text-lg font-semibold text-theme-text">
-                Jira Integration
-              </h2>
-              <p className="text-sm text-theme-text-muted">
-                {isAdmin
-                  ? "Connect your organization's Jira to view tasks for all employees"
-                  : "Organization-wide Jira connection"}
-              </p>
-            </div>
+      <SectionCard
+        icon={<JiraIcon />}
+        title="Jira Integration"
+        subtitle={
+          isAdmin
+            ? "Connect your organization's Jira to view tasks for all employees"
+            : "Organization-wide Jira connection"
+        }
+        badge={isConnected ? <ConnectedBadge /> : undefined}
+      >
+        {isConnected ? (
+          <div className="space-y-4">
+            <ConnectedSiteInfo jiraSettings={jiraSettings!} />
+            <ConnectedActions
+              jiraSettings={jiraSettings!}
+              isAdmin={isAdmin}
+              onDisconnect={() => setShowDisconnectModal(true)}
+              disconnecting={disconnectJiraOp.loading}
+            />
           </div>
-          {isConnected && (
-            <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-green-900/40 text-green-300">
-              <CheckCircle className="w-3 h-3" />
-              Connected
-            </span>
-          )}
-        </div>
-
-        <div className="p-6">
-          {isConnected ? (
-            <div className="space-y-4">
-              <div className="bg-theme-elevated p-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-xs text-theme-text-muted">
-                      Connected Site
+        ) : (
+          <div className="space-y-4">
+            {isAdmin ? (
+              jiraSettings?.oauth_enabled ? (
+                <div>
+                  <InfoBox variant="blue">
+                    <p>
+                      Connect your organization&apos;s Jira account using OAuth.
+                      Once connected, all employees&apos; Jira tasks will be
+                      visible on their dashboards (after matching their accounts).
                     </p>
-                    <p className="font-medium text-theme-text">
-                      {jiraSettings?.jira_site_name ||
-                        jiraSettings?.jira_site_url ||
-                        "Jira Cloud"}
-                    </p>
+                  </InfoBox>
+                  <div className="mt-4">
+                    <ConnectButton
+                      connecting={connecting}
+                      onClick={handleConnectJiraOAuth}
+                    />
                   </div>
-                  {jiraSettings?.jira_account_id && (
-                    <div>
-                      <p className="text-xs text-theme-text-muted">
-                        Your Jira Account Status
-                      </p>
-                      <p className="font-medium text-green-400">Linked</p>
-                    </div>
-                  )}
                 </div>
-              </div>
-
-              <div className="flex items-center gap-4">
-                {jiraSettings?.jira_site_url && (
-                  <a
-                    href={jiraSettings.jira_site_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary-400 hover:bg-primary-900/30 transition-colors"
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                    Open Jira
-                  </a>
-                )}
-                {isAdmin && (
-                  <button
-                    onClick={() => setShowDisconnectModal(true)}
-                    disabled={disconnectJiraOp.loading}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-red-400 hover:bg-red-900/30 transition-colors disabled:opacity-50"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                    Disconnect
-                  </button>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {isAdmin ? (
-                <>
-                  {jiraSettings?.oauth_enabled ? (
-                    <div>
-                      <div className="flex items-start gap-3 p-4 bg-blue-900/30 mb-4">
-                        <AlertCircle className="w-5 h-5 text-blue-400 mt-0.5" />
-                        <div>
-                          <p className="text-sm text-blue-300">
-                            Connect your organization&apos;s Jira account using
-                            OAuth. Once connected, all employees&apos; Jira
-                            tasks will be visible on their dashboards (after
-                            matching their accounts).
-                          </p>
-                        </div>
-                      </div>
-
-                      <button
-                        onClick={handleConnectJiraOAuth}
-                        disabled={connecting}
-                        className="w-full px-4 py-3 bg-[#2684FF] text-white hover:bg-[#0065FF] transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-                      >
-                        {connecting ? (
-                          "Connecting..."
-                        ) : (
-                          <>
-                            <Link2 className="w-5 h-5" />
-                            Connect with Jira
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="flex items-start gap-3 p-4 bg-yellow-900/30">
-                      <AlertCircle className="w-5 h-5 text-yellow-400 mt-0.5" />
-                      <div>
-                        <p className="text-sm text-yellow-300">
-                          Jira OAuth is not configured on the server. Please
-                          contact your system administrator to set up the Jira
-                          OAuth integration.
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </>
               ) : (
-                <div className="flex items-start gap-3 p-4 bg-theme-elevated">
-                  <AlertCircle className="w-5 h-5 text-theme-text-muted mt-0.5" />
-                  <div>
-                    <p className="text-sm text-theme-text-muted">
-                      Jira is not connected for your organization. Contact an
-                      administrator to set up the integration.
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
+                <InfoBox variant="yellow">
+                  <p>
+                    Jira OAuth is not configured on the server. Please contact
+                    your system administrator to set up the Jira OAuth
+                    integration.
+                  </p>
+                </InfoBox>
+              )
+            ) : (
+              <InfoBox variant="neutral">
+                <p>
+                  Jira is not connected for your organization. Contact an
+                  administrator to set up the integration.
+                </p>
+              </InfoBox>
+            )}
+          </div>
+        )}
+      </SectionCard>
 
       {isAdmin && isConnected && (
-        <div className="bg-theme-surface border border-theme-border overflow-hidden">
-          <div className="px-6 py-4 border-b border-theme-border flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Users className="w-6 h-6 text-theme-text-muted" />
-              <div>
-                <h2 className="text-lg font-semibold text-theme-text">
-                  Jira User Mapping
-                </h2>
-                <p className="text-sm text-theme-text-muted">
-                  Match Jira users to employees to show their tasks
-                </p>
-              </div>
+        <SectionCard
+          icon={<UsersIcon />}
+          title="Jira User Mapping"
+          subtitle="Match Jira users to employees to show their tasks"
+          actions={
+            <UserMappingHeader
+              onAutoMatch={() => autoMatchOp.execute()}
+              autoMatchLoading={autoMatchOp.loading}
+              onRefresh={() => fetchJiraUsersOp.execute()}
+              refreshLoading={fetchJiraUsersOp.loading}
+            />
+          }
+        >
+          <SearchInput
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Search Jira users..."
+          />
+
+          {fetchJiraUsersOp.loading ? (
+            <div className="text-center py-8 text-theme-text-muted">
+              Loading Jira users...
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => autoMatchOp.execute()}
-                disabled={autoMatchOp.loading}
-                className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-primary-400 hover:bg-primary-900/30 transition-colors disabled:opacity-50"
-              >
-                <UserCheck className="w-4 h-4" />
-                {autoMatchOp.loading ? "Matching..." : "Auto-match by email"}
-              </button>
-              <button
-                onClick={() => fetchJiraUsersOp.execute()}
-                disabled={fetchJiraUsersOp.loading}
-                className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-theme-text-muted hover:bg-theme-elevated transition-colors disabled:opacity-50"
-              >
-                <RefreshCw
-                  className={`w-4 h-4 ${fetchJiraUsersOp.loading ? "animate-spin" : ""}`}
+          ) : jiraUsers.length === 0 ? (
+            <div className="text-center py-8 text-theme-text-muted">
+              No Jira users found. Make sure the organization is connected to
+              Jira.
+            </div>
+          ) : (
+            <div className="space-y-2 max-h-96 overflow-y-auto">
+              {filteredJiraUsers.map((jiraUser) => (
+                <JiraUserRow
+                  key={jiraUser.account_id}
+                  jiraUser={jiraUser}
+                  unmappedEmployees={unmappedEmployees}
+                  onUpdateMapping={handleUpdateMapping}
                 />
-              </button>
+              ))}
             </div>
+          )}
+
+          <div className="mt-4 pt-4 border-t border-theme-border">
+            <p className="text-sm text-theme-text-muted">
+              <strong>Tip:</strong> Use &quot;Auto-match by email&quot; to
+              automatically link Jira users to employees with matching email
+              addresses. Unmatched users can be manually mapped.
+            </p>
           </div>
-
-          <div className="p-6">
-            <div className="relative mb-4">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-theme-text-muted" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search Jira users..."
-                className="w-full pl-10 pr-4 py-2 border border-theme-border bg-theme-elevated text-theme-text focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-              />
-            </div>
-
-            {fetchJiraUsersOp.loading ? (
-              <div className="text-center py-8 text-theme-text-muted">
-                Loading Jira users...
-              </div>
-            ) : jiraUsers.length === 0 ? (
-              <div className="text-center py-8 text-theme-text-muted">
-                No Jira users found. Make sure the organization is connected to
-                Jira.
-              </div>
-            ) : (
-              <div className="space-y-2 max-h-96 overflow-y-auto">
-                {filteredJiraUsers.map((jiraUser) => (
-                  <div
-                    key={jiraUser.account_id}
-                    className="flex items-center justify-between p-3 bg-theme-elevated hover:bg-theme-muted transition-colors"
-                  >
-                    <div className="flex items-center gap-3">
-                      <Avatar
-                        jiraAvatarUrl={jiraUser.avatar_url}
-                        firstName={
-                          jiraUser.display_name.split(" ")[0] ||
-                          jiraUser.display_name
-                        }
-                        lastName={
-                          jiraUser.display_name.split(" ").slice(1).join(" ") ||
-                          ""
-                        }
-                        size="sm"
-                        className="rounded-full"
-                      />
-                      <div>
-                        <p className="font-medium text-theme-text">
-                          {jiraUser.display_name}
-                        </p>
-                        {jiraUser.email && (
-                          <p className="text-xs text-theme-text-muted">
-                            {jiraUser.email}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {jiraUser.mapped_user ? (
-                        <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium bg-green-900/40 text-green-300">
-                            <CheckCircle className="w-3 h-3" />
-                            {jiraUser.mapped_user.first_name}{" "}
-                            {jiraUser.mapped_user.last_name}
-                          </span>
-                          <button
-                            onClick={() =>
-                              handleUpdateMapping(
-                                jiraUser.mapped_user_id!,
-                                null,
-                              )
-                            }
-                            className="text-xs text-red-400 hover:underline"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      ) : (
-                        <select
-                          className="text-sm border border-theme-border py-1 px-2 bg-theme-elevated text-theme-text focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                          defaultValue=""
-                          onChange={(e) => {
-                            if (e.target.value) {
-                              handleUpdateMapping(
-                                parseInt(e.target.value),
-                                jiraUser.account_id,
-                              );
-                            }
-                          }}
-                        >
-                          <option value="">Select employee...</option>
-                          {unmappedEmployees.map((emp) => (
-                            <option key={emp.id} value={emp.id}>
-                              {emp.first_name} {emp.last_name}
-                            </option>
-                          ))}
-                        </select>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div className="mt-4 pt-4 border-t border-theme-border">
-              <p className="text-sm text-theme-text-muted">
-                <strong>Tip:</strong> Use &quot;Auto-match by email&quot; to
-                automatically link Jira users to employees with matching email
-                addresses. Unmatched users can be manually mapped.
-              </p>
-            </div>
-          </div>
-        </div>
+        </SectionCard>
       )}
 
       <ConfirmModal

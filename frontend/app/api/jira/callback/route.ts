@@ -3,8 +3,6 @@ import { NextRequest, NextResponse } from "next/server";
 
 const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:8080";
 
-// This handles the OAuth callback from Atlassian
-// It receives the code and state, then forwards them to the backend
 export const GET = async (request: NextRequest) => {
   try {
     const url = new URL(request.url);

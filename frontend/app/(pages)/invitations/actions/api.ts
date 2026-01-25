@@ -5,7 +5,6 @@ import { extractErrorMessage } from "@/lib/api-utils";
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
-// Authenticated invitation management
 export const getInvitations = async (): Promise<Invitation[]> => {
   const response = await fetchWithProxy("/invitations");
   return handleResponse<Invitation[]>(response, "Failed to fetch invitations");
@@ -30,7 +29,6 @@ export const revokeInvitation = async (id: number): Promise<void> => {
   }
 };
 
-// Public invitation endpoints (no auth - direct to backend)
 export type ValidateInvitationResponse = {
   valid: boolean;
   email: string;

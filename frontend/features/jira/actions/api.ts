@@ -24,7 +24,6 @@ export const disconnectJira = async (): Promise<void> => {
   if (!response.ok) throw new Error("Failed to disconnect Jira");
 };
 
-// Tasks
 export const getMyJiraTasks = async (
   maxResults: number = 50,
 ): Promise<JiraIssue[]> => {
@@ -57,7 +56,6 @@ export const getTeamJiraTasks = async (
   );
 };
 
-// Projects
 export const getJiraProjects = async (): Promise<JiraProject[]> => {
   const response = await fetchWithProxy("/jira/projects");
   return handleResponse<JiraProject[]>(
@@ -76,7 +74,6 @@ export const getProjectJiraTasks = async (
   return handleResponse<JiraIssue[]>(response, "Failed to fetch project tasks");
 };
 
-// Epics
 export const getJiraEpics = async (
   maxResults: number = 100,
 ): Promise<JiraIssue[]> => {
@@ -84,7 +81,6 @@ export const getJiraEpics = async (
   return handleResponse<JiraIssue[]>(response, "Failed to fetch Jira epics");
 };
 
-// OAuth
 export const getJiraOAuthAuthorizeURL =
   async (): Promise<JiraOAuthAuthorizeResponse> => {
     const response = await fetchWithProxy("/jira/oauth/authorize");

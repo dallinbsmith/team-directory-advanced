@@ -279,7 +279,6 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
       } catch (e) {
         console.error("Failed to fetch Jira tasks:", e);
         const errorMessage = e instanceof Error ? e.message : String(e);
-        // Detect token expiration or auth errors
         if (
           errorMessage.includes("401") ||
           errorMessage.includes("403") ||
@@ -319,7 +318,6 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
     );
   }
 
-  // Not configured - show setup prompt
   if (!settings?.org_configured) {
     return (
       <div className="bg-theme-surface border border-theme-border overflow-hidden">

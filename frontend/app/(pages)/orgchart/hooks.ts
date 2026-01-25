@@ -33,7 +33,6 @@ export const orgChartKeys = {
   departments: () => ["orgChart", "departments"] as const,
 };
 
-// Drafts
 export const useOrgChartDrafts = () => {
   return useQuery({
     queryKey: orgChartKeys.drafts(),
@@ -118,13 +117,11 @@ export const usePublishDraft = () => {
   return useMutation({
     mutationFn: (draftId: number) => publishDraft(draftId),
     onSuccess: async () => {
-      // Refetch org chart and organization data used across the app
       await refetchQueries(queryClient, queryKeyGroups.orgChartPublish());
     },
   });
 };
 
-// Tree
 export const useOrgTree = () => {
   return useQuery({
     queryKey: orgChartKeys.tree(),
@@ -132,7 +129,6 @@ export const useOrgTree = () => {
   });
 };
 
-// Squads
 export const useSquads = () => {
   return useQuery({
     queryKey: orgChartKeys.squads(),
@@ -162,7 +158,6 @@ export const useDeleteSquad = () => {
   });
 };
 
-// Departments
 export const useDepartments = () => {
   return useQuery({
     queryKey: orgChartKeys.departments(),

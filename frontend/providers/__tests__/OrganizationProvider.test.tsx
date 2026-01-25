@@ -102,7 +102,6 @@ const createWrapper = () => {
   };
 };
 
-// Test consumer component
 function TestConsumer({
   onRender,
 }: {

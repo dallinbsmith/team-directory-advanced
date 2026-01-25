@@ -1,8 +1,3 @@
-/**
- * Tests for lib/query-keys.ts
- * Query key factory for React Query
- */
-
 import { queryKeys } from "../query-keys";
 
 describe("queryKeys", () => {

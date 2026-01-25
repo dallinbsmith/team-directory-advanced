@@ -20,7 +20,6 @@ export default function OrgChartError({ error, reset }: ErrorProps) {
     console.error("Org chart error:", error);
   }, [error]);
 
-  // Determine if this is a data loading error vs other error
   const isDataError =
     error.message?.toLowerCase().includes("fetch") ||
     error.message?.toLowerCase().includes("load") ||

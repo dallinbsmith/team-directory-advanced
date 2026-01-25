@@ -16,44 +16,9 @@ export type BaseModalProps = {
   closeOnBackdropClick?: boolean;
   closeOnEscape?: boolean;
   className?: string;
-  /** Custom z-index class for nested modals (default: "z-50") */
   zIndexClass?: string;
 }
 
-/**
- * BaseModal Component
- *
- * A reusable modal component that provides consistent styling and behavior.
- * Handles keyboard events (Escape to close) and backdrop clicks.
- *
- * @example Basic usage
- * ```tsx
- * <BaseModal
- *   isOpen={isModalOpen}
- *   onClose={() => setIsModalOpen(false)}
- *   title="Confirm Action"
- * >
- *   <p>Are you sure you want to proceed?</p>
- * </BaseModal>
- * ```
- *
- * @example With footer
- * ```tsx
- * <BaseModal
- *   isOpen={isOpen}
- *   onClose={onClose}
- *   title="Edit User"
- *   footer={
- *     <div className="flex gap-3">
- *       <button onClick={onClose}>Cancel</button>
- *       <button onClick={handleSave}>Save</button>
- *     </div>
- *   }
- * >
- *   <form>...</form>
- * </BaseModal>
- * ```
- */
 export const BaseModal = ({
   isOpen,
   onClose,
@@ -152,37 +117,6 @@ export type ConfirmModalVariant =
   | "info"
   | "success";
 
-/**
- * ConfirmModal Component
- *
- * A specialized modal for confirmation dialogs with variant styling.
- *
- * @example Basic usage
- * ```tsx
- * <ConfirmModal
- *   isOpen={showDeleteConfirm}
- *   onClose={() => setShowDeleteConfirm(false)}
- *   onConfirm={handleDelete}
- *   title="Delete User"
- *   message="Are you sure you want to delete this user? This action cannot be undone."
- *   confirmText="Delete"
- *   variant="danger"
- * />
- * ```
- *
- * @example With custom icon
- * ```tsx
- * <ConfirmModal
- *   isOpen={isOpen}
- *   onClose={onClose}
- *   onConfirm={handleDisconnect}
- *   title="Disconnect Jira"
- *   message="This will remove the Jira integration."
- *   variant="warning"
- *   iconUrl="/jira-logo.png"
- * />
- * ```
- */
 export type ConfirmModalProps = {
   isOpen: boolean;
   onClose: () => void;
@@ -192,15 +126,11 @@ export type ConfirmModalProps = {
   confirmText?: string;
   cancelText?: string;
   variant?: ConfirmModalVariant;
-  /** Loading state - disables buttons and shows loading text */
   isLoading?: boolean;
   /** @deprecated Use isLoading instead */
   loading?: boolean;
-  /** Optional custom icon URL (replaces default variant icon) */
   iconUrl?: string;
-  /** Show variant icon in header (default: true for danger/warning, false otherwise) */
   showIcon?: boolean;
-  /** Custom z-index class for nested modals (default: "z-50") */
   zIndexClass?: string;
 }
 
@@ -250,7 +180,6 @@ export const ConfirmModal = ({
   showIcon,
   zIndexClass,
 }: ConfirmModalProps) => {
-  // Support both isLoading and deprecated loading prop
   const isLoadingState = isLoading || loading || false;
 
   const handleConfirm = async () => {
@@ -258,7 +187,6 @@ export const ConfirmModal = ({
   };
 
   const styles = VARIANT_STYLES[variant];
-  // Show icon by default for danger/warning variants, or if explicitly requested
   const shouldShowIcon =
     showIcon ?? (variant === "danger" || variant === "warning");
 

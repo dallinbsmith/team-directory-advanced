@@ -125,7 +125,6 @@ export const deleteSquad = async (id: number): Promise<void> => {
   }
 };
 
-// Departments
 export const getDepartments = async (): Promise<string[]> => {
   const response = await fetchWithProxy("/departments");
   return handleResponse<string[]>(response, "Failed to fetch departments");

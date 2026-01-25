@@ -211,7 +211,6 @@ export const createEmployeeGraphQL = async (
 ): Promise<User> => {
   const client = createProxyGraphQLClient();
 
-  // Convert date_started to RFC3339 format for GraphQL Time scalar
   const dateStartedRFC3339 = input.date_started?.trim()
     ? `${input.date_started.trim()}T00:00:00Z`
     : undefined;

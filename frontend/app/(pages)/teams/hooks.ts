@@ -18,7 +18,6 @@ import { getTeamTimeOff } from "@/app/(pages)/time-off/actions";
 import { getTeamJiraTasks } from "@/features/jira/actions";
 import { STALE_TIMES, JIRA_LIMITS } from "@/lib/constants";
 
-// Query key factory for teams
 export const teamQueryKeys = {
   all: ["teams"] as const,
   timeOff: () => [...teamQueryKeys.all, "time-off"] as const,
