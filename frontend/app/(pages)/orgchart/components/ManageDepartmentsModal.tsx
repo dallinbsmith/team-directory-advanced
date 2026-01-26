@@ -27,7 +27,7 @@ type ManageDepartmentsModalProps = {
   isOpen: boolean;
   onClose: () => void;
   onDepartmentsChanged: () => void;
-}
+};
 
 export default function ManageDepartmentsModal({
   isOpen,

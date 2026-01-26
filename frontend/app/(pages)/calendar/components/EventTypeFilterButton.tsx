@@ -6,7 +6,7 @@ type EventTypeFilterButtonProps = {
   isActive: boolean;
   onClick: () => void;
   dashed?: boolean;
-}
+};
 
 const EventTypeFilterButton = memo(function EventTypeFilterButton({
   label,

@@ -15,12 +15,12 @@ import {
   pillAdmin,
   pillEmployee,
 } from "@/lib/styles";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/styles";
 
 type EmployeeTableRowProps = {
   employee: User;
   onRowClick: (employee: User) => void;
-}
+};
 
 const EmployeeTableRow = memo(function EmployeeTableRow({
   employee,
@@ -111,7 +111,7 @@ type EmployeeTableProps = {
   sortField: SortField;
   sortOrder: SortOrder;
   onSort: (field: SortField) => void;
-}
+};
 
 export default function EmployeeTable({
   employees,

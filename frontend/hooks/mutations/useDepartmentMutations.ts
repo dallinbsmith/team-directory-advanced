@@ -1,5 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createDepartment, deleteDepartment, renameDepartment } from "@/lib/api";
+import {
+  createDepartment,
+  deleteDepartment,
+  renameDepartment,
+} from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
 import { refetchQueries, queryKeyGroups } from "@/lib/query-utils";
 import {

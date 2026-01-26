@@ -21,8 +21,12 @@ jest.mock("@/hooks/useAuth", () => ({
 import { getEmployees, getEmployeeGraphQL } from "@/lib/api";
 import { useAuth } from "@/hooks/useAuth";
 
-const mockGetEmployees = getEmployees as jest.MockedFunction<typeof getEmployees>;
-const mockGetEmployeeGraphQL = getEmployeeGraphQL as jest.MockedFunction<typeof getEmployeeGraphQL>;
+const mockGetEmployees = getEmployees as jest.MockedFunction<
+  typeof getEmployees
+>;
+const mockGetEmployeeGraphQL = getEmployeeGraphQL as jest.MockedFunction<
+  typeof getEmployeeGraphQL
+>;
 const mockUseAuth = useAuth as jest.MockedFunction<typeof useAuth>;
 
 describe("useEmployeesQuery", () => {
@@ -95,10 +99,9 @@ describe("useEmployeesQuery", () => {
   });
 
   it("respects enabled option", async () => {
-    const { result } = renderHook(
-      () => useEmployeesQuery({ enabled: false }),
-      { wrapper: createWrapper() }
-    );
+    const { result } = renderHook(() => useEmployeesQuery({ enabled: false }), {
+      wrapper: createWrapper(),
+    });
 
     expect(result.current.isLoading).toBe(false);
     expect(mockGetEmployees).not.toHaveBeenCalled();
@@ -146,10 +149,9 @@ describe("useEmployeeQuery", () => {
   it("returns null initially while loading", () => {
     mockGetEmployeeGraphQL.mockImplementation(() => new Promise(() => {}));
 
-    const { result } = renderHook(
-      () => useEmployeeQuery({ id: 1 }),
-      { wrapper: createWrapper() }
-    );
+    const { result } = renderHook(() => useEmployeeQuery({ id: 1 }), {
+      wrapper: createWrapper(),
+    });
 
     expect(result.current.employee).toBeNull();
     expect(result.current.isLoading).toBe(true);
@@ -159,10 +161,9 @@ describe("useEmployeeQuery", () => {
   it("returns employee when query succeeds", async () => {
     mockGetEmployeeGraphQL.mockResolvedValue(mockEmployee);
 
-    const { result } = renderHook(
-      () => useEmployeeQuery({ id: 1 }),
-      { wrapper: createWrapper() }
-    );
+    const { result } = renderHook(() => useEmployeeQuery({ id: 1 }), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.isLoading).toBe(false);
@@ -175,10 +176,9 @@ describe("useEmployeeQuery", () => {
   it("returns error when query fails", async () => {
     mockGetEmployeeGraphQL.mockRejectedValue(new Error("Not found"));
 
-    const { result } = renderHook(
-      () => useEmployeeQuery({ id: 999 }),
-      { wrapper: createWrapper() }
-    );
+    const { result } = renderHook(() => useEmployeeQuery({ id: 999 }), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.isLoading).toBe(false);
@@ -189,10 +189,9 @@ describe("useEmployeeQuery", () => {
   });
 
   it("does not fetch when id is invalid", () => {
-    const { result } = renderHook(
-      () => useEmployeeQuery({ id: 0 }),
-      { wrapper: createWrapper() }
-    );
+    const { result } = renderHook(() => useEmployeeQuery({ id: 0 }), {
+      wrapper: createWrapper(),
+    });
 
     expect(mockGetEmployeeGraphQL).not.toHaveBeenCalled();
   });
@@ -204,10 +203,9 @@ describe("useEmployeeQuery", () => {
       user: null,
     });
 
-    const { result } = renderHook(
-      () => useEmployeeQuery({ id: 1 }),
-      { wrapper: createWrapper() }
-    );
+    const { result } = renderHook(() => useEmployeeQuery({ id: 1 }), {
+      wrapper: createWrapper(),
+    });
 
     expect(mockGetEmployeeGraphQL).not.toHaveBeenCalled();
   });

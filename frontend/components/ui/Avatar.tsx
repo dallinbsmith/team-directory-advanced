@@ -4,7 +4,12 @@ import { useState, memo } from "react";
 import Image from "next/image";
 import { AvatarSize, AvatarSource, AvatarUrls, AvatarProps } from "@/lib/types";
 
-export type { AvatarSize, AvatarSource, AvatarUrls, AvatarProps } from "@/lib/types";
+export type {
+  AvatarSize,
+  AvatarSource,
+  AvatarUrls,
+  AvatarProps,
+} from "@/lib/types";
 
 const sizeClasses: Record<
   AvatarSize,
@@ -38,61 +43,63 @@ const getInitialSource = (urls: AvatarUrls): AvatarSource => {
   return "initials";
 };
 
-const Avatar = memo(({
-  s3AvatarUrl,
-  auth0AvatarUrl,
-  jiraAvatarUrl,
-  firstName,
-  lastName,
-  size = "md",
-  className = "",
-}: AvatarProps) => {
-  const urls: AvatarUrls = {
-    s3: s3AvatarUrl,
-    auth0: auth0AvatarUrl,
-    jira: jiraAvatarUrl,
-  };
+const Avatar = memo(
+  ({
+    s3AvatarUrl,
+    auth0AvatarUrl,
+    jiraAvatarUrl,
+    firstName,
+    lastName,
+    size = "md",
+    className = "",
+  }: AvatarProps) => {
+    const urls: AvatarUrls = {
+      s3: s3AvatarUrl,
+      auth0: auth0AvatarUrl,
+      jira: jiraAvatarUrl,
+    };
 
-  const [currentSource, setCurrentSource] = useState<AvatarSource>(() =>
-    getInitialSource(urls),
-  );
+    const [currentSource, setCurrentSource] = useState<AvatarSource>(() =>
+      getInitialSource(urls),
+    );
 
-  const { container, text, pixels } = sizeClasses[size];
-  const initials = `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
+    const { container, text, pixels } = sizeClasses[size];
+    const initials =
+      `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
 
-  const handleImageError = () => {
-    const nextSource = getNextSource(currentSource, urls);
-    setCurrentSource(nextSource);
-  };
+    const handleImageError = () => {
+      const nextSource = getNextSource(currentSource, urls);
+      setCurrentSource(nextSource);
+    };
 
-  const imageUrl =
-    currentSource !== "initials" ? urls[currentSource] : null;
+    const imageUrl = currentSource !== "initials" ? urls[currentSource] : null;
 
-  if (!imageUrl) {
+    if (!imageUrl) {
+      return (
+        <div
+          className={`${container} flex-shrink-0 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center ${className}`}
+        >
+          <span className={`${text} font-bold text-white`}>{initials}</span>
+        </div>
+      );
+    }
+
     return (
       <div
-        className={`${container} flex-shrink-0 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center ${className}`}
+        className={`${container} flex-shrink-0 rounded-full relative overflow-hidden ${className}`}
       >
-        <span className={`${text} font-bold text-white`}>{initials}</span>
+        <Image
+          src={imageUrl}
+          alt={`${firstName} ${lastName}`}
+          width={pixels}
+          height={pixels}
+          className="object-cover w-full h-full rounded-full"
+          onError={handleImageError}
+        />
       </div>
     );
-  }
-
-  return (
-    <div
-      className={`${container} flex-shrink-0 rounded-full relative overflow-hidden ${className}`}
-    >
-      <Image
-        src={imageUrl}
-        alt={`${firstName} ${lastName}`}
-        width={pixels}
-        height={pixels}
-        className="object-cover w-full h-full rounded-full"
-        onError={handleImageError}
-      />
-    </div>
-  );
-});
+  },
+);
 
 Avatar.displayName = "Avatar";
 

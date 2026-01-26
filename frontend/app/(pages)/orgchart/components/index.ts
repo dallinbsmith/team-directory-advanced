@@ -16,7 +16,3 @@ export {
   OrgTreeRenderer,
   DragOverlayCard,
 } from "./OrgChartTree";
-export {
-  OrgChartTreeSkeleton,
-  DraftsBannerSkeleton,
-} from "./OrgChartTreeSkeleton";

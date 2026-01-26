@@ -24,7 +24,7 @@ type TimeOffRequestCardProps = {
   onReview?: (id: number, status: "approved" | "rejected") => void;
   showUser?: boolean;
   cancelling?: boolean;
-}
+};
 
 const statusColors: Record<
   TimeOffStatus,

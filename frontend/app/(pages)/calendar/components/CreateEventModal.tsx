@@ -17,7 +17,7 @@ type CreateEventModalProps = {
   isOpen: boolean;
   onClose: () => void;
   onCreated: () => void;
-}
+};
 
 export default function CreateEventModal({
   isOpen,

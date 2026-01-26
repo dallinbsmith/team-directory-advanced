@@ -15,7 +15,7 @@ export type FilterDropdownProps = {
   children: React.ReactNode;
   title?: string;
   position?: DropdownPosition;
-}
+};
 
 export default function FilterDropdown({
   isOpen,

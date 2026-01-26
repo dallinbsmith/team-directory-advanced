@@ -7,7 +7,7 @@ import { AlertTriangle, RefreshCw, Home } from "lucide-react";
 type ErrorProps = {
   error: Error & { digest?: string };
   reset: () => void;
-}
+};
 
 export default function DashboardError({ error, reset }: ErrorProps) {
   useEffect(() => {

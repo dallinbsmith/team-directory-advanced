@@ -55,11 +55,7 @@ export const IconCircle = ({
   );
 };
 
-export const SmallIconCircle = ({
-  icon: Icon,
-}: {
-  icon: typeof Mail;
-}) => (
+export const SmallIconCircle = ({ icon: Icon }: { icon: typeof Mail }) => (
   <div className="w-10 h-10 bg-gray-200 flex items-center justify-center">
     <Icon className="w-5 h-5 text-gray-600" />
   </div>
@@ -116,7 +112,8 @@ export const InvitationInfo = ({
       <div className="flex items-center gap-2 text-sm text-gray-500">
         <Clock className="w-4 h-4" />
         <span>
-          Expires {expiresAt ? new Date(expiresAt).toLocaleDateString() : "soon"}
+          Expires{" "}
+          {expiresAt ? new Date(expiresAt).toLocaleDateString() : "soon"}
         </span>
       </div>
     )}
@@ -190,18 +187,30 @@ type ValidStepProps = {
   token: string;
 };
 
-export const ValidStep = ({ email, role, expiresAt, token }: ValidStepProps) => (
+export const ValidStep = ({
+  email,
+  role,
+  expiresAt,
+  token,
+}: ValidStepProps) => (
   <PageWrapper>
     <Card>
       <div className="text-center mb-8">
         <IconCircle icon={Mail} variant="primary" />
-        <h1 className="text-2xl font-bold text-gray-900">You&apos;re Invited!</h1>
+        <h1 className="text-2xl font-bold text-gray-900">
+          You&apos;re Invited!
+        </h1>
         <p className="text-gray-600 mt-2">
           You&apos;ve been invited to join the Manager Dashboard
         </p>
       </div>
 
-      <InvitationInfo email={email} role={role} expiresAt={expiresAt} showExpiry />
+      <InvitationInfo
+        email={email}
+        role={role}
+        expiresAt={expiresAt}
+        showExpiry
+      />
 
       <PrimaryButton href={`/auth/login?returnTo=/invite/${token}`}>
         <LogIn className="w-5 h-5" />

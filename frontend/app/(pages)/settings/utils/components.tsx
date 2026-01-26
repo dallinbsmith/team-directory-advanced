@@ -15,6 +15,15 @@ import {
 } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
 import { User, JiraSettings, JiraUserWithMapping } from "@/lib/types";
+import {
+  pageTitle,
+  pageSubtitle,
+  iconBoxLg,
+  alertSuccess,
+  cardBase,
+  sectionHeader,
+  inputStyles,
+} from "@/lib/styles";
 
 export const JiraIcon = () => (
   <svg className="w-8 h-8" viewBox="0 0 32 32" fill="none">
@@ -31,24 +40,20 @@ export const JiraIcon = () => (
 
 export const PageHeader = () => (
   <div className="flex items-center gap-3 mb-8">
-    <div className="w-12 h-12 bg-primary-900/40 flex items-center justify-center">
+    <div className={`${iconBoxLg} bg-primary-900/40`}>
       <Settings className="w-6 h-6 text-primary-400" />
     </div>
     <div>
-      <h1 className="text-2xl font-bold text-theme-text">Settings</h1>
-      <p className="text-theme-text-muted">
-        Manage your integrations and preferences
-      </p>
+      <h1 className={pageTitle}>Settings</h1>
+      <p className={pageSubtitle}>Manage your integrations and preferences</p>
     </div>
   </div>
 );
 
 export const SuccessAlert = ({ message }: { message: string }) => (
-  <div className="bg-green-900/30 border border-green-500/30 p-4 mb-6">
-    <div className="flex items-center gap-2">
-      <CheckCircle className="w-5 h-5 text-green-400" />
-      <p className="text-green-400">{message}</p>
-    </div>
+  <div className={`${alertSuccess} mb-6`}>
+    <CheckCircle className="w-5 h-5" />
+    <p>{message}</p>
   </div>
 );
 
@@ -102,8 +107,8 @@ export const SectionCard = ({
   actions,
   children,
 }: SectionCardProps) => (
-  <div className="bg-theme-surface border border-theme-border overflow-hidden mb-6">
-    <div className="px-6 py-4 border-b border-theme-border flex items-center justify-between">
+  <div className={`${cardBase} overflow-hidden mb-6`}>
+    <div className={sectionHeader}>
       <div className="flex items-center gap-3">
         {icon}
         <div>
@@ -137,7 +142,9 @@ export const ConnectedSiteInfo = ({ jiraSettings }: ConnectedSiteInfoProps) => (
       </div>
       {jiraSettings.jira_account_id && (
         <div>
-          <p className="text-xs text-theme-text-muted">Your Jira Account Status</p>
+          <p className="text-xs text-theme-text-muted">
+            Your Jira Account Status
+          </p>
           <p className="font-medium text-green-400">Linked</p>
         </div>
       )}
@@ -232,7 +239,9 @@ export const UserMappingHeader = ({
       disabled={refreshLoading}
       className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-theme-text-muted hover:bg-theme-elevated transition-colors disabled:opacity-50"
     >
-      <RefreshCw className={`w-4 h-4 ${refreshLoading ? "animate-spin" : ""}`} />
+      <RefreshCw
+        className={`w-4 h-4 ${refreshLoading ? "animate-spin" : ""}`}
+      />
     </button>
   </div>
 );
@@ -243,7 +252,11 @@ type SearchInputProps = {
   placeholder: string;
 };
 
-export const SearchInput = ({ value, onChange, placeholder }: SearchInputProps) => (
+export const SearchInput = ({
+  value,
+  onChange,
+  placeholder,
+}: SearchInputProps) => (
   <div className="relative mb-4">
     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-theme-text-muted" />
     <input
@@ -251,7 +264,7 @@ export const SearchInput = ({ value, onChange, placeholder }: SearchInputProps) 
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className="w-full pl-10 pr-4 py-2 border border-theme-border bg-theme-elevated text-theme-text focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+      className={`${inputStyles} pl-10`}
     />
   </div>
 );
@@ -325,4 +338,6 @@ export const JiraUserRow = ({
   );
 };
 
-export const UsersIcon = () => <Users className="w-6 h-6 text-theme-text-muted" />;
+export const UsersIcon = () => (
+  <Users className="w-6 h-6 text-theme-text-muted" />
+);

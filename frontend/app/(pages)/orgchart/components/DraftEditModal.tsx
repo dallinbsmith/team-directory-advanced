@@ -16,7 +16,7 @@ type DraftEditModalProps = {
     squadIds: number[],
     newRole?: "employee" | "supervisor",
   ) => void;
-}
+};
 
 export default function DraftEditModal({
   employee,

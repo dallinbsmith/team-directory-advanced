@@ -25,14 +25,15 @@ import { refetchQueries, queryKeyGroups } from "@/lib/query-utils";
 
 export const calendarKeys = {
   all: ["calendar"] as const,
-  events: (start: Date, end: Date) =>
-    ["calendar", "events", start.toISOString(), end.toISOString()] as const,
-  eventsWithMetadata: (start: Date, end: Date) =>
+  events: (start: Date, end: Date, userId?: number) =>
+    ["calendar", "events", start.toISOString(), end.toISOString(), userId ?? "self"] as const,
+  eventsWithMetadata: (start: Date, end: Date, userId?: number) =>
     [
       "calendar",
       "eventsWithMetadata",
       start.toISOString(),
       end.toISOString(),
+      userId ?? "self",
     ] as const,
   tasks: ["calendar", "tasks"] as const,
   task: (id: number) => ["calendar", "tasks", id] as const,
@@ -40,17 +41,17 @@ export const calendarKeys = {
   meeting: (id: number) => ["calendar", "meetings", id] as const,
 };
 
-export const useCalendarEvents = (start: Date, end: Date) => {
+export const useCalendarEvents = (start: Date, end: Date, userId?: number) => {
   return useQuery({
-    queryKey: calendarKeys.events(start, end),
-    queryFn: () => getCalendarEvents(start, end),
+    queryKey: calendarKeys.events(start, end, userId),
+    queryFn: () => getCalendarEvents(start, end, userId),
   });
 };
 
-export const useCalendarEventsWithMetadata = (start: Date, end: Date) => {
+export const useCalendarEventsWithMetadata = (start: Date, end: Date, userId?: number) => {
   return useQuery({
-    queryKey: calendarKeys.eventsWithMetadata(start, end),
-    queryFn: () => getCalendarEventsWithMetadata(start, end),
+    queryKey: calendarKeys.eventsWithMetadata(start, end, userId),
+    queryFn: () => getCalendarEventsWithMetadata(start, end, userId),
   });
 };
 

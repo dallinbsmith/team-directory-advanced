@@ -109,10 +109,9 @@ describe("useSquadsQuery", () => {
   });
 
   it("respects enabled option", async () => {
-    const { result } = renderHook(
-      () => useSquadsQuery({ enabled: false }),
-      { wrapper: createWrapper() }
-    );
+    const { result } = renderHook(() => useSquadsQuery({ enabled: false }), {
+      wrapper: createWrapper(),
+    });
 
     expect(result.current.isLoading).toBe(false);
     expect(mockGetSquads).not.toHaveBeenCalled();
@@ -201,7 +200,10 @@ describe("useSquadsQuery", () => {
   it("tracks isMutating state", async () => {
     mockGetSquads.mockResolvedValue(mockSquadData);
     mockCreateSquad.mockImplementation(
-      () => new Promise((resolve) => setTimeout(() => resolve({ id: 3, name: "New", members: [] }), 100))
+      () =>
+        new Promise((resolve) =>
+          setTimeout(() => resolve({ id: 3, name: "New", members: [] }), 100),
+        ),
     );
 
     const { result } = renderHook(() => useSquadsQuery(), {
@@ -219,12 +221,16 @@ describe("useSquadsQuery", () => {
       mutationPromise = result.current.addSquad("New");
     });
 
-    expect(result.current.isMutating).toBe(true);
+    await waitFor(() => {
+      expect(result.current.isMutating).toBe(true);
+    });
 
     await act(async () => {
       await mutationPromise;
     });
 
-    expect(result.current.isMutating).toBe(false);
+    await waitFor(() => {
+      expect(result.current.isMutating).toBe(false);
+    });
   });
 });

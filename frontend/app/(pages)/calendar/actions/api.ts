@@ -15,10 +15,13 @@ import { extractErrorMessage } from "@/lib/api-utils";
 export const getCalendarEvents = async (
   start: Date,
   end: Date,
+  userId?: number,
 ): Promise<CalendarEvent[]> => {
-  const response = await fetchWithProxy(
-    `/calendar/events?start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`,
-  );
+  let url = `/calendar/events?start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`;
+  if (userId) {
+    url += `&user_id=${userId}`;
+  }
+  const response = await fetchWithProxy(url);
   const data = await handleResponse<CalendarEventsResponse>(
     response,
     "Failed to fetch calendar events",
@@ -29,10 +32,13 @@ export const getCalendarEvents = async (
 export const getCalendarEventsWithMetadata = async (
   start: Date,
   end: Date,
+  userId?: number,
 ): Promise<CalendarEventsResponse> => {
-  const response = await fetchWithProxy(
-    `/calendar/events?start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`,
-  );
+  let url = `/calendar/events?start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`;
+  if (userId) {
+    url += `&user_id=${userId}`;
+  }
+  const response = await fetchWithProxy(url);
   return handleResponse<CalendarEventsResponse>(
     response,
     "Failed to fetch calendar events",
@@ -68,7 +74,9 @@ export const deleteTask = async (id: number): Promise<void> => {
     method: "DELETE",
   });
   if (!response.ok) {
-    throw new Error(await extractErrorMessage(response, "Failed to delete task"));
+    throw new Error(
+      await extractErrorMessage(response, "Failed to delete task"),
+    );
   }
 };
 
@@ -103,7 +111,9 @@ export const deleteMeeting = async (id: number): Promise<void> => {
     method: "DELETE",
   });
   if (!response.ok) {
-    throw new Error(await extractErrorMessage(response, "Failed to delete meeting"));
+    throw new Error(
+      await extractErrorMessage(response, "Failed to delete meeting"),
+    );
   }
 };
 
@@ -116,6 +126,8 @@ export const respondToMeeting = async (
     body: JSON.stringify({ response }),
   });
   if (!res.ok) {
-    throw new Error(await extractErrorMessage(res, "Failed to respond to meeting"));
+    throw new Error(
+      await extractErrorMessage(res, "Failed to respond to meeting"),
+    );
   }
 };

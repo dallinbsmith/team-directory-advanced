@@ -18,7 +18,7 @@ type CreateMeetingModalProps = {
   isOpen: boolean;
   onClose: () => void;
   onCreated: () => void;
-}
+};
 
 export default function CreateMeetingModal({
   isOpen,

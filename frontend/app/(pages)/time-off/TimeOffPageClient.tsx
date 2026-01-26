@@ -13,6 +13,7 @@ import TimeOffRequestList from "./components/TimeOffRequestList";
 import TimeOffReviewModal from "./components/TimeOffReviewModal";
 import { Calendar, Plus, Clock, RefreshCw } from "lucide-react";
 import { useCurrentUser } from "@/providers/CurrentUserProvider";
+import { pageTitle, pageSubtitle, alertError } from "@/lib/styles";
 
 const timeOffStatuses = [
   "pending",
@@ -25,7 +26,7 @@ type TimeOffPageClientProps = {
   initialMyRequests: TimeOffRequest[];
   initialPendingRequests: TimeOffRequest[];
   isSupervisorOrAdmin: boolean;
-}
+};
 
 export const TimeOffPageClient = ({
   initialMyRequests,
@@ -115,11 +116,11 @@ export const TimeOffPageClient = ({
     <div className="p-6 max-w-5xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+          <h1 className={`${pageTitle} flex items-center gap-2`}>
             <Calendar className="w-7 h-7 text-amber-400" />
             Time Off
           </h1>
-          <p className="text-gray-400 mt-1">Request and manage your time off</p>
+          <p className={pageSubtitle}>Request and manage your time off</p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -145,11 +146,7 @@ export const TimeOffPageClient = ({
         </div>
       </div>
 
-      {error && (
-        <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400">
-          {error}
-        </div>
-      )}
+      {error && <div className={`mb-6 ${alertError}`}>{error}</div>}
 
       {showForm && (
         <div className="mb-6">

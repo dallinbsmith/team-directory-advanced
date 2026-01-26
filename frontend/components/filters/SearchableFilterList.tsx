@@ -11,7 +11,7 @@ export type SearchableFilterListProps = {
   onChange: (values: string[]) => void;
   placeholder?: string;
   maxHeight?: string;
-}
+};
 
 export default function SearchableFilterList({
   items,

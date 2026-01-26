@@ -13,7 +13,7 @@ import { Calendar, Loader2, X } from "lucide-react";
 type TimeOffRequestFormProps = {
   onSuccess: () => void;
   onCancel: () => void;
-}
+};
 
 export default function TimeOffRequestForm({
   onSuccess,

@@ -75,17 +75,20 @@ export default function EmployeeList({
     ...state.roleFilters.map((role) => ({
       type: "Role",
       value: role === "supervisor" ? "Supervisor" : "Employee",
-      onRemove: () => setRoleFilters(state.roleFilters.filter((r) => r !== role)),
+      onRemove: () =>
+        setRoleFilters(state.roleFilters.filter((r) => r !== role)),
     })),
     ...state.departmentFilters.map((dept) => ({
       type: "Department",
       value: dept,
-      onRemove: () => setDepartmentFilters(state.departmentFilters.filter((d) => d !== dept)),
+      onRemove: () =>
+        setDepartmentFilters(state.departmentFilters.filter((d) => d !== dept)),
     })),
     ...state.squadFilters.map((squad) => ({
       type: "Squad",
       value: squad,
-      onRemove: () => setSquadFilters(state.squadFilters.filter((s) => s !== squad)),
+      onRemove: () =>
+        setSquadFilters(state.squadFilters.filter((s) => s !== squad)),
     })),
   ];
 
@@ -161,30 +164,33 @@ export default function EmployeeList({
           <div className="flex border border-theme-border rounded-full overflow-hidden bg-theme-elevated">
             <button
               onClick={() => setViewMode("grid")}
-              className={`p-2 transition-colors ${state.viewMode === "grid"
-                ? "bg-primary-500 text-white"
-                : "text-theme-text-muted hover:bg-theme-surface"
-                }`}
+              className={`p-2 transition-colors ${
+                state.viewMode === "grid"
+                  ? "bg-primary-500 text-white"
+                  : "text-theme-text-muted hover:bg-theme-surface"
+              }`}
               title="Grid"
             >
               <LayoutGrid className="w-4 h-4" />
             </button>
             <button
               onClick={() => setViewMode("list")}
-              className={`p-2 border-l border-theme-border transition-colors ${state.viewMode === "list"
-                ? "bg-primary-500 text-white"
-                : "text-theme-text-muted hover:bg-theme-surface"
-                }`}
+              className={`p-2 border-l border-theme-border transition-colors ${
+                state.viewMode === "list"
+                  ? "bg-primary-500 text-white"
+                  : "text-theme-text-muted hover:bg-theme-surface"
+              }`}
               title="List"
             >
               <List className="w-4 h-4" />
             </button>
             <button
               onClick={() => setViewMode("department")}
-              className={`p-2 border-l border-theme-border transition-colors ${state.viewMode === "department"
-                ? "bg-primary-500 text-white"
-                : "text-theme-text-muted hover:bg-theme-surface"
-                }`}
+              className={`p-2 border-l border-theme-border transition-colors ${
+                state.viewMode === "department"
+                  ? "bg-primary-500 text-white"
+                  : "text-theme-text-muted hover:bg-theme-surface"
+              }`}
               title="Department"
             >
               <Building2 className="w-4 h-4" />

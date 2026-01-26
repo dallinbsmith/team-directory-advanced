@@ -122,10 +122,7 @@ export const createDeleteByStringAction = (
 ) => {
   return async (identifier: string): Promise<ActionResult<void>> => {
     try {
-      const path = pathTemplate.replace(
-        ":id",
-        encodeURIComponent(identifier),
-      );
+      const path = pathTemplate.replace(":id", encodeURIComponent(identifier));
       const res = await authDelete(path);
 
       if (!res.ok) {
@@ -171,7 +168,10 @@ export const createPostWithIdAction = <TRequest, TResponse>(
   errorMessage: string,
   revalidate: RevalidatePaths,
 ) => {
-  return async (id: number, data: TRequest): Promise<ActionResult<TResponse>> => {
+  return async (
+    id: number,
+    data: TRequest,
+  ): Promise<ActionResult<TResponse>> => {
     try {
       const path = pathTemplate.replace(":id", id.toString());
       const res = await authPost(path, data);
@@ -234,31 +234,6 @@ export const createDeleteWithTwoIdsAction = (
 
       revalidatePaths(revalidate);
       return success(undefined);
-    } catch (e) {
-      console.error(`${errorMessage}:`, e);
-      return failure(e instanceof Error ? e.message : errorMessage);
-    }
-  };
-};
-
-export const createPostSimpleAction = <TResponse>(
-  path: string,
-  errorMessage: string,
-  revalidate: RevalidatePaths,
-  bodyBuilder: (input: string) => unknown,
-) => {
-  return async (input: string): Promise<ActionResult<TResponse>> => {
-    try {
-      const res = await authPost(path, bodyBuilder(input));
-
-      if (!res.ok) {
-        const error = await extractErrorMessage(res, errorMessage);
-        return failure(error);
-      }
-
-      const result = await res.json();
-      revalidatePaths(revalidate);
-      return success(result);
     } catch (e) {
       console.error(`${errorMessage}:`, e);
       return failure(e instanceof Error ? e.message : errorMessage);

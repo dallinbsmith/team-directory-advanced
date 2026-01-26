@@ -19,7 +19,7 @@ import { PAGINATION } from "@/lib/constants";
 import { ErrorAlert } from "@/components/ui/ErrorAlert";
 import { TabType, TimeOffWidgetProps } from "./types";
 
-export default function TimeOffWidget({ animate = true }: TimeOffWidgetProps) {
+export default function TimeOffWidget({ animate = true, onViewTimeOff }: TimeOffWidgetProps) {
   const { currentUser } = useCurrentUser();
   const isSupervisorOrAdmin =
     currentUser?.role === "supervisor" || currentUser?.role === "admin";
@@ -369,6 +369,12 @@ export default function TimeOffWidget({ animate = true }: TimeOffWidgetProps) {
                 new Date(request.start_date) <= new Date() &&
                 new Date(request.end_date) >= new Date();
 
+              const handleRowClick = () => {
+                if (onViewTimeOff && !isProcessing) {
+                  onViewTimeOff(request.id);
+                }
+              };
+
               return (
                 <div
                   key={request.id}
@@ -379,13 +385,15 @@ export default function TimeOffWidget({ animate = true }: TimeOffWidgetProps) {
                       : isCurrentlyOnLeave
                         ? "bg-green-900/10"
                         : "hover:bg-theme-elevated/50"
-                  } ${isProcessing ? "opacity-50" : ""}`}
+                  } ${isProcessing ? "opacity-50" : ""} ${onViewTimeOff ? "cursor-pointer" : ""}`}
+                  onClick={handleRowClick}
                 >
                   {isSupervisorOrAdmin && activeTab === "pending" && (
                     <input
                       type="checkbox"
                       checked={isSelected}
                       onChange={() => toggleRequestSelection(request.id)}
+                      onClick={(e) => e.stopPropagation()}
                       disabled={isProcessing}
                       className="w-4 h-4 rounded border-theme-border text-primary-500 focus:ring-primary-500"
                       aria-label={`Select time off request from ${userName}`}
@@ -434,7 +442,10 @@ export default function TimeOffWidget({ animate = true }: TimeOffWidgetProps) {
                   </div>
 
                   {activeTab === "pending" && (
-                    <div className="flex items-center gap-1">
+                    <div
+                      className="flex items-center gap-1"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       {isSupervisorOrAdmin ? (
                         <>
                           <button

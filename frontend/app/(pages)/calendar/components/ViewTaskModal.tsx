@@ -23,7 +23,7 @@ type ViewTaskModalProps = {
   onClose: () => void;
   taskId: number;
   onUpdated: () => void;
-}
+};
 
 const STATUS_OPTIONS: { value: TaskStatus; label: string; color: string }[] = [
   { value: "pending", label: "Pending", color: "bg-yellow-500" },

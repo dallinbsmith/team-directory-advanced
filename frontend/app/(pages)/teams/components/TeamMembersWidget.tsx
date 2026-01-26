@@ -14,11 +14,11 @@ import {
   widgetContainer,
   widgetFooter,
 } from "@/lib/styles";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/styles";
 
 type TeamMemberCardProps = {
   member: User;
-}
+};
 
 const TeamMemberCard = memo(function TeamMemberCard({
   member,
@@ -77,7 +77,7 @@ type TeamMembersWidgetProps = {
   selectedId: string;
   allUsers: User[];
   selectedLabel: string;
-}
+};
 
 export default function TeamMembersWidget({
   selectionType,

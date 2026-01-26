@@ -20,7 +20,7 @@ export const createTestQueryClient = () =>
 
 type WrapperProps = {
   children: ReactNode;
-}
+};
 
 export const createWrapper = () => {
   const queryClient = createTestQueryClient();
@@ -33,7 +33,7 @@ export const createWrapper = () => {
 
 const customRender = (
   ui: ReactElement,
-  options?: Omit<RenderOptions, "wrapper">
+  options?: Omit<RenderOptions, "wrapper">,
 ) => {
   const Wrapper = createWrapper();
   return render(ui, { wrapper: Wrapper, ...options });
@@ -79,7 +79,8 @@ export const mockSquad = {
   members: [mockUser, mockEmployee],
 };
 
-export const waitForQueries = () => new Promise((resolve) => setTimeout(resolve, 0));
+export const waitForQueries = () =>
+  new Promise((resolve) => setTimeout(resolve, 0));
 
 export const mockFetch = (data: unknown, status = 200) => {
   return jest.fn().mockResolvedValue({

@@ -6,7 +6,7 @@ import { Palmtree } from "lucide-react";
 type TimeOffIndicatorProps = {
   impact: TimeOffImpact;
   compact?: boolean;
-}
+};
 
 export default function TimeOffIndicator({
   impact,

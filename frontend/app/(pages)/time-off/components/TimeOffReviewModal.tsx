@@ -18,7 +18,7 @@ type TimeOffReviewModalProps = {
   request: TimeOffRequest;
   onClose: () => void;
   onSuccess: () => void;
-}
+};
 
 export default function TimeOffReviewModal({
   request,

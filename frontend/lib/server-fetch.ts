@@ -22,8 +22,7 @@ export const extractErrorMessage = async (
       if (json.error) return json.error;
       if (json.message) return json.message;
       if (json.detail) return json.detail;
-    } catch {
-    }
+    } catch {}
     return text || fallback;
   } catch {
     return fallback;

@@ -8,6 +8,7 @@ import Pagination from "@/components/ui/Pagination";
 import { getDepartmentBgColor } from "@/lib/department-colors";
 import { PAGINATION } from "@/lib/constants";
 import { SquadBreakdownProps, SquadStat } from "./types";
+import { useCurrentUser } from "@/providers/CurrentUserProvider";
 
 const buildSquadStats = (employees: User[]): SquadStat[] => {
   const squadMap: Record<
@@ -50,9 +51,12 @@ const buildSquadStats = (employees: User[]): SquadStat[] => {
 export default function SquadBreakdown({
   employees: employeesInput,
 }: SquadBreakdownProps) {
+  const { effectiveIsSupervisorOrAdmin } = useCurrentUser();
   const [animate, setAnimate] = useState(false);
   const [hoveredSquad, setHoveredSquad] = useState<string | null>(null);
   const [squadPage, setSquadPage] = useState(1);
+
+  const canAccessTeams = effectiveIsSupervisorOrAdmin;
 
   useEffect(() => {
     const timer = setTimeout(() => setAnimate(true), 100);
@@ -92,9 +96,10 @@ export default function SquadBreakdown({
 
       <div className="p-4 flex-1 space-y-3">
         {paginatedSquads.map((squad, index) => {
+          const isClickable = canAccessTeams && squad.id !== 0;
           const SquadContent = (
             <div
-              className="group cursor-pointer"
+              className={`group ${isClickable ? "cursor-pointer" : ""}`}
               onMouseEnter={() => setHoveredSquad(squad.name)}
               onMouseLeave={() => setHoveredSquad(null)}
             >
@@ -151,7 +156,7 @@ export default function SquadBreakdown({
             </div>
           );
 
-          if (squad.id === 0) {
+          if (!isClickable) {
             return <div key={squad.name}>{SquadContent}</div>;
           }
 

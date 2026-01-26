@@ -4,6 +4,7 @@ export type TabType = "upcoming" | "pending";
 
 export type TimeOffWidgetProps = {
   animate?: boolean;
+  onViewTimeOff?: (id: number) => void;
 };
 
 export type StatsCardsProps = {

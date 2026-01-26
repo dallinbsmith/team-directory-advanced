@@ -9,8 +9,7 @@ export const extractErrorMessage = async (
       if (json.error) return json.error;
       if (json.message) return json.message;
       if (json.detail) return json.detail;
-    } catch {
-    }
+    } catch {}
     return text || fallbackMessage;
   } catch (error) {
     console.error("Failed to extract error message from response:", error);

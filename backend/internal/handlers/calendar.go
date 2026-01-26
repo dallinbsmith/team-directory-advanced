@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/smith-dallin/manager-dashboard/internal/models"
@@ -14,6 +15,7 @@ type CalendarHandlers struct {
 	bffService  *services.CalendarBFFService
 	taskRepo    repository.TaskRepository
 	meetingRepo repository.MeetingRepository
+	userRepo    repository.UserRepository
 }
 
 func NewCalendarHandlers(
@@ -28,12 +30,54 @@ func NewCalendarHandlers(
 	}
 }
 
+func NewCalendarHandlersWithUserRepo(
+	bffService *services.CalendarBFFService,
+	taskRepo repository.TaskRepository,
+	meetingRepo repository.MeetingRepository,
+	userRepo repository.UserRepository,
+) *CalendarHandlers {
+	return &CalendarHandlers{
+		bffService:  bffService,
+		taskRepo:    taskRepo,
+		meetingRepo: meetingRepo,
+		userRepo:    userRepo,
+	}
+}
+
 // GetEvents returns all calendar events (tasks, meetings, jira issues) within a date range
 // This endpoint uses the BFF service to aggregate data from multiple sources
+// Supports optional user_id query param for impersonation (admin/supervisor only)
 func (h *CalendarHandlers) GetEvents(w http.ResponseWriter, r *http.Request) {
 	currentUser := requireAuth(w, r)
 	if currentUser == nil {
 		return
+	}
+
+	// Determine target user (for impersonation support)
+	targetUser := currentUser
+	if userIDStr := r.URL.Query().Get("user_id"); userIDStr != "" {
+		// Only admins and supervisors can view other users' calendars
+		if !currentUser.IsAdmin() && !currentUser.IsSupervisor() {
+			respondError(w, http.StatusForbidden, "Only admins and supervisors can view other users' calendars")
+			return
+		}
+
+		userID, err := strconv.ParseInt(userIDStr, 10, 64)
+		if err != nil {
+			respondError(w, http.StatusBadRequest, "Invalid user_id")
+			return
+		}
+
+		if h.userRepo == nil {
+			respondError(w, http.StatusInternalServerError, "User repository not configured")
+			return
+		}
+
+		targetUser, err = h.userRepo.GetByID(r.Context(), userID)
+		if err != nil {
+			respondError(w, http.StatusNotFound, "User not found")
+			return
+		}
 	}
 
 	// Parse start and end dates from query params
@@ -69,7 +113,7 @@ func (h *CalendarHandlers) GetEvents(w http.ResponseWriter, r *http.Request) {
 
 	// Use BFF service to aggregate all calendar data
 	response, err := h.bffService.GetCalendarEvents(r.Context(), services.CalendarEventsRequest{
-		User:  currentUser,
+		User:  targetUser,
 		Start: start,
 		End:   end,
 	})

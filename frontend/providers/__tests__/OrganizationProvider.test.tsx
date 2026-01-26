@@ -6,13 +6,13 @@
 import React from "react";
 import { render, screen, act } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useUser } from "@auth0/nextjs-auth0/client";
 import { OrganizationProvider, useOrganization } from "../OrganizationProvider";
 import * as hooks from "@/hooks";
+import * as authHook from "@/hooks/useAuth";
 import * as queryUtils from "@/lib/query-utils";
 
-jest.mock("@auth0/nextjs-auth0/client");
-const mockUseUser = useUser as jest.MockedFunction<typeof useUser>;
+jest.mock("@/hooks/useAuth");
+const mockUseAuth = authHook.useAuth as jest.MockedFunction<typeof authHook.useAuth>;
 
 jest.mock("@/hooks", () => ({
   useEmployeesQuery: jest.fn(),
@@ -131,12 +131,11 @@ describe("OrganizationProvider", () => {
   beforeEach(() => {
     jest.clearAllMocks();
 
-    // Default mock implementations
-    mockUseUser.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: { sub: "auth0|123", email: "test@example.com" },
+      isAuthenticated: true,
       isLoading: false,
-      error: undefined,
-      checkSession: jest.fn(),
+      error: null,
     });
 
     mockUseEmployeesQuery.mockReturnValue({
@@ -347,11 +346,11 @@ describe("OrganizationProvider", () => {
 
   describe("combined loading state", () => {
     it("loading is true when auth is loading", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: true,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       render(
@@ -396,11 +395,11 @@ describe("OrganizationProvider", () => {
 
   describe("authentication check", () => {
     it("passes enabled: true to hooks when authenticated", () => {
-      mockUseUser.mockReturnValue({
+      mockUseAuth.mockReturnValue({
         user: { sub: "auth0|123" },
+        isAuthenticated: true,
         isLoading: false,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       render(
@@ -417,11 +416,11 @@ describe("OrganizationProvider", () => {
     });
 
     it("passes enabled: false to hooks when not authenticated", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: false,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       render(
@@ -435,11 +434,11 @@ describe("OrganizationProvider", () => {
     });
 
     it("passes enabled: false when auth is still loading", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: true,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       render(

@@ -9,7 +9,12 @@ import {
   IconButtonProps,
 } from "./utils/types";
 
-export type { ButtonVariant, ButtonSize, ButtonProps, IconButtonProps } from "./utils/types";
+export type {
+  ButtonVariant,
+  ButtonSize,
+  ButtonProps,
+  IconButtonProps,
+} from "./utils/types";
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary: "bg-primary-600 hover:bg-primary-700 text-white",

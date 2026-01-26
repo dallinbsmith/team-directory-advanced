@@ -2,7 +2,7 @@
 
 import { useEffect, useCallback, ReactNode } from "react";
 import { X, AlertTriangle } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/styles";
 import { buttonSecondary } from "@/lib/styles";
 
 export type BaseModalProps = {
@@ -17,7 +17,7 @@ export type BaseModalProps = {
   closeOnEscape?: boolean;
   className?: string;
   zIndexClass?: string;
-}
+};
 
 export const BaseModal = ({
   isOpen,
@@ -132,7 +132,7 @@ export type ConfirmModalProps = {
   iconUrl?: string;
   showIcon?: boolean;
   zIndexClass?: string;
-}
+};
 
 const VARIANT_STYLES: Record<
   ConfirmModalVariant,

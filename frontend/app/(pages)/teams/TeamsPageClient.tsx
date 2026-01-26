@@ -12,6 +12,14 @@ import TeamTasksWidget from "./components/TeamTasksWidget";
 import TeamMembersWidget from "./components/TeamMembersWidget";
 import { FullPageSpinner } from "@/components";
 import { ShieldAlert } from "lucide-react";
+import {
+  pageHeader,
+  pageTitle,
+  pageSubtitle,
+  buttonPrimary,
+  cardBase,
+  emptyState,
+} from "@/lib/styles";
 
 const selectionTypes = ["squad", "department"] as const;
 
@@ -32,8 +40,12 @@ export default function TeamsPageClient({
 
   const currentUser = providerUser ?? initialCurrentUser;
   const squads = providerSquads?.length ? providerSquads : initialSquads;
-  const departments = providerDepartments?.length ? providerDepartments : initialDepartments;
-  const allUsers = providerAllUsers?.length ? providerAllUsers : initialAllUsers;
+  const departments = providerDepartments?.length
+    ? providerDepartments
+    : initialDepartments;
+  const allUsers = providerAllUsers?.length
+    ? providerAllUsers
+    : initialAllUsers;
 
   const effectiveIsSupervisorOrAdmin =
     currentUser?.role === "supervisor" || currentUser?.role === "admin";
@@ -89,7 +101,7 @@ export default function TeamsPageClient({
         </p>
         <button
           onClick={() => router.push("/")}
-          className="mt-6 px-4 py-2 bg-primary-600 text-white hover:bg-primary-700 transition-colors"
+          className={`${buttonPrimary} mt-6`}
         >
           Go to Dashboard
         </button>
@@ -108,10 +120,10 @@ export default function TeamsPageClient({
 
   return (
     <>
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+      <div className={pageHeader}>
         <div>
-          <h1 className="text-2xl font-bold text-theme-text">Teams</h1>
-          <p className="text-theme-text-muted mt-1">
+          <h1 className={pageTitle}>Teams</h1>
+          <p className={pageSubtitle}>
             View team time-off, tasks, and organization
           </p>
         </div>
@@ -125,10 +137,8 @@ export default function TeamsPageClient({
       </div>
 
       {!selectedId ? (
-        <div className="text-center py-16 bg-theme-surface border border-theme-border">
-          <p className="text-theme-text-muted">
-            Select a team or department to view details
-          </p>
+        <div className={`${cardBase} ${emptyState} py-16`}>
+          Select a team or department to view details
         </div>
       ) : (
         <>

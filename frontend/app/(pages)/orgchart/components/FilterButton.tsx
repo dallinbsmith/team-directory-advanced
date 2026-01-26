@@ -24,7 +24,7 @@ export type FilterButtonProps = {
   onDepartmentFiltersChange: (departments: string[]) => void;
   onSquadFiltersChange: (squads: string[]) => void;
   onClearAll: () => void;
-}
+};
 
 export default function FilterButton({
   isOpen,

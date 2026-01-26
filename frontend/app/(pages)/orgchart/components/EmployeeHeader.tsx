@@ -19,7 +19,7 @@ type EmployeeHeaderProps = {
   canEdit: boolean;
   onEditClick?: () => void;
   onAvatarUpdate?: (newAvatarUrl: string) => void;
-}
+};
 
 export default function EmployeeHeader({
   employee,
@@ -64,8 +64,8 @@ export default function EmployeeHeader({
   };
 
   return (
-    <div className="bg-gradient-to-r from-primary-500 to-primary-600 px-8 py-12">
-      <div className="flex items-center gap-6">
+    <div className="bg-gradient-to-r from-primary-500 to-primary-600 px-8 py-12 overflow-visible">
+      <div className="flex items-center gap-6 overflow-visible">
         <AvatarUpload
           currentAvatarUrl={avatarUrl}
           userName={`${employee.first_name} ${employee.last_name}`}

@@ -4,11 +4,11 @@ import { User } from "@/lib/types/user";
 import Avatar from "@/components/ui/Avatar";
 import { Mail, Building2, Calendar, ChevronRight, Shield } from "lucide-react";
 import { badge, iconContainerHover, cardInteractive } from "@/lib/styles";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/styles";
 
 type EmployeeCardProps = {
   employee: User;
-}
+};
 
 const EmployeeCard = memo(function EmployeeCard({
   employee,

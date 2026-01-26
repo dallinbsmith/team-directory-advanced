@@ -3,7 +3,11 @@
 import { AlertCircle, AlertTriangle, XCircle, Info, X } from "lucide-react";
 import { AlertVariant, ErrorAlertProps, FormErrorProps } from "./utils/types";
 
-export type { AlertVariant, ErrorAlertProps, FormErrorProps } from "./utils/types";
+export type {
+  AlertVariant,
+  ErrorAlertProps,
+  FormErrorProps,
+} from "./utils/types";
 
 const variantStyles: Record<
   AlertVariant,

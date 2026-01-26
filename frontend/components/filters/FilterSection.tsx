@@ -7,7 +7,7 @@ export type FilterSectionProps = {
   isExpanded: boolean;
   onToggle: () => void;
   children: React.ReactNode;
-}
+};
 
 export default function FilterSection({
   title,

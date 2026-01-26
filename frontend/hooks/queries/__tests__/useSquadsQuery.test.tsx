@@ -5,16 +5,16 @@
 
 import { renderHook, waitFor, act } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useUser } from "@auth0/nextjs-auth0/client";
 import React, { ReactNode } from "react";
 import { useSquadsQuery } from "../useSquadsQuery";
 import * as api from "@/lib/api";
+import * as authHook from "@/hooks/useAuth";
 import * as queryUtils from "@/lib/query-utils";
 import { Squad } from "@/lib/types/user";
 import { queryKeys } from "@/lib/query-keys";
 
-jest.mock("@auth0/nextjs-auth0/client");
-const mockUseUser = useUser as jest.MockedFunction<typeof useUser>;
+jest.mock("@/hooks/useAuth");
+const mockUseAuth = authHook.useAuth as jest.MockedFunction<typeof authHook.useAuth>;
 
 jest.mock("@/lib/api", () => ({
   getSquads: jest.fn(),
@@ -78,12 +78,11 @@ describe("useSquadsQuery", () => {
     jest.clearAllMocks();
     queryClient = createTestQueryClient();
 
-    // Default: authenticated user
-    mockUseUser.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: { sub: "auth0|123", email: "test@example.com" },
+      isAuthenticated: true,
       isLoading: false,
-      error: undefined,
-      checkSession: jest.fn(),
+      error: null,
     });
   });
 
@@ -93,11 +92,11 @@ describe("useSquadsQuery", () => {
 
   describe("initial state and loading", () => {
     it("returns loading true while auth is loading", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: true,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       const { result } = renderHook(() => useSquadsQuery(), {
@@ -126,11 +125,11 @@ describe("useSquadsQuery", () => {
     });
 
     it("does not fetch when user is not authenticated", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: false,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       renderHook(() => useSquadsQuery(), {
@@ -184,11 +183,11 @@ describe("useSquadsQuery", () => {
     });
 
     it("returns empty array when unauthenticated", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: false,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       const { result } = renderHook(() => useSquadsQuery(), {
@@ -240,11 +239,11 @@ describe("useSquadsQuery", () => {
     });
 
     it("respects enabled: true even when not authenticated", async () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: false,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
       mockGetSquads.mockResolvedValue(mockSquads);
 

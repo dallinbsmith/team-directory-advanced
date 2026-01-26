@@ -8,7 +8,10 @@ import { Squad } from "@/lib/types/user";
 import { STALE_TIMES } from "@/lib/constants";
 import { UseSquadsQueryOptions, UseSquadsQueryResult } from "./utils/types";
 
-export type { UseSquadsQueryOptions, UseSquadsQueryResult } from "./utils/types";
+export type {
+  UseSquadsQueryOptions,
+  UseSquadsQueryResult,
+} from "./utils/types";
 
 export const useSquadsQuery = (
   options: UseSquadsQueryOptions = {},

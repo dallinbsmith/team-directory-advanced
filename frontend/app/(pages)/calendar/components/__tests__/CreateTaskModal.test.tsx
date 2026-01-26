@@ -79,7 +79,7 @@ describe("CreateTaskModal", () => {
 
   it("renders modal when open", () => {
     render(<CreateTaskModal {...defaultProps} />);
-    expect(screen.getByText("Create Task")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Create Task" })).toBeInTheDocument();
   });
 
   it("does not render when closed", () => {
@@ -151,28 +151,40 @@ describe("CreateTaskModal", () => {
   });
 
   it("allows selecting assignment type", async () => {
+    mockUseCurrentUser.mockReturnValue({
+      currentUser: mockAllUsers[0],
+      loading: false,
+      effectiveIsSupervisorOrAdmin: true,
+    });
     render(<CreateTaskModal {...defaultProps} />);
 
-    const userRadio = screen.getByLabelText(/assign to user/i);
-    const squadRadio = screen.getByLabelText(/assign to squad/i);
-    const deptRadio = screen.getByLabelText(/assign to department/i);
+    const userButton = screen.getByRole("button", { name: /^user$/i });
+    const squadButton = screen.getByRole("button", { name: /^squad$/i });
+    const deptButton = screen.getByRole("button", { name: /^department$/i });
 
-    expect(userRadio).toBeInTheDocument();
-    expect(squadRadio).toBeInTheDocument();
-    expect(deptRadio).toBeInTheDocument();
+    expect(userButton).toBeInTheDocument();
+    expect(squadButton).toBeInTheDocument();
+    expect(deptButton).toBeInTheDocument();
 
-    await userEvent.click(squadRadio);
-    expect(squadRadio).toBeChecked();
+    await userEvent.click(squadButton);
+    expect(squadButton).toHaveClass("bg-primary-600");
   });
 
-  it("resets form when modal is closed and reopened", async () => {
-    const { rerender } = render(<CreateTaskModal {...defaultProps} />);
+  it("resets form when modal is closed via close button", async () => {
+    const onClose = jest.fn();
+    const { rerender } = render(
+      <CreateTaskModal {...defaultProps} onClose={onClose} />,
+    );
 
     const titleInput = screen.getByLabelText(/title/i);
     await userEvent.type(titleInput, "Test Task");
 
-    rerender(<CreateTaskModal {...defaultProps} isOpen={false} />);
-    rerender(<CreateTaskModal {...defaultProps} isOpen={true} />);
+    const cancelButton = screen.getByRole("button", { name: /cancel/i });
+    await userEvent.click(cancelButton);
+
+    expect(onClose).toHaveBeenCalled();
+
+    rerender(<CreateTaskModal {...defaultProps} onClose={onClose} />);
 
     const newTitleInput = screen.getByLabelText(/title/i);
     expect(newTitleInput).toHaveValue("");

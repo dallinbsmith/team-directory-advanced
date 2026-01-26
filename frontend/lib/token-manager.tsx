@@ -13,13 +13,13 @@ import { TOKEN } from "@/lib/constants";
 type TokenState = {
   accessToken: string | null;
   expiresAt: number | null;
-}
+};
 
 type TokenContextType = {
   getAccessToken: () => Promise<string | null>;
   clearTokens: () => void;
   isAuthenticated: boolean;
-}
+};
 
 const TokenContext = createContext<TokenContextType | null>(null);
 

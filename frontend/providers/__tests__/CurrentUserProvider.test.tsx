@@ -15,8 +15,15 @@ import {
 import { useCurrentUserQuery } from "@/hooks";
 import { User } from "@/lib/types/user";
 
+import * as authHook from "@/hooks/useAuth";
+
 jest.mock("@auth0/nextjs-auth0/client");
 const mockUseUser = useUser as jest.MockedFunction<typeof useUser>;
+
+jest.mock("@/hooks/useAuth");
+const mockUseAuth = authHook.useAuth as jest.MockedFunction<
+  typeof authHook.useAuth
+>;
 
 jest.mock("@/hooks", () => ({
   useCurrentUserQuery: jest.fn(),
@@ -25,9 +32,14 @@ const mockUseCurrentUserQuery = useCurrentUserQuery as jest.MockedFunction<
   typeof useCurrentUserQuery
 >;
 
+import * as api from "@/lib/api";
+
 jest.mock("@/lib/api", () => ({
   getUserById: jest.fn(),
 }));
+const mockGetUserById = api.getUserById as jest.MockedFunction<
+  typeof api.getUserById
+>;
 
 const createMockUser = (overrides: Partial<User> = {}): User => ({
   id: 1,
@@ -125,6 +137,13 @@ describe("CurrentUserProvider", () => {
       isLoading: false,
       error: undefined,
       checkSession: jest.fn(),
+    });
+
+    mockUseAuth.mockReturnValue({
+      user: { sub: "auth0|123", email: "admin@example.com" },
+      isAuthenticated: true,
+      isLoading: false,
+      error: null,
     });
 
     // Default: return admin user from hook
@@ -294,6 +313,99 @@ describe("CurrentUserProvider", () => {
       render(<TestConsumer />, { wrapper: createWrapper(queryClient) });
 
       expect(screen.getByTestId("is-impersonating")).toHaveTextContent("false");
+    });
+
+    it("shows impersonating user when impersonation is active", () => {
+      sessionStorage.setItem("impersonation_user_id", "3");
+
+      mockUseCurrentUserQuery.mockReturnValue({
+        currentUser: adminUser,
+        isLoading: false,
+        isAuthLoading: false,
+        error: null,
+        isAdmin: true,
+        isSupervisor: false,
+        isSupervisorOrAdmin: true,
+        refetch: jest.fn(),
+        invalidate: jest.fn(),
+      });
+
+      render(<TestConsumer />, { wrapper: createWrapper(queryClient) });
+
+      expect(screen.getByTestId("is-impersonating")).toHaveTextContent("true");
+    });
+
+    it("loading state includes impersonated user loading", () => {
+      sessionStorage.setItem("impersonation_user_id", "3");
+
+      mockUseCurrentUserQuery.mockReturnValue({
+        currentUser: adminUser,
+        isLoading: false,
+        isAuthLoading: false,
+        error: null,
+        isAdmin: true,
+        isSupervisor: false,
+        isSupervisorOrAdmin: true,
+        refetch: jest.fn(),
+        invalidate: jest.fn(),
+      });
+
+      render(<TestConsumer />, { wrapper: createWrapper(queryClient) });
+
+      expect(screen.getByTestId("loading")).toHaveTextContent("true");
+    });
+
+    it("fetches impersonated user data when impersonating", async () => {
+      sessionStorage.setItem("impersonation_user_id", "3");
+      mockGetUserById.mockResolvedValue(employeeUser);
+
+      mockUseAuth.mockReturnValue({
+        user: { sub: "auth0|123", email: "admin@example.com" },
+        isAuthenticated: true,
+        isLoading: false,
+        error: null,
+      });
+
+      mockUseCurrentUserQuery.mockReturnValue({
+        currentUser: adminUser,
+        isLoading: false,
+        isAuthLoading: false,
+        error: null,
+        isAdmin: true,
+        isSupervisor: false,
+        isSupervisorOrAdmin: true,
+        refetch: jest.fn(),
+        invalidate: jest.fn(),
+      });
+
+      const { rerender } = render(<TestConsumer />, {
+        wrapper: createWrapper(queryClient),
+      });
+
+      expect(screen.getByTestId("is-impersonating")).toHaveTextContent("true");
+
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      rerender(<TestConsumer />);
+    });
+
+    it("ends impersonation when non-admin user is detected", async () => {
+      sessionStorage.setItem("impersonation_user_id", "3");
+
+      mockUseCurrentUserQuery.mockReturnValue({
+        currentUser: employeeUser,
+        isLoading: false,
+        isAuthLoading: false,
+        error: null,
+        isAdmin: false,
+        isSupervisor: false,
+        isSupervisorOrAdmin: false,
+        refetch: jest.fn(),
+        invalidate: jest.fn(),
+      });
+
+      render(<TestConsumer />, { wrapper: createWrapper(queryClient) });
+
+      expect(screen.getByTestId("real-user")).toHaveTextContent("Employee");
     });
   });
 

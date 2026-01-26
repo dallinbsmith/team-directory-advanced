@@ -6,7 +6,7 @@ import { createEmployeeGraphQL, CreateEmployeeInput } from "@/lib/graphql";
 import { parseErrorMessage, parseSquadErrorMessage } from "@/lib/errors";
 import { User, Squad } from "@/lib/types/user";
 import { sanitizeName, validateName } from "@/lib/sanitize";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/styles";
 import {
   inputStyles,
   selectTriggerStyles,
@@ -305,7 +305,7 @@ export const CreateEmployeeModal = ({
                       className={cn(
                         dropdownItem,
                         newEmployee.department === dept &&
-                        "bg-primary-600/20 text-primary-400",
+                          "bg-primary-600/20 text-primary-400",
                       )}
                     >
                       {dept}

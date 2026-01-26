@@ -35,7 +35,7 @@ import {
   widgetFooter,
   cardBase,
 } from "@/lib/styles";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/styles";
 
 export type { CalendarWidgetProps } from "../types";
 
@@ -50,7 +50,7 @@ export default function CalendarWidget({
   onViewMeeting,
   onViewTimeOff,
 }: CalendarWidgetProps) {
-  const { currentUser } = useCurrentUser();
+  const { currentUser, isImpersonating } = useCurrentUser();
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -99,7 +99,8 @@ export default function CalendarWidget({
         const start = startOfDay(new Date());
         const end = endOfDay(addDays(new Date(), 7));
 
-        const calendarEvents = await getCalendarEvents(start, end);
+        const userId = isImpersonating && currentUser?.id ? currentUser.id : undefined;
+        const calendarEvents = await getCalendarEvents(start, end, userId);
 
         const sorted = (calendarEvents || []).sort(
           (a, b) => new Date(a.start).getTime() - new Date(b.start).getTime(),
@@ -117,7 +118,7 @@ export default function CalendarWidget({
         setRefreshing(false);
       }
     },
-    [onRefresh],
+    [onRefresh, isImpersonating, currentUser?.id],
   );
 
   useEffect(() => {

@@ -27,6 +27,7 @@ import {
   JiraUserRow,
   UsersIcon,
 } from "./utils/components";
+import { emptyStateCompact } from "@/lib/styles";
 
 export type { SettingsPageClientProps } from "./types";
 
@@ -210,7 +211,8 @@ export const SettingsPageClient = ({
                     <p>
                       Connect your organization&apos;s Jira account using OAuth.
                       Once connected, all employees&apos; Jira tasks will be
-                      visible on their dashboards (after matching their accounts).
+                      visible on their dashboards (after matching their
+                      accounts).
                     </p>
                   </InfoBox>
                   <div className="mt-4">
@@ -262,11 +264,9 @@ export const SettingsPageClient = ({
           />
 
           {fetchJiraUsersOp.loading ? (
-            <div className="text-center py-8 text-theme-text-muted">
-              Loading Jira users...
-            </div>
+            <div className={emptyStateCompact}>Loading Jira users...</div>
           ) : jiraUsers.length === 0 ? (
-            <div className="text-center py-8 text-theme-text-muted">
+            <div className={emptyStateCompact}>
               No Jira users found. Make sure the organization is connected to
               Jira.
             </div>

@@ -117,10 +117,10 @@ export default function Sidebar({
             {role === "admin" && (
               <li>
                 <Link
-                  href="/admin/invitations"
+                  href="/invitations"
                   onClick={onToggle}
                   className={`flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors ${
-                    pathname === "/admin/invitations"
+                    pathname === "/invitations"
                       ? "bg-theme-sidebar-active text-primary-400 border-l-2 border-primary-500"
                       : "text-theme-text-muted hover:bg-theme-sidebar-hover hover:text-theme-text"
                   }`}

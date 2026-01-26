@@ -7,7 +7,7 @@ export type ProxyOptions = {
   requireAuth?: boolean;
   method?: string;
   backendPath?: string;
-}
+};
 
 const jsonError = (error: string, status: number, details?: string) =>
   NextResponse.json(details ? { error, details } : { error }, { status });

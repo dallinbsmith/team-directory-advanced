@@ -82,7 +82,9 @@ export const useDepartmentsQuery = (
   }, [queryRefetch]);
 
   const invalidate = useCallback(async () => {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.departments.all() });
+    await queryClient.invalidateQueries({
+      queryKey: queryKeys.departments.all(),
+    });
   }, [queryClient]);
 
   return {

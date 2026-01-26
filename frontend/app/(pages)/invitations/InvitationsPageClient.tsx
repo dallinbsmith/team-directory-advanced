@@ -5,7 +5,16 @@ import { Invitation, CreateInvitationRequest, InvitationStatus } from "./types";
 import { createInvitationAction, revokeInvitationAction } from "./actions";
 import { useOrganization } from "@/providers/OrganizationProvider";
 import { parseSquadErrorMessage } from "@/lib/errors";
-import { cn } from "@/lib/utils";
+import {
+  cn,
+  pageTitle,
+  pageSubtitle,
+  buttonPrimary,
+  cardBase,
+  iconBox,
+  inputStyles,
+  emptyState,
+} from "@/lib/styles";
 import { ConfirmModal, ErrorAlert, FormError } from "@/components";
 import { Squad } from "@/lib/types/user";
 import {
@@ -24,7 +33,10 @@ import {
   LucideIcon,
 } from "lucide-react";
 
-const STATUS_CONFIG: Record<InvitationStatus, { Icon: LucideIcon; iconColor: string; badgeColor: string }> = {
+const STATUS_CONFIG: Record<
+  InvitationStatus,
+  { Icon: LucideIcon; iconColor: string; badgeColor: string }
+> = {
   pending: {
     Icon: Clock,
     iconColor: "text-yellow-500",
@@ -51,7 +63,7 @@ type InvitationsPageClientProps = {
   initialInvitations: Invitation[];
   initialSquads: Squad[];
   initialDepartments: string[];
-}
+};
 
 export const InvitationsPageClient = ({
   initialInvitations,
@@ -177,14 +189,14 @@ export const InvitationsPageClient = ({
     <>
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-theme-text">Invitations</h1>
-          <p className="text-theme-text-muted mt-1">
+          <h1 className={pageTitle}>Invitations</h1>
+          <p className={pageSubtitle}>
             Invite new supervisors and admins to join the platform
           </p>
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="inline-flex items-center px-4 py-2 bg-primary-600 text-white hover:bg-primary-700 transition-colors"
+          className={cn(buttonPrimary, "inline-flex items-center")}
         >
           <UserPlus className="w-5 h-5 mr-2" />
           Send Invitation
@@ -197,7 +209,7 @@ export const InvitationsPageClient = ({
         </div>
       )}
 
-      <div className="bg-theme-surface border border-theme-border overflow-hidden">
+      <div className={cn(cardBase, "overflow-hidden")}>
         <div className="px-6 py-4 border-b border-theme-border flex items-center justify-between">
           <h2 className="text-lg font-semibold text-theme-text">
             {showOnlyPending ? "Pending Invitations" : "All Invitations"}
@@ -214,7 +226,7 @@ export const InvitationsPageClient = ({
         </div>
 
         {invitations.length === 0 ? (
-          <div className="px-6 py-12 text-center text-theme-text-muted">
+          <div className={cn(emptyState, "px-6")}>
             <Mail className="w-12 h-12 mx-auto mb-4 text-theme-text-subtle" />
             <p>No invitations yet</p>
             <p className="text-sm mt-1">
@@ -224,7 +236,7 @@ export const InvitationsPageClient = ({
         ) : invitations.filter(
             (inv) => !showOnlyPending || inv.status === "pending",
           ).length === 0 ? (
-          <div className="px-6 py-12 text-center text-theme-text-muted">
+          <div className={cn(emptyState, "px-6")}>
             <CheckCircle className="w-12 h-12 mx-auto mb-4 text-theme-text-subtle" />
             <p>No pending invitations</p>
             <p className="text-sm mt-1">
@@ -247,7 +259,7 @@ export const InvitationsPageClient = ({
                   className="px-6 py-4 flex items-center justify-between"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 bg-theme-elevated flex items-center justify-center">
+                    <div className={iconBox}>
                       <Mail className="w-5 h-5 text-theme-text-muted" />
                     </div>
                     <div>
@@ -266,9 +278,15 @@ export const InvitationsPageClient = ({
                           {invitation.role}
                         </span>
                         {(() => {
-                          const { Icon, iconColor, badgeColor } = STATUS_CONFIG[invitation.status];
+                          const { Icon, iconColor, badgeColor } =
+                            STATUS_CONFIG[invitation.status];
                           return (
-                            <span className={cn("inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium border", badgeColor)}>
+                            <span
+                              className={cn(
+                                "inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium border",
+                                badgeColor,
+                              )}
+                            >
                               <Icon className={cn("w-4 h-4", iconColor)} />
                               {invitation.status}
                             </span>
@@ -352,7 +370,7 @@ export const InvitationsPageClient = ({
                         email: e.target.value,
                       })
                     }
-                    className="w-full px-3 py-2 border border-theme-border bg-theme-elevated text-theme-text focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className={inputStyles}
                     placeholder="Enter email address"
                     required
                   />
@@ -370,7 +388,7 @@ export const InvitationsPageClient = ({
                         role: e.target.value as "admin" | "supervisor",
                       })
                     }
-                    className="w-full px-3 py-2 border border-theme-border bg-theme-elevated text-theme-text focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    className={inputStyles}
                   >
                     <option value="supervisor">Supervisor</option>
                     <option value="admin">Admin</option>

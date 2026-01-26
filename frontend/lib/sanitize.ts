@@ -6,16 +6,14 @@ export const sanitizeName = (
 ): string => {
   if (!input) return "";
 
-  return (
-    input
-      .replace(/<[^>]*>/g, "")
-      .replace(/javascript:/gi, "")
-      .replace(/on\w+=/gi, "")
-      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, maxLength)
-  );
+  return input
+    .replace(/<[^>]*>/g, "")
+    .replace(/javascript:/gi, "")
+    .replace(/on\w+=/gi, "")
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxLength);
 };
 
 export const validateName = (

@@ -15,14 +15,14 @@ type ErrorBoundaryProps = {
   fallback?: ReactNode | ((error: Error, resetError: () => void) => ReactNode);
   onError?: (error: Error, errorInfo: ErrorInfo) => void;
   minimal?: boolean;
-}
+};
 
 type ErrorBoundaryState = {
   hasError: boolean;
   error: Error | null;
   errorInfo: ErrorInfo | null;
   showDetails: boolean;
-}
+};
 
 /**
  * Error Boundary Component

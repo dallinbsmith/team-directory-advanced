@@ -1,5 +1,46 @@
 import "@testing-library/jest-dom";
 
+jest.mock("next/cache", () => ({
+  revalidatePath: jest.fn(),
+  revalidateTag: jest.fn(),
+  unstable_cache: jest.fn((fn) => fn),
+  unstable_noStore: jest.fn(),
+}));
+
+jest.mock("@auth0/nextjs-auth0/server", () => ({
+  Auth0Client: jest.fn().mockImplementation(() => ({
+    getSession: jest.fn().mockResolvedValue({
+      user: { sub: "auth0|123", email: "test@example.com" },
+    }),
+    getAccessToken: jest.fn().mockResolvedValue({ accessToken: "mock-token" }),
+  })),
+}));
+
+jest.mock("@/lib/auth-wrapper", () => ({
+  auth0: {
+    getSession: jest.fn().mockResolvedValue({
+      user: { sub: "auth0|123", email: "test@example.com" },
+    }),
+    getAccessToken: jest.fn().mockResolvedValue({ accessToken: "mock-token" }),
+  },
+  isLocalDev: false,
+}));
+
+jest.mock("@/lib/server-fetch", () => ({
+  serverFetch: jest.fn(),
+  getToken: jest.fn().mockResolvedValue("mock-token"),
+}));
+
+jest.mock("@/lib/server-actions", () => ({
+  authGet: jest.fn(),
+  authPost: jest.fn(),
+  authPut: jest.fn(),
+  authPatch: jest.fn(),
+  authDelete: jest.fn(),
+  getAccessToken: jest.fn().mockResolvedValue("mock-token"),
+  extractError: jest.fn().mockReturnValue("Error"),
+}));
+
 Object.defineProperty(window, "matchMedia", {
   writable: true,
   value: jest.fn().mockImplementation((query: string) => ({

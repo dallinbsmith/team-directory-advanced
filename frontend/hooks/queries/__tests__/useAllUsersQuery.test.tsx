@@ -5,15 +5,15 @@
 
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useUser } from "@auth0/nextjs-auth0/client";
 import React, { ReactNode } from "react";
 import { useAllUsersQuery, useDepartmentsQuery } from "../useAllUsersQuery";
 import * as api from "@/lib/api";
+import * as authHook from "@/hooks/useAuth";
 import { User } from "@/lib/types/user";
 import { queryKeys } from "@/lib/query-keys";
 
-jest.mock("@auth0/nextjs-auth0/client");
-const mockUseUser = useUser as jest.MockedFunction<typeof useUser>;
+jest.mock("@/hooks/useAuth");
+const mockUseAuth = authHook.useAuth as jest.MockedFunction<typeof authHook.useAuth>;
 
 jest.mock("@/lib/api", () => ({
   getAllUsers: jest.fn(),
@@ -96,11 +96,11 @@ describe("useAllUsersQuery", () => {
     queryClient = createTestQueryClient();
 
     // Default: authenticated user
-    mockUseUser.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: { sub: "auth0|123", email: "test@example.com" },
+      isAuthenticated: true,
       isLoading: false,
-      error: undefined,
-      checkSession: jest.fn(),
+      error: null,
     });
   });
 
@@ -110,11 +110,11 @@ describe("useAllUsersQuery", () => {
 
   describe("initial state and loading", () => {
     it("returns loading true while auth is loading", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: true,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       const { result } = renderHook(() => useAllUsersQuery(), {
@@ -143,11 +143,11 @@ describe("useAllUsersQuery", () => {
     });
 
     it("does not fetch when user is not authenticated", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: false,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       renderHook(() => useAllUsersQuery(), {
@@ -201,11 +201,11 @@ describe("useAllUsersQuery", () => {
     });
 
     it("returns empty array when unauthenticated", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: false,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       const { result } = renderHook(() => useAllUsersQuery(), {
@@ -292,11 +292,11 @@ describe("useAllUsersQuery", () => {
     });
 
     it("respects enabled: true even when not authenticated", async () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: false,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
       mockGetAllUsers.mockResolvedValue(mockUsers);
 
@@ -392,11 +392,11 @@ describe("useDepartmentsQuery", () => {
     jest.clearAllMocks();
     queryClient = createTestQueryClient();
 
-    mockUseUser.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: { sub: "auth0|123", email: "test@example.com" },
+      isAuthenticated: true,
       isLoading: false,
-      error: undefined,
-      checkSession: jest.fn(),
+      error: null,
     });
   });
 
@@ -406,11 +406,11 @@ describe("useDepartmentsQuery", () => {
 
   describe("initial state and loading", () => {
     it("returns loading true while auth is loading", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: true,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       const { result } = renderHook(() => useDepartmentsQuery(), {
@@ -441,11 +441,11 @@ describe("useDepartmentsQuery", () => {
     });
 
     it("does not fetch when user is not authenticated", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: false,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       renderHook(() => useDepartmentsQuery(), {
@@ -499,11 +499,11 @@ describe("useDepartmentsQuery", () => {
     });
 
     it("returns empty array when unauthenticated", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: false,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       const { result } = renderHook(() => useDepartmentsQuery(), {
@@ -590,11 +590,11 @@ describe("useDepartmentsQuery", () => {
     });
 
     it("respects enabled: true even when not authenticated", async () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: false,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
       mockGetDepartments.mockResolvedValue(mockDepartments);
 
@@ -632,6 +632,33 @@ describe("useDepartmentsQuery", () => {
       });
 
       expect(mockGetDepartments).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe("invalidate function", () => {
+    it("invalidates and refetches the query", async () => {
+      mockGetDepartments.mockResolvedValue(mockDepartments);
+
+      const { result } = renderHook(() => useDepartmentsQuery(), {
+        wrapper: createWrapper(queryClient),
+      });
+
+      await waitFor(() => {
+        expect(result.current.departments.length).toBeGreaterThan(0);
+      });
+
+      const initialCallCount = mockGetDepartments.mock.calls.length;
+
+      const updatedDepartments = mockDepartments.slice(0, 2);
+      mockGetDepartments.mockResolvedValue(updatedDepartments);
+
+      await result.current.invalidate();
+
+      await waitFor(() => {
+        expect(mockGetDepartments.mock.calls.length).toBeGreaterThan(
+          initialCallCount,
+        );
+      });
     });
   });
 

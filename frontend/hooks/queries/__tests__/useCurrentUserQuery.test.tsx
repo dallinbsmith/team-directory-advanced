@@ -5,14 +5,14 @@
 
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useUser } from "@auth0/nextjs-auth0/client";
 import React, { ReactNode } from "react";
 import { useCurrentUserQuery } from "../useCurrentUserQuery";
 import * as api from "@/lib/api";
+import * as authHook from "@/hooks/useAuth";
 import { User } from "@/lib/types/user";
 
-jest.mock("@auth0/nextjs-auth0/client");
-const mockUseUser = useUser as jest.MockedFunction<typeof useUser>;
+jest.mock("@/hooks/useAuth");
+const mockUseAuth = authHook.useAuth as jest.MockedFunction<typeof authHook.useAuth>;
 
 jest.mock("@/lib/api", () => ({
   getCurrentUser: jest.fn(),
@@ -66,11 +66,11 @@ describe("useCurrentUserQuery", () => {
     queryClient = createTestQueryClient();
 
     // Default: authenticated user
-    mockUseUser.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: { sub: "auth0|123", email: "test@example.com" },
+      isAuthenticated: true,
       isLoading: false,
-      error: undefined,
-      checkSession: jest.fn(),
+      error: null,
     });
   });
 
@@ -80,11 +80,11 @@ describe("useCurrentUserQuery", () => {
 
   describe("initial state and loading", () => {
     it("returns loading true while auth is loading", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: true,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       const { result } = renderHook(() => useCurrentUserQuery(), {
@@ -118,11 +118,11 @@ describe("useCurrentUserQuery", () => {
     });
 
     it("does not fetch when user is not authenticated", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: false,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       renderHook(() => useCurrentUserQuery(), {
@@ -162,11 +162,11 @@ describe("useCurrentUserQuery", () => {
     });
 
     it("returns null for currentUser when no data", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: false,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       const { result } = renderHook(() => useCurrentUserQuery(), {
@@ -225,11 +225,11 @@ describe("useCurrentUserQuery", () => {
     });
 
     it("returns false for all roles when no user", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: false,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       const { result } = renderHook(() => useCurrentUserQuery(), {
@@ -324,11 +324,11 @@ describe("useCurrentUserQuery", () => {
     });
 
     it("respects enabled: true even when not authenticated", async () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: false,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
       mockGetCurrentUser.mockResolvedValue(employeeUser);
 
@@ -400,11 +400,11 @@ describe("useCurrentUserQuery", () => {
 
   describe("combined loading state", () => {
     it("isLoading is true when auth is loading", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: true,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       const { result } = renderHook(() => useCurrentUserQuery(), {

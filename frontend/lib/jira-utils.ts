@@ -94,7 +94,9 @@ export const getDueDateInfo = (dateString: string): DueDateInfo => {
   };
 };
 
-export const getDueDateInfoCompact = (dateString: string): DueDateInfoCompact => {
+export const getDueDateInfoCompact = (
+  dateString: string,
+): DueDateInfoCompact => {
   const diffDays = getDueDateDiffDays(dateString);
   const date = new Date(dateString);
 

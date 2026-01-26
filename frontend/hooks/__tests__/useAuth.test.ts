@@ -35,10 +35,11 @@ describe("useAuth", () => {
 
     mockFetch.mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve({
-        isAuthenticated: true,
-        user: mockUser,
-      }),
+      json: () =>
+        Promise.resolve({
+          isAuthenticated: true,
+          user: mockUser,
+        }),
     });
 
     const { result } = renderHook(() => useAuth(), {
@@ -57,10 +58,11 @@ describe("useAuth", () => {
   it("returns unauthenticated when no session", async () => {
     mockFetch.mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve({
-        isAuthenticated: false,
-        user: null,
-      }),
+      json: () =>
+        Promise.resolve({
+          isAuthenticated: false,
+          user: null,
+        }),
     });
 
     const { result } = renderHook(() => useAuth(), {
@@ -98,10 +100,11 @@ describe("useAuth", () => {
   it("includes credentials in fetch request", async () => {
     mockFetch.mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve({
-        isAuthenticated: false,
-        user: null,
-      }),
+      json: () =>
+        Promise.resolve({
+          isAuthenticated: false,
+          user: null,
+        }),
     });
 
     renderHook(() => useAuth(), {

@@ -29,7 +29,7 @@ import {
 
 type TeamJiraTasksProps = {
   compact?: boolean;
-}
+};
 
 const viewModes = ["grid", "list"] as const;
 

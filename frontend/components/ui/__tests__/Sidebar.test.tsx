@@ -263,7 +263,7 @@ describe("Sidebar", () => {
     });
 
     it("highlights active link for invitations page", () => {
-      mockPathname = "/admin/invitations";
+      mockPathname = "/invitations";
       render(<Sidebar {...defaultProps} role="admin" />);
       const invitationsLink = screen.getByRole("link", {
         name: /invitations/i,

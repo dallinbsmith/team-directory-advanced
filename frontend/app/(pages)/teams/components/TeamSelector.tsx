@@ -12,7 +12,7 @@ type TeamSelectorProps = {
   selectedType: SelectionType;
   selectedId: string;
   onSelect: (type: SelectionType, id: string) => void;
-}
+};
 
 export default function TeamSelector({
   squads,
@@ -157,7 +157,7 @@ type SelectorDropdownProps = {
   selectedType: SelectionType;
   selectedId: string;
   onSelect: (type: SelectionType, id: string) => void;
-}
+};
 
 const SelectorDropdown = ({
   buttonRect,

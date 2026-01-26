@@ -276,7 +276,10 @@ describe("useCreateDepartment", () => {
   describe("empty cache handling", () => {
     it("handles creation when cache is empty", async () => {
       // No departments in cache
-      mockCreateDepartment.mockResolvedValue({ id: 1, name: "First Department" });
+      mockCreateDepartment.mockResolvedValue({
+        id: 1,
+        name: "First Department",
+      });
 
       const { result } = renderHook(() => useCreateDepartment(), {
         wrapper: createWrapper(queryClient),

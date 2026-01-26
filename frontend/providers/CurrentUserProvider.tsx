@@ -39,7 +39,10 @@ export const CurrentUserProvider = ({ children }: { children: ReactNode }) => {
       queryKey: ["impersonatedUser", impersonatedUserId],
       queryFn: () => getUserById(impersonatedUserId!),
       enabled:
-        isAuthenticated && !authLoading && impersonatedUserId !== null && !impersonatedUser,
+        isAuthenticated &&
+        !authLoading &&
+        impersonatedUserId !== null &&
+        !impersonatedUser,
       staleTime: STALE_TIMES.STANDARD,
     });
 
@@ -64,7 +67,8 @@ export const CurrentUserProvider = ({ children }: { children: ReactNode }) => {
   const value: CurrentUserContextType = {
     currentUser: effectiveUser,
     realUser,
-    loading: authLoading || isLoading || (isImpersonating && impersonatedUserLoading),
+    loading:
+      authLoading || isLoading || (isImpersonating && impersonatedUserLoading),
     error,
     isAdmin,
     isSupervisor,

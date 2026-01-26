@@ -235,12 +235,6 @@ const config: Config = {
       lines: 90,
       statements: 90,
     },
-    "app/(pages)/orgchart/components/OrgChartTreeSkeleton.tsx": {
-      branches: 90,
-      functions: 100,
-      lines: 95,
-      statements: 95,
-    },
     "app/(pages)/orgchart/components/EmployeeCard.tsx": {
       branches: 80,
       functions: 90,

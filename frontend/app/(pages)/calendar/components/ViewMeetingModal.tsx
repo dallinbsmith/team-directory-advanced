@@ -30,7 +30,7 @@ type ViewMeetingModalProps = {
   onClose: () => void;
   meetingId: number;
   onUpdated: () => void;
-}
+};
 
 const RESPONSE_STATUS: Record<
   ResponseStatus,

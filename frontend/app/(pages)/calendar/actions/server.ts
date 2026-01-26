@@ -36,17 +36,15 @@ export const deleteTaskAction = createDeleteAction(
   calendarPaths,
 );
 
-export const createMeetingAction = createPostAction<CreateMeetingRequest, Meeting>(
-  "/api/calendar/meetings",
-  "Failed to create meeting",
-  calendarPaths,
-);
+export const createMeetingAction = createPostAction<
+  CreateMeetingRequest,
+  Meeting
+>("/api/calendar/meetings", "Failed to create meeting", calendarPaths);
 
-export const updateMeetingAction = createPutAction<UpdateMeetingRequest, Meeting>(
-  "/api/calendar/meetings/:id",
-  "Failed to update meeting",
-  calendarPaths,
-);
+export const updateMeetingAction = createPutAction<
+  UpdateMeetingRequest,
+  Meeting
+>("/api/calendar/meetings/:id", "Failed to update meeting", calendarPaths);
 
 export const deleteMeetingAction = createDeleteAction(
   "/api/calendar/meetings/:id",
@@ -56,13 +54,14 @@ export const deleteMeetingAction = createDeleteAction(
 
 type RespondToMeetingRequest = { response: ResponseStatus };
 
-const _respondToMeetingAction = createPostWithIdVoidAction<RespondToMeetingRequest>(
-  "/api/calendar/meetings/:id/respond",
-  "Failed to respond to meeting",
-  calendarPaths,
-);
+const _respondToMeetingAction =
+  createPostWithIdVoidAction<RespondToMeetingRequest>(
+    "/api/calendar/meetings/:id/respond",
+    "Failed to respond to meeting",
+    calendarPaths,
+  );
 
-export const respondToMeetingAction = (
+export const respondToMeetingAction = async (
   meetingId: number,
   response: ResponseStatus,
 ) => _respondToMeetingAction(meetingId, { response });

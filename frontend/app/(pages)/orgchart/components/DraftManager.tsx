@@ -28,7 +28,7 @@ export type DraftManagerProps = {
   isLoading: boolean;
   squads: Squad[];
   allUsers: User[];
-}
+};
 
 type Tab = "drafts" | "changes";
 

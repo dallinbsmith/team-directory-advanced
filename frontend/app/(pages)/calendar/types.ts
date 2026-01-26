@@ -197,7 +197,9 @@ export type CalendarToolbarProps = {
   showTeamTimeOff: boolean;
   effectiveIsSupervisorOrAdmin: boolean;
   onNavigate: (date: Date) => void;
-  onViewChange: (view: "month" | "week" | "day" | "agenda" | "work_week") => void;
+  onViewChange: (
+    view: "month" | "week" | "day" | "agenda" | "work_week",
+  ) => void;
   onRefresh: () => void;
   onToggleAddMenu: () => void;
   onSetShowTeamTimeOff: (show: boolean) => void;

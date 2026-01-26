@@ -12,6 +12,7 @@ import ViewTaskModal from "./components/ViewTaskModal";
 import ViewMeetingModal from "./components/ViewMeetingModal";
 import ViewTimeOffModal from "./components/ViewTimeOffModal";
 import { useCurrentUser } from "@/providers/CurrentUserProvider";
+import { pageTitle, pageSubtitle } from "@/lib/styles";
 
 export type { ModalType, CalendarPageClientProps } from "./types";
 
@@ -68,8 +69,8 @@ export const CalendarPageClient = ({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-theme-text">Calendar</h1>
-        <p className="mt-1 text-sm text-theme-text-muted">
+        <h1 className={pageTitle}>Calendar</h1>
+        <p className={`${pageSubtitle} text-sm`}>
           View and manage your tasks, meetings, and Jira tickets
         </p>
       </div>

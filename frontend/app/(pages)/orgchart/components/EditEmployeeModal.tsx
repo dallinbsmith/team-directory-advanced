@@ -8,7 +8,7 @@ import { parseErrorMessage } from "@/lib/errors";
 import { sanitizeName } from "@/lib/sanitize";
 import { useOrganization } from "@/providers/OrganizationProvider";
 import { useUpdateEmployee } from "@/hooks";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/styles";
 import {
   inputStyles,
   selectTriggerStyles,
@@ -29,7 +29,7 @@ type EditEmployeeModalProps = {
   isOpen: boolean;
   onClose: () => void;
   onSave: (updatedEmployee: User) => void;
-}
+};
 
 export default function EditEmployeeModal({
   employee,

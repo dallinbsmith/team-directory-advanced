@@ -4,7 +4,12 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { JiraIssue, JiraSettings, TeamTask, TimeOffImpact } from "@/lib/types";
-import { getMyJiraTasks, getTeamJiraTasks, getJiraSettings } from "../actions";
+import {
+  getMyJiraTasks,
+  getUserJiraTasks,
+  getTeamJiraTasks,
+  getJiraSettings,
+} from "../actions";
 import { useCurrentUser } from "@/providers/CurrentUserProvider";
 import { useOrganization } from "@/providers/OrganizationProvider";
 import Avatar from "@/components/ui/Avatar";
@@ -39,6 +44,8 @@ interface JiraTasksProps {
   compact?: boolean;
 }
 
+const isExternalUrl = (url: string) => url.startsWith("http");
+
 const viewModes = ["grid", "list"] as const;
 
 type SourceFilter =
@@ -67,8 +74,12 @@ interface DisplayTask {
 }
 
 export default function JiraTasks({ compact = false }: JiraTasksProps) {
-  const { loading: userLoading, effectiveIsSupervisorOrAdmin } =
-    useCurrentUser();
+  const {
+    loading: userLoading,
+    effectiveIsSupervisorOrAdmin,
+    isImpersonating,
+    currentUser,
+  } = useCurrentUser();
   const {
     departments: departmentsInput,
     squads: squadsInput,
@@ -95,6 +106,7 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
 
   const [expandedSections, setExpandedSections] = useState({
     source: true,
+    department: false,
     status: false,
     epic: false,
     individual: false,
@@ -261,12 +273,18 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
         setSettings(jiraSettings);
 
         if (jiraSettings.org_configured) {
+          const maxResults = compact
+            ? JIRA_LIMITS.TASKS_COMPACT
+            : JIRA_LIMITS.TEAM_TASKS_DEFAULT;
+
+          // When impersonating, fetch the impersonated user's tasks instead of "my" tasks
+          const myTasksPromise =
+            isImpersonating && currentUser?.id
+              ? getUserJiraTasks(currentUser.id, maxResults)
+              : getMyJiraTasks(maxResults);
+
           const [myIssues, teamIssues] = await Promise.all([
-            getMyJiraTasks(
-              compact
-                ? JIRA_LIMITS.TASKS_COMPACT
-                : JIRA_LIMITS.TEAM_TASKS_DEFAULT,
-            ),
+            myTasksPromise,
             getTeamJiraTasks(
               compact
                 ? JIRA_LIMITS.TEAM_TASKS_COMPACT
@@ -295,7 +313,7 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
         setRefreshing(false);
       }
     },
-    [compact],
+    [compact, isImpersonating, currentUser?.id],
   );
 
   useEffect(() => {
@@ -416,40 +434,6 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
                   )}
                 </button>
 
-                {departments.length > 0 && (
-                  <>
-                    <div className="px-3 py-1.5 text-xs font-medium text-theme-text-subtle uppercase tracking-wide border-t border-theme-border mt-2 pt-2">
-                      Departments
-                    </div>
-                    {departments.map((dept) => (
-                      <button
-                        key={dept}
-                        onClick={() =>
-                          handleSourceChange({
-                            type: "department",
-                            value: dept,
-                          })
-                        }
-                        className={`w-full flex items-center gap-2 px-3 py-2 text-sm transition-colors ${
-                          sourceFilter.type === "department" &&
-                          sourceFilter.value === dept
-                            ? "bg-primary-500/20 text-primary-300"
-                            : "text-theme-text-muted hover:bg-theme-elevated"
-                        }`}
-                      >
-                        <Building2 className="w-4 h-4" />
-                        <span className="truncate">{dept}</span>
-                        {sourceFilter.type === "department" &&
-                          sourceFilter.value === dept && (
-                            <span className="ml-auto text-primary-400 flex-shrink-0">
-                              ✓
-                            </span>
-                          )}
-                      </button>
-                    ))}
-                  </>
-                )}
-
                 {squads.length > 0 && (
                   <>
                     <div className="px-3 py-1.5 text-xs font-medium text-theme-text-subtle uppercase tracking-wide border-t border-theme-border mt-2 pt-2">
@@ -482,6 +466,43 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
                 )}
               </div>
             </FilterSection>
+
+            {departments.length > 0 && (
+              <FilterSection
+                title="Department"
+                isExpanded={expandedSections.department}
+                onToggle={() => toggleSection("department")}
+              >
+                <div className="space-y-1 max-h-64 overflow-y-auto">
+                  {departments.map((dept) => (
+                    <button
+                      key={dept}
+                      onClick={() =>
+                        handleSourceChange({
+                          type: "department",
+                          value: dept,
+                        })
+                      }
+                      className={`w-full flex items-center gap-2 px-3 py-2 text-sm transition-colors ${
+                        sourceFilter.type === "department" &&
+                        sourceFilter.value === dept
+                          ? "bg-primary-500/20 text-primary-300"
+                          : "text-theme-text-muted hover:bg-theme-elevated"
+                      }`}
+                    >
+                      <Building2 className="w-4 h-4" />
+                      <span className="truncate">{dept}</span>
+                      {sourceFilter.type === "department" &&
+                        sourceFilter.value === dept && (
+                          <span className="ml-auto text-primary-400 flex-shrink-0">
+                            ✓
+                          </span>
+                        )}
+                    </button>
+                  ))}
+                </div>
+              </FilterSection>
+            )}
 
             <FilterSection
               title="Status"
@@ -665,10 +686,10 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
           {filteredTasks.map((task) => (
             <a
               key={task.id}
-              href={task.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block p-4 bg-theme-elevated border border-theme-border hover:border-primary-500/50 hover:shadow-lg transition-all group"
+              href={isExternalUrl(task.url) ? task.url : undefined}
+              target={isExternalUrl(task.url) ? "_blank" : undefined}
+              rel={isExternalUrl(task.url) ? "noopener noreferrer" : undefined}
+              className="block p-4 bg-theme-elevated border border-theme-border hover:border-primary-500/50 hover:shadow-lg transition-all group cursor-pointer"
             >
               {task.employee && (
                 <div className="flex items-center gap-2 mb-3">
@@ -728,10 +749,10 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
           {filteredTasks.map((task) => (
             <a
               key={task.id}
-              href={task.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 px-4 py-2 hover:bg-theme-elevated transition-colors"
+              href={isExternalUrl(task.url) ? task.url : undefined}
+              target={isExternalUrl(task.url) ? "_blank" : undefined}
+              rel={isExternalUrl(task.url) ? "noopener noreferrer" : undefined}
+              className="flex items-center gap-3 px-4 py-2 hover:bg-theme-elevated transition-colors cursor-pointer"
             >
               {task.employee && (
                 <Avatar
@@ -776,7 +797,9 @@ export default function JiraTasks({ compact = false }: JiraTasksProps) {
                   </span>
                 )}
               </div>
-              <ExternalLink className="w-3.5 h-3.5 text-theme-text-muted flex-shrink-0" />
+              {isExternalUrl(task.url) && (
+                <ExternalLink className="w-3.5 h-3.5 text-theme-text-muted flex-shrink-0" />
+              )}
             </a>
           ))}
         </div>

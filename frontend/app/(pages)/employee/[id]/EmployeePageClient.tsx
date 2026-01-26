@@ -8,6 +8,7 @@ import EmployeeHeader from "../../orgchart/components/EmployeeHeader";
 import EditEmployeeModal from "../../orgchart/components/EditEmployeeModal";
 import { deactivateUser } from "@/lib/api";
 import { BaseModal } from "@/components";
+import { iconBox, cardBase, alertError } from "@/lib/styles";
 import {
   ArrowLeft,
   Mail,
@@ -119,15 +120,13 @@ export const EmployeePageClient = ({
       </div>
 
       {!employee.is_active && (
-        <div className="mb-4 px-4 py-3 bg-red-900/30 border border-red-500/30 flex items-center gap-3">
-          <UserX className="w-5 h-5 text-red-400" />
-          <span className="text-red-300 font-medium">
-            This user has been deactivated
-          </span>
+        <div className={`mb-4 ${alertError}`}>
+          <UserX className="w-5 h-5 flex-shrink-0" />
+          <span className="font-medium">This user has been deactivated</span>
         </div>
       )}
 
-      <div className="bg-theme-surface border border-theme-border overflow-hidden">
+      <div className={`${cardBase} overflow-hidden`}>
         <EmployeeHeader
           employee={employee}
           canEdit={canEdit && employee.is_active}
@@ -146,7 +145,7 @@ export const EmployeePageClient = ({
                 </h2>
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-theme-elevated flex items-center justify-center">
+                    <div className={iconBox}>
                       <Mail className="w-5 h-5 text-theme-text-muted" />
                     </div>
                     <div>
@@ -165,7 +164,7 @@ export const EmployeePageClient = ({
                 </h2>
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-theme-elevated flex items-center justify-center">
+                    <div className={iconBox}>
                       <Building2
                         className={`w-5 h-5 font-medium text-theme-text`}
                       />
@@ -180,7 +179,7 @@ export const EmployeePageClient = ({
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-theme-elevated flex items-center justify-center">
+                    <div className={iconBox}>
                       <Users className="w-5 h-5 text-theme-text-muted" />
                     </div>
                     <div>
@@ -204,7 +203,7 @@ export const EmployeePageClient = ({
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-theme-elevated flex items-center justify-center">
+                    <div className={iconBox}>
                       <Shield className="w-5 h-5 text-theme-text-muted" />
                     </div>
                     <div>
@@ -227,7 +226,7 @@ export const EmployeePageClient = ({
                 </h2>
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-theme-elevated flex items-center justify-center">
+                    <div className={iconBox}>
                       <Calendar className="w-5 h-5 text-theme-text-muted" />
                     </div>
                     <div>

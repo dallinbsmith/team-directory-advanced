@@ -1,6 +1,6 @@
 type JiraTasksSkeletonProps = {
   compact?: boolean;
-}
+};
 
 export const JiraTasksSkeleton = ({
   compact = false,

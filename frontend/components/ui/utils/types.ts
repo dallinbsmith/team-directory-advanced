@@ -75,7 +75,10 @@ export type InputFieldProps = FormFieldProps &
   };
 
 export type TextareaFieldProps = FormFieldProps &
-  Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "id" | "className"> & {
+  Omit<
+    React.TextareaHTMLAttributes<HTMLTextAreaElement>,
+    "id" | "className"
+  > & {
     rows?: number;
   };
 

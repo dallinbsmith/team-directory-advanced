@@ -1,20 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { useState, ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { useCurrentUser } from "@/providers/CurrentUserProvider";
 import Sidebar from "@/components/ui/Sidebar";
 import ImpersonationBanner from "@/components/ui/ImpersonationBanner";
 import { Menu } from "lucide-react";
 
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const PUBLIC_ROUTES = ["/login", "/invite"];
+
+const isPublicRoute = (pathname: string) =>
+  PUBLIC_ROUTES.some((route) => pathname.startsWith(route));
+
+type AppShellProps = {
+  children: ReactNode;
+};
+
+export const AppShell = ({ children }: AppShellProps) => {
+  const pathname = usePathname();
   const { user: authUser, isAuthenticated, isLoading: authLoading } = useAuth();
   const { currentUser, loading, isImpersonating } = useCurrentUser();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  if (isPublicRoute(pathname)) {
+    return <>{children}</>;
+  }
 
   if (authLoading) {
     return (
@@ -67,4 +78,4 @@ export default function DashboardLayout({
       </main>
     </div>
   );
-}
+};

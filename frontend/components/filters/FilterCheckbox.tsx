@@ -6,7 +6,7 @@ export type FilterCheckboxProps = {
   label: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
-}
+};
 
 export default function FilterCheckbox({
   label,

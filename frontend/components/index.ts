@@ -1,3 +1,4 @@
+export { AppShell } from "./AppShell";
 export { ErrorBoundary, QueryErrorFallback } from "./ErrorBoundary";
 export { BaseModal, ConfirmModal } from "./modals/BaseModal";
 export type {

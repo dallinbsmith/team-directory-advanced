@@ -325,62 +325,68 @@ func (s *Seeder) seedMockJiraIssues(ctx context.Context) error {
 		assigneeName      string
 		labels            string
 		dueDate           string
+		epicKey           *string
+		epicSummary       *string
 	}{
-		// Admin tasks
-		{"ADMIN-001", "ADMIN", "Administration", "Review Q1 roadmap priorities", "Align team priorities with company objectives for Q1", "In Progress", "Critical", "Task", "local|admin", "Local Admin", "planning,roadmap", now.AddDate(0, 0, 3).Format("2006-01-02")},
-		{"ADMIN-002", "ADMIN", "Administration", "Approve budget allocation", "Review and approve department budgets for next quarter", "To Do", "High", "Task", "local|admin", "Local Admin", "budget,finance", now.AddDate(0, 0, 7).Format("2006-01-02")},
-		{"ADMIN-003", "ADMIN", "Administration", "Performance review preparation", "Prepare materials for upcoming performance review cycle", "In Progress", "High", "Task", "local|admin", "Local Admin", "hr,reviews", now.AddDate(0, 0, 14).Format("2006-01-02")},
-		{"ADMIN-004", "ADMIN", "Administration", "Security audit follow-up", "Address findings from recent security audit", "To Do", "Critical", "Story", "local|admin", "Local Admin", "security,compliance", now.AddDate(0, 0, 5).Format("2006-01-02")},
-		{"ADMIN-005", "ADMIN", "Administration", "Vendor contract renewal", "Review and negotiate SaaS vendor contracts", "To Do", "Medium", "Task", "local|admin", "Local Admin", "procurement,contracts", now.AddDate(0, 0, 21).Format("2006-01-02")},
+		// Admin tasks - linked to Q1 Planning epic
+		{"ADMIN-001", "ADMIN", "Administration", "Q1 Planning Initiative", "High-level planning for Q1 objectives", "In Progress", "Critical", "Epic", "local|admin", "Local Admin", "planning,roadmap", now.AddDate(0, 0, 30).Format("2006-01-02"), nil, nil},
+		{"ADMIN-002", "ADMIN", "Administration", "Review Q1 roadmap priorities", "Align team priorities with company objectives for Q1", "In Progress", "Critical", "Task", "local|admin", "Local Admin", "planning,roadmap", now.AddDate(0, 0, 3).Format("2006-01-02"), stringPtr("ADMIN-001"), stringPtr("Q1 Planning Initiative")},
+		{"ADMIN-003", "ADMIN", "Administration", "Approve budget allocation", "Review and approve department budgets for next quarter", "To Do", "High", "Task", "local|admin", "Local Admin", "budget,finance", now.AddDate(0, 0, 7).Format("2006-01-02"), stringPtr("ADMIN-001"), stringPtr("Q1 Planning Initiative")},
+		{"ADMIN-004", "ADMIN", "Administration", "Performance review preparation", "Prepare materials for upcoming performance review cycle", "In Progress", "High", "Task", "local|admin", "Local Admin", "hr,reviews", now.AddDate(0, 0, 14).Format("2006-01-02"), nil, nil},
+		{"ADMIN-005", "ADMIN", "Administration", "Security audit follow-up", "Address findings from recent security audit", "To Do", "Critical", "Story", "local|admin", "Local Admin", "security,compliance", now.AddDate(0, 0, 5).Format("2006-01-02"), nil, nil},
+		{"ADMIN-006", "ADMIN", "Administration", "Vendor contract renewal", "Review and negotiate SaaS vendor contracts", "To Do", "Medium", "Task", "local|admin", "Local Admin", "procurement,contracts", now.AddDate(0, 0, 21).Format("2006-01-02"), nil, nil},
 
-		// DEM Squad tickets
-		{"DEM-101", "DEM", "Data Engine Model", "Implement data ingestion pipeline", "Build ETL pipeline for external data sources", "In Progress", "High", "Story", "local|eng1", "Alex Wang", "backend,data", now.AddDate(0, 0, 7).Format("2006-01-02")},
-		{"DEM-102", "DEM", "Data Engine Model", "Add data validation layer", "Validate incoming data against schema", "To Do", "Medium", "Task", "local|eng2", "Jordan Taylor", "validation,data", now.AddDate(0, 0, 5).Format("2006-01-02")},
-		{"DEM-103", "DEM", "Data Engine Model", "Fix memory leak in processor", "Memory usage grows unbounded during long runs", "In Progress", "Critical", "Bug", "local|eng1", "Alex Wang", "bug,performance", now.AddDate(0, 0, 2).Format("2006-01-02")},
-		{"DEM-104", "DEM", "Data Engine Model", "Optimize query performance", "Slow queries on large datasets", "Done", "High", "Task", "local|eng2", "Jordan Taylor", "performance,database", now.AddDate(0, -1, 0).Format("2006-01-02")},
+		// DEM Squad tickets - linked to Data Pipeline epic
+		{"DEM-100", "DEM", "Data Engine Model", "Data Pipeline Modernization", "Modernize and optimize data processing pipelines", "In Progress", "Critical", "Epic", "local|eng1", "Alex Wang", "backend,data,epic", now.AddDate(0, 0, 60).Format("2006-01-02"), nil, nil},
+		{"DEM-101", "DEM", "Data Engine Model", "Implement data ingestion pipeline", "Build ETL pipeline for external data sources", "In Progress", "High", "Story", "local|eng1", "Alex Wang", "backend,data", now.AddDate(0, 0, 7).Format("2006-01-02"), stringPtr("DEM-100"), stringPtr("Data Pipeline Modernization")},
+		{"DEM-102", "DEM", "Data Engine Model", "Add data validation layer", "Validate incoming data against schema", "To Do", "Medium", "Task", "local|eng2", "Jordan Taylor", "validation,data", now.AddDate(0, 0, 5).Format("2006-01-02"), stringPtr("DEM-100"), stringPtr("Data Pipeline Modernization")},
+		{"DEM-103", "DEM", "Data Engine Model", "Fix memory leak in processor", "Memory usage grows unbounded during long runs", "In Progress", "Critical", "Bug", "local|eng1", "Alex Wang", "bug,performance", now.AddDate(0, 0, 2).Format("2006-01-02"), stringPtr("DEM-100"), stringPtr("Data Pipeline Modernization")},
+		{"DEM-104", "DEM", "Data Engine Model", "Optimize query performance", "Slow queries on large datasets", "Done", "High", "Task", "local|eng2", "Jordan Taylor", "performance,database", now.AddDate(0, -1, 0).Format("2006-01-02"), stringPtr("DEM-100"), stringPtr("Data Pipeline Modernization")},
 
-		// DEB Squad tickets
-		{"DEB-201", "DEB", "Data Engine Backend", "API rate limiting", "Implement rate limiting for public endpoints", "In Progress", "High", "Story", "local|eng4", "Riley Brown", "api,security", now.AddDate(0, 0, 10).Format("2006-01-02")},
-		{"DEB-202", "DEB", "Data Engine Backend", "Upgrade to Go 1.22", "Update runtime and dependencies", "To Do", "Medium", "Task", "local|eng1", "Alex Wang", "infrastructure,upgrade", now.AddDate(0, 0, 14).Format("2006-01-02")},
-		{"DEB-203", "DEB", "Data Engine Backend", "Add GraphQL subscriptions", "Real-time updates via WebSocket", "In Progress", "High", "Story", "local|eng4", "Riley Brown", "graphql,realtime", now.AddDate(0, 0, 21).Format("2006-01-02")},
-		{"DEB-204", "DEB", "Data Engine Backend", "Fix authentication timeout", "Sessions expire too quickly", "To Do", "Medium", "Bug", "local|eng3", "Casey Martinez", "bug,auth", now.AddDate(0, 0, 3).Format("2006-01-02")},
+		// DEB Squad tickets - linked to API Platform epic
+		{"DEB-200", "DEB", "Data Engine Backend", "API Platform Enhancement", "Improve API reliability and developer experience", "In Progress", "High", "Epic", "local|eng4", "Riley Brown", "api,platform,epic", now.AddDate(0, 0, 45).Format("2006-01-02"), nil, nil},
+		{"DEB-201", "DEB", "Data Engine Backend", "API rate limiting", "Implement rate limiting for public endpoints", "In Progress", "High", "Story", "local|eng4", "Riley Brown", "api,security", now.AddDate(0, 0, 10).Format("2006-01-02"), stringPtr("DEB-200"), stringPtr("API Platform Enhancement")},
+		{"DEB-202", "DEB", "Data Engine Backend", "Upgrade to Go 1.22", "Update runtime and dependencies", "To Do", "Medium", "Task", "local|eng1", "Alex Wang", "infrastructure,upgrade", now.AddDate(0, 0, 14).Format("2006-01-02"), nil, nil},
+		{"DEB-203", "DEB", "Data Engine Backend", "Add GraphQL subscriptions", "Real-time updates via WebSocket", "In Progress", "High", "Story", "local|eng4", "Riley Brown", "graphql,realtime", now.AddDate(0, 0, 21).Format("2006-01-02"), stringPtr("DEB-200"), stringPtr("API Platform Enhancement")},
+		{"DEB-204", "DEB", "Data Engine Backend", "Fix authentication timeout", "Sessions expire too quickly", "To Do", "Medium", "Bug", "local|eng3", "Casey Martinez", "bug,auth", now.AddDate(0, 0, 3).Format("2006-01-02"), stringPtr("DEB-200"), stringPtr("API Platform Enhancement")},
 
-		// Portfolio 1 tickets
-		{"PORT1-301", "PORT1", "Portfolio 1", "Dashboard redesign", "Modernize portfolio dashboard UI", "In Progress", "High", "Epic", "local|eng5", "Quinn Wilson", "frontend,ui", now.AddDate(0, 0, 30).Format("2006-01-02")},
-		{"PORT1-302", "PORT1", "Portfolio 1", "Add export to Excel", "Users need to export data to spreadsheets", "To Do", "Medium", "Story", "local|eng3", "Casey Martinez", "export,feature", now.AddDate(0, 0, 7).Format("2006-01-02")},
-		{"PORT1-303", "PORT1", "Portfolio 1", "Fix chart rendering bug", "Bar charts not displaying negative values", "In Progress", "High", "Bug", "local|eng5", "Quinn Wilson", "bug,charts", now.AddDate(0, 0, 1).Format("2006-01-02")},
-		{"PORT1-304", "PORT1", "Portfolio 1", "Improve loading performance", "Initial page load takes too long", "Done", "Medium", "Task", "local|eng6", "Morgan Lee", "performance,frontend", now.AddDate(0, -1, 5).Format("2006-01-02")},
+		// Portfolio 1 tickets - linked to Dashboard redesign epic
+		{"PORT1-301", "PORT1", "Portfolio 1", "Dashboard redesign", "Modernize portfolio dashboard UI", "In Progress", "High", "Epic", "local|eng5", "Quinn Wilson", "frontend,ui", now.AddDate(0, 0, 30).Format("2006-01-02"), nil, nil},
+		{"PORT1-302", "PORT1", "Portfolio 1", "Add export to Excel", "Users need to export data to spreadsheets", "To Do", "Medium", "Story", "local|eng3", "Casey Martinez", "export,feature", now.AddDate(0, 0, 7).Format("2006-01-02"), stringPtr("PORT1-301"), stringPtr("Dashboard redesign")},
+		{"PORT1-303", "PORT1", "Portfolio 1", "Fix chart rendering bug", "Bar charts not displaying negative values", "In Progress", "High", "Bug", "local|eng5", "Quinn Wilson", "bug,charts", now.AddDate(0, 0, 1).Format("2006-01-02"), stringPtr("PORT1-301"), stringPtr("Dashboard redesign")},
+		{"PORT1-304", "PORT1", "Portfolio 1", "Improve loading performance", "Initial page load takes too long", "Done", "Medium", "Task", "local|eng6", "Morgan Lee", "performance,frontend", now.AddDate(0, -1, 5).Format("2006-01-02"), stringPtr("PORT1-301"), stringPtr("Dashboard redesign")},
 
-		// Portfolio 2 tickets
-		{"PORT2-401", "PORT2", "Portfolio 2", "Multi-currency support", "Support EUR, GBP, JPY in addition to USD", "In Progress", "High", "Epic", "local|eng6", "Morgan Lee", "feature,i18n", now.AddDate(0, 1, 0).Format("2006-01-02")},
-		{"PORT2-402", "PORT2", "Portfolio 2", "Add comparison view", "Compare two portfolios side by side", "To Do", "Medium", "Story", "local|prod1", "Drew Anderson", "feature,comparison", now.AddDate(0, 0, 14).Format("2006-01-02")},
-		{"PORT2-403", "PORT2", "Portfolio 2", "Historical data import", "Import data from legacy system", "In Progress", "High", "Story", "local|des2", "Pat Harris", "data,migration", now.AddDate(0, 0, 10).Format("2006-01-02")},
+		// Portfolio 2 tickets - linked to Multi-currency epic
+		{"PORT2-401", "PORT2", "Portfolio 2", "Multi-currency support", "Support EUR, GBP, JPY in addition to USD", "In Progress", "High", "Epic", "local|eng6", "Morgan Lee", "feature,i18n", now.AddDate(0, 1, 0).Format("2006-01-02"), nil, nil},
+		{"PORT2-402", "PORT2", "Portfolio 2", "Add comparison view", "Compare two portfolios side by side", "To Do", "Medium", "Story", "local|prod1", "Drew Anderson", "feature,comparison", now.AddDate(0, 0, 14).Format("2006-01-02"), stringPtr("PORT2-401"), stringPtr("Multi-currency support")},
+		{"PORT2-403", "PORT2", "Portfolio 2", "Historical data import", "Import data from legacy system", "In Progress", "High", "Story", "local|des2", "Pat Harris", "data,migration", now.AddDate(0, 0, 10).Format("2006-01-02"), stringPtr("PORT2-401"), stringPtr("Multi-currency support")},
 
-		// Scenarios Squad tickets
-		{"SCEN-501", "SCEN", "Scenarios", "What-if analysis engine", "Build core scenario modeling engine", "In Progress", "Critical", "Epic", "local|eng8", "Cameron Thomas", "core,modeling", now.AddDate(0, 0, 45).Format("2006-01-02")},
-		{"SCEN-502", "SCEN", "Scenarios", "Monte Carlo simulation", "Add Monte Carlo method for risk analysis", "To Do", "High", "Story", "local|des1", "Sam White", "simulation,risk", now.AddDate(0, 0, 21).Format("2006-01-02")},
-		{"SCEN-503", "SCEN", "Scenarios", "Scenario templates", "Pre-built templates for common scenarios", "To Do", "Medium", "Story", "local|des3", "Chris Martin", "templates,ux", now.AddDate(0, 0, 28).Format("2006-01-02")},
-		{"SCEN-504", "SCEN", "Scenarios", "Fix calculation rounding", "Rounding errors in multi-step calculations", "In Progress", "High", "Bug", "local|eng8", "Cameron Thomas", "bug,calculations", now.AddDate(0, 0, 3).Format("2006-01-02")},
+		// Scenarios Squad tickets - linked to What-if analysis epic
+		{"SCEN-501", "SCEN", "Scenarios", "What-if analysis engine", "Build core scenario modeling engine", "In Progress", "Critical", "Epic", "local|eng8", "Cameron Thomas", "core,modeling", now.AddDate(0, 0, 45).Format("2006-01-02"), nil, nil},
+		{"SCEN-502", "SCEN", "Scenarios", "Monte Carlo simulation", "Add Monte Carlo method for risk analysis", "To Do", "High", "Story", "local|des1", "Sam White", "simulation,risk", now.AddDate(0, 0, 21).Format("2006-01-02"), stringPtr("SCEN-501"), stringPtr("What-if analysis engine")},
+		{"SCEN-503", "SCEN", "Scenarios", "Scenario templates", "Pre-built templates for common scenarios", "To Do", "Medium", "Story", "local|des3", "Chris Martin", "templates,ux", now.AddDate(0, 0, 28).Format("2006-01-02"), stringPtr("SCEN-501"), stringPtr("What-if analysis engine")},
+		{"SCEN-504", "SCEN", "Scenarios", "Fix calculation rounding", "Rounding errors in multi-step calculations", "In Progress", "High", "Bug", "local|eng8", "Cameron Thomas", "bug,calculations", now.AddDate(0, 0, 3).Format("2006-01-02"), stringPtr("SCEN-501"), stringPtr("What-if analysis engine")},
 
-		// DevOps tickets
-		{"DEVOPS-601", "DEVOPS", "DevOps", "Kubernetes cluster upgrade", "Upgrade to k8s 1.29", "In Progress", "High", "Task", "local|eng7", "Avery Garcia", "kubernetes,infrastructure", now.AddDate(0, 0, 7).Format("2006-01-02")},
-		{"DEVOPS-602", "DEVOPS", "DevOps", "Set up staging environment", "Mirror production for testing", "Done", "High", "Story", "local|eng7", "Avery Garcia", "infrastructure,staging", now.AddDate(0, -2, 0).Format("2006-01-02")},
-		{"DEVOPS-603", "DEVOPS", "DevOps", "Implement blue-green deployments", "Zero-downtime deployment strategy", "To Do", "Medium", "Story", "local|eng7", "Avery Garcia", "deployment,ci-cd", now.AddDate(0, 0, 21).Format("2006-01-02")},
-		{"DEVOPS-604", "DEVOPS", "DevOps", "Monitoring and alerting", "Set up Datadog integration", "In Progress", "Medium", "Task", "local|eng7", "Avery Garcia", "monitoring,observability", now.AddDate(0, 0, 5).Format("2006-01-02")},
+		// DevOps tickets - linked to Infrastructure Modernization epic
+		{"DEVOPS-600", "DEVOPS", "DevOps", "Infrastructure Modernization", "Upgrade and modernize deployment infrastructure", "In Progress", "High", "Epic", "local|eng7", "Avery Garcia", "infrastructure,epic", now.AddDate(0, 0, 60).Format("2006-01-02"), nil, nil},
+		{"DEVOPS-601", "DEVOPS", "DevOps", "Kubernetes cluster upgrade", "Upgrade to k8s 1.29", "In Progress", "High", "Task", "local|eng7", "Avery Garcia", "kubernetes,infrastructure", now.AddDate(0, 0, 7).Format("2006-01-02"), stringPtr("DEVOPS-600"), stringPtr("Infrastructure Modernization")},
+		{"DEVOPS-602", "DEVOPS", "DevOps", "Set up staging environment", "Mirror production for testing", "Done", "High", "Story", "local|eng7", "Avery Garcia", "infrastructure,staging", now.AddDate(0, -2, 0).Format("2006-01-02"), stringPtr("DEVOPS-600"), stringPtr("Infrastructure Modernization")},
+		{"DEVOPS-603", "DEVOPS", "DevOps", "Implement blue-green deployments", "Zero-downtime deployment strategy", "To Do", "Medium", "Story", "local|eng7", "Avery Garcia", "deployment,ci-cd", now.AddDate(0, 0, 21).Format("2006-01-02"), stringPtr("DEVOPS-600"), stringPtr("Infrastructure Modernization")},
+		{"DEVOPS-604", "DEVOPS", "DevOps", "Monitoring and alerting", "Set up Datadog integration", "In Progress", "Medium", "Task", "local|eng7", "Avery Garcia", "monitoring,observability", now.AddDate(0, 0, 5).Format("2006-01-02"), stringPtr("DEVOPS-600"), stringPtr("Infrastructure Modernization")},
 
-		// KPIs Squad tickets
-		{"KPI-701", "KPI", "KPIs", "Executive dashboard", "C-level KPI overview dashboard", "In Progress", "Critical", "Epic", "local|prod2", "Jamie Moore", "dashboard,executive", now.AddDate(0, 0, 14).Format("2006-01-02")},
-		{"KPI-702", "KPI", "KPIs", "Automated report generation", "Weekly PDF reports via email", "To Do", "High", "Story", "local|prod3", "Taylor Jackson", "reports,automation", now.AddDate(0, 0, 21).Format("2006-01-02")},
-		{"KPI-703", "KPI", "KPIs", "Custom KPI builder", "Let users define custom metrics", "In Progress", "High", "Story", "local|prod2", "Jamie Moore", "feature,customization", now.AddDate(0, 0, 28).Format("2006-01-02")},
-		{"KPI-704", "KPI", "KPIs", "Fix YoY calculation", "Year-over-year showing wrong percentages", "To Do", "High", "Bug", "local|prod3", "Taylor Jackson", "bug,calculations", now.AddDate(0, 0, 2).Format("2006-01-02")},
-		{"KPI-705", "KPI", "KPIs", "Add drill-down capability", "Click on KPI to see breakdown", "To Do", "Medium", "Story", "local|prod2", "Jamie Moore", "feature,ux", now.AddDate(0, 0, 35).Format("2006-01-02")},
+		// KPIs Squad tickets - linked to Executive dashboard epic
+		{"KPI-701", "KPI", "KPIs", "Executive dashboard", "C-level KPI overview dashboard", "In Progress", "Critical", "Epic", "local|prod2", "Jamie Moore", "dashboard,executive", now.AddDate(0, 0, 14).Format("2006-01-02"), nil, nil},
+		{"KPI-702", "KPI", "KPIs", "Automated report generation", "Weekly PDF reports via email", "To Do", "High", "Story", "local|prod3", "Taylor Jackson", "reports,automation", now.AddDate(0, 0, 21).Format("2006-01-02"), stringPtr("KPI-701"), stringPtr("Executive dashboard")},
+		{"KPI-703", "KPI", "KPIs", "Custom KPI builder", "Let users define custom metrics", "In Progress", "High", "Story", "local|prod2", "Jamie Moore", "feature,customization", now.AddDate(0, 0, 28).Format("2006-01-02"), stringPtr("KPI-701"), stringPtr("Executive dashboard")},
+		{"KPI-704", "KPI", "KPIs", "Fix YoY calculation", "Year-over-year showing wrong percentages", "To Do", "High", "Bug", "local|prod3", "Taylor Jackson", "bug,calculations", now.AddDate(0, 0, 2).Format("2006-01-02"), stringPtr("KPI-701"), stringPtr("Executive dashboard")},
+		{"KPI-705", "KPI", "KPIs", "Add drill-down capability", "Click on KPI to see breakdown", "To Do", "Medium", "Story", "local|prod2", "Jamie Moore", "feature,ux", now.AddDate(0, 0, 35).Format("2006-01-02"), stringPtr("KPI-701"), stringPtr("Executive dashboard")},
 	}
 
 	for _, i := range issues {
 		_, err := s.db.ExecContext(ctx, `
-			INSERT INTO mock_jira_issues (issue_key, project_key, project_name, summary, description, status, priority, issue_type, assignee_account_id, assignee_name, labels, due_date, created_at, updated_at)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-		`, i.issueKey, i.projectKey, i.projectName, i.summary, i.description, i.status, i.priority, i.issueType, i.assigneeAccountID, i.assigneeName, i.labels, i.dueDate, nowStr, nowStr)
+			INSERT INTO mock_jira_issues (issue_key, project_key, project_name, summary, description, status, priority, issue_type, assignee_account_id, assignee_name, labels, due_date, epic_key, epic_summary, created_at, updated_at)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		`, i.issueKey, i.projectKey, i.projectName, i.summary, i.description, i.status, i.priority, i.issueType, i.assigneeAccountID, i.assigneeName, i.labels, i.dueDate, i.epicKey, i.epicSummary, nowStr, nowStr)
 		if err != nil {
 			return err
 		}

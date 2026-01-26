@@ -15,7 +15,7 @@ type TimeOffRequestListProps = {
   cancellingId?: number | null;
   filterStatus?: TimeOffStatus | null;
   onFilterChange?: (status: TimeOffStatus | null) => void;
-}
+};
 
 export default function TimeOffRequestList({
   requests,

@@ -122,7 +122,7 @@ export const DELETE_EMPLOYEE = gql`
 type GraphQLSquad = {
   id: string;
   name: string;
-}
+};
 
 type GraphQLEmployee = {
   id: string;
@@ -142,7 +142,7 @@ type GraphQLEmployee = {
   updated_at: string;
   supervisor?: GraphQLEmployee | null;
   direct_reports?: GraphQLEmployee[] | null;
-}
+};
 
 const toUser = (employee: GraphQLEmployee): User => {
   return {
@@ -204,7 +204,7 @@ export type CreateEmployeeInput = {
   supervisor_id?: string;
   squad_ids?: number[];
   date_started?: string;
-}
+};
 
 export const createEmployeeGraphQL = async (
   input: CreateEmployeeInput,
@@ -245,7 +245,7 @@ export type UpdateEmployeeInput = {
   department?: string;
   avatar_url?: string;
   supervisor_id?: string;
-}
+};
 
 export const updateEmployeeGraphQL = async (
   id: number,

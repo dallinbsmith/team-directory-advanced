@@ -22,7 +22,7 @@ type ManageSquadsModalProps = {
   isOpen: boolean;
   onClose: () => void;
   onSquadsChanged: () => void;
-}
+};
 
 export default function ManageSquadsModal({
   isOpen,

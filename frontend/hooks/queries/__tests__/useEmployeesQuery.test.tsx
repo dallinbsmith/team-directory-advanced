@@ -5,15 +5,15 @@
 
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useUser } from "@auth0/nextjs-auth0/client";
 import React, { ReactNode } from "react";
 import { useEmployeesQuery, useEmployeeQuery } from "../useEmployeesQuery";
 import * as api from "@/lib/api";
+import * as authHook from "@/hooks/useAuth";
 import { User } from "@/lib/types/user";
 import { queryKeys } from "@/lib/query-keys";
 
-jest.mock("@auth0/nextjs-auth0/client");
-const mockUseUser = useUser as jest.MockedFunction<typeof useUser>;
+jest.mock("@/hooks/useAuth");
+const mockUseAuth = authHook.useAuth as jest.MockedFunction<typeof authHook.useAuth>;
 
 jest.mock("@/lib/api", () => ({
   getEmployees: jest.fn(),
@@ -79,11 +79,11 @@ describe("useEmployeesQuery", () => {
     queryClient = createTestQueryClient();
 
     // Default: authenticated user
-    mockUseUser.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: { sub: "auth0|123", email: "test@example.com" },
+      isAuthenticated: true,
       isLoading: false,
-      error: undefined,
-      checkSession: jest.fn(),
+      error: null,
     });
   });
 
@@ -93,11 +93,11 @@ describe("useEmployeesQuery", () => {
 
   describe("initial state and loading", () => {
     it("returns loading true while auth is loading", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: true,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       const { result } = renderHook(() => useEmployeesQuery(), {
@@ -130,11 +130,11 @@ describe("useEmployeesQuery", () => {
     });
 
     it("does not fetch when user is not authenticated", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: false,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       renderHook(() => useEmployeesQuery(), {
@@ -188,11 +188,11 @@ describe("useEmployeesQuery", () => {
     });
 
     it("returns empty array when unauthenticated", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: false,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       const { result } = renderHook(() => useEmployeesQuery(), {
@@ -281,11 +281,11 @@ describe("useEmployeesQuery", () => {
     });
 
     it("respects enabled: true even when not authenticated", async () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: false,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
       mockGetEmployees.mockResolvedValue(mockEmployees);
 
@@ -360,11 +360,11 @@ describe("useEmployeesQuery", () => {
 
   describe("combined loading state", () => {
     it("isLoading is true when auth is loading", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: true,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       const { result } = renderHook(() => useEmployeesQuery(), {
@@ -437,11 +437,11 @@ describe("useEmployeeQuery", () => {
     queryClient = createTestQueryClient();
 
     // Default: authenticated user
-    mockUseUser.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: { sub: "auth0|123", email: "test@example.com" },
+      isAuthenticated: true,
       isLoading: false,
-      error: undefined,
-      checkSession: jest.fn(),
+      error: null,
     });
   });
 
@@ -451,11 +451,11 @@ describe("useEmployeeQuery", () => {
 
   describe("initial state and loading", () => {
     it("returns loading true while auth is loading", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: true,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       const { result } = renderHook(() => useEmployeeQuery({ id: 42 }), {
@@ -488,11 +488,11 @@ describe("useEmployeeQuery", () => {
     });
 
     it("does not fetch when user is not authenticated", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: false,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       renderHook(() => useEmployeeQuery({ id: 42 }), {
@@ -533,11 +533,11 @@ describe("useEmployeeQuery", () => {
     });
 
     it("returns null for employee when no data", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: false,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       const { result } = renderHook(() => useEmployeeQuery({ id: 42 }), {
@@ -703,11 +703,11 @@ describe("useEmployeeQuery", () => {
 
   describe("combined loading state", () => {
     it("isLoading is true when auth is loading", () => {
-      mockUseUser.mockReturnValue({
-        user: undefined,
+      mockUseAuth.mockReturnValue({
+        user: null,
+        isAuthenticated: false,
         isLoading: true,
-        error: undefined,
-        checkSession: jest.fn(),
+        error: null,
       });
 
       const { result } = renderHook(() => useEmployeeQuery({ id: 42 }), {

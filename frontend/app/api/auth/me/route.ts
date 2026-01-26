@@ -8,14 +8,16 @@ export type AuthUser = {
   picture?: string | null;
   nickname?: string;
   email_verified?: boolean;
-}
+};
 
 export type AuthSession = {
   user: AuthUser | null;
   isAuthenticated: boolean;
-}
+};
 
-export const GET = async (request: NextRequest): Promise<NextResponse<AuthSession>> => {
+export const GET = async (
+  request: NextRequest,
+): Promise<NextResponse<AuthSession>> => {
   try {
     const session = await auth0.getSession(request);
 

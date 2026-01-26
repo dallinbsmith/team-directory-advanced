@@ -46,7 +46,12 @@ export { ToastProvider, useToast } from "./Toast";
 export type { ToastVariant } from "./Toast";
 
 export { default as Avatar } from "./Avatar";
-export type { AvatarSize, AvatarSource, AvatarUrls, AvatarProps } from "./Avatar";
+export type {
+  AvatarSize,
+  AvatarSource,
+  AvatarUrls,
+  AvatarProps,
+} from "./Avatar";
 
 export { default as Pagination } from "./Pagination";
 export type { PaginationProps } from "./Pagination";

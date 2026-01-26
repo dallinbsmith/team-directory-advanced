@@ -1,4 +1,4 @@
-import { cn } from "../utils";
+import { cn } from "../styles";
 
 describe("cn utility", () => {
   it("merges class names", () => {
@@ -28,7 +28,9 @@ describe("cn utility", () => {
   });
 
   it("handles multiple conflicting classes", () => {
-    expect(cn("p-4 m-2 bg-blue-500", "p-2 bg-red-500")).toBe("m-2 p-2 bg-red-500");
+    expect(cn("p-4 m-2 bg-blue-500", "p-2 bg-red-500")).toBe(
+      "m-2 p-2 bg-red-500",
+    );
   });
 
   it("handles array of classes", () => {

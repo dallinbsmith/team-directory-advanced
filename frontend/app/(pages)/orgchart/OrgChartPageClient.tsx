@@ -43,6 +43,7 @@ import {
   PanelRightOpen,
   PanelRightClose,
 } from "lucide-react";
+import { pageTitle, pageSubtitle, alertInfo, emptyState } from "@/lib/styles";
 
 type OrgChartPageClientProps = {
   initialOrgTrees: OrgTreeNode[];
@@ -50,7 +51,7 @@ type OrgChartPageClientProps = {
   initialSquads: Squad[];
   initialDepartments: string[];
   canEdit: boolean;
-}
+};
 
 export const OrgChartPageClient = ({
   initialOrgTrees,
@@ -333,10 +334,8 @@ export const OrgChartPageClient = ({
         <div className="mb-4 sm:mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
-              <h1 className="text-2xl font-bold text-theme-text">
-                Organization Chart
-              </h1>
-              <p className="text-theme-text-muted mt-1">
+              <h1 className={pageTitle}>Organization Chart</h1>
+              <p className={pageSubtitle}>
                 {!canEdit
                   ? "View the organization structure."
                   : isDraftMode
@@ -365,7 +364,7 @@ export const OrgChartPageClient = ({
           </div>
         </div>
         {!isDraftMode && orgTrees.length > 0 && (
-          <div className="my-4 p-3 bg-blue-900/30 border border-blue-500/30 text-sm text-blue-300 rounded flex items-center gap-2">
+          <div className={`my-4 ${alertInfo}`}>
             <Eye className="w-4 h-4 flex-shrink-0" />
             <span>
               {canEdit ? (
@@ -428,11 +427,9 @@ export const OrgChartPageClient = ({
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12">
+              <div className={emptyState}>
                 <UserCircle className="w-16 h-16 text-theme-text-subtle mx-auto mb-4" />
-                <p className="text-theme-text-muted">
-                  No organization data available
-                </p>
+                <p>No organization data available</p>
               </div>
             )}
           </div>

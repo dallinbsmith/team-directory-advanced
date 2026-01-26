@@ -13,7 +13,7 @@ import {
   Pencil,
 } from "lucide-react";
 import { badgeRounded, cardBase } from "@/lib/styles";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/styles";
 
 export const applyDraftChangesToTree = (
   trees: OrgTreeNode[],
@@ -70,8 +70,9 @@ export const applyDraftChangesToTree = (
     }
 
     if (change.new_department !== undefined) {
-      (node.user as unknown as { originalDepartment: string }).originalDepartment =
-        node.user.department || "";
+      (
+        node.user as unknown as { originalDepartment: string }
+      ).originalDepartment = node.user.department || "";
       node.user.department = change.new_department;
     }
 

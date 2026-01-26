@@ -2,7 +2,7 @@ export type DepartmentColors = {
   bg: string;
   text: string;
   border: string;
-}
+};
 
 export const DEPARTMENT_COLORS: Record<string, DepartmentColors> = {
   Engineering: {

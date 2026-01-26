@@ -1,3 +1,8 @@
+import { type ClassValue, clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
+
 const inputBase =
   "w-full px-3 py-2 border border-theme-border bg-theme-elevated text-theme-text";
 
@@ -78,3 +83,26 @@ export const widgetHeader =
   "px-6 py-4 border-b border-theme-border flex items-center justify-between";
 export const widgetFooter =
   "px-6 py-3 bg-theme-elevated border-t border-theme-border mt-auto";
+
+export const pageHeader =
+  "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8";
+export const pageTitle = "text-2xl font-bold text-theme-text";
+export const pageSubtitle = "text-theme-text-muted mt-1";
+
+export const sectionContainer = `${cardBase} p-4 sm:p-6`;
+export const sectionHeader =
+  "px-6 py-4 border-b border-theme-border flex items-center justify-between";
+
+export const iconBox =
+  "w-10 h-10 bg-theme-elevated flex items-center justify-center flex-shrink-0";
+export const iconBoxLg =
+  "w-12 h-12 bg-theme-elevated flex items-center justify-center flex-shrink-0";
+
+const alertBase = "p-4 flex items-start gap-3 text-sm";
+export const alertInfo = `${alertBase} bg-blue-900/30 border border-blue-500/30 text-blue-300`;
+export const alertWarning = `${alertBase} bg-yellow-900/30 border border-yellow-500/30 text-yellow-300`;
+export const alertSuccess = `${alertBase} bg-green-900/30 border border-green-500/30 text-green-300`;
+export const alertError = `${alertBase} bg-red-900/30 border border-red-500/30 text-red-400`;
+
+export const emptyState = "text-center py-12 text-theme-text-muted";
+export const emptyStateCompact = "text-center py-8 text-theme-text-muted";

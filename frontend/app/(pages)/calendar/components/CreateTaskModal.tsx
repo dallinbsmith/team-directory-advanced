@@ -12,7 +12,7 @@ type CreateTaskModalProps = {
   isOpen: boolean;
   onClose: () => void;
   onCreated: () => void;
-}
+};
 
 export default function CreateTaskModal({
   isOpen,

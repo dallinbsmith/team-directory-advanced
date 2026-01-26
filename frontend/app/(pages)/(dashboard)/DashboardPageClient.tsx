@@ -16,6 +16,12 @@ import { CreateEmployeeModal, ErrorAlert } from "@/components";
 import StatsCards from "./dashboard-stats/StatsCards";
 import SquadBreakdown from "./dashboard-stats/SquadBreakdown";
 import { UserPlus } from "lucide-react";
+import {
+  pageTitle,
+  pageSubtitle,
+  buttonPrimary,
+  sectionContainer,
+} from "@/lib/styles";
 import { ModalType, ModalState, DashboardPageClientProps } from "./types";
 
 const JiraTasks = lazy(() => import("@/features/jira/components/JiraTasks"));
@@ -37,12 +43,22 @@ export const DashboardPageClient = ({
   initialDepartments = [],
 }: DashboardPageClientProps = {}) => {
   const { currentUser, error: userError } = useCurrentUser();
-  const { employees: providerEmployees, squads: providerSquads, departments: providerDepts, addSquad, refetchEmployees } = useOrganization();
+  const {
+    employees: providerEmployees,
+    squads: providerSquads,
+    departments: providerDepts,
+    addSquad,
+    refetchEmployees,
+  } = useOrganization();
 
   const user = currentUser ?? initialCurrentUser;
-  const employees = providerEmployees?.length ? providerEmployees : initialEmployees;
+  const employees = providerEmployees?.length
+    ? providerEmployees
+    : initialEmployees;
   const squads = providerSquads?.length ? providerSquads : initialSquads;
-  const departments = providerDepts?.length ? providerDepts : initialDepartments;
+  const departments = providerDepts?.length
+    ? providerDepts
+    : initialDepartments;
   const canManage = user?.role === "supervisor" || user?.role === "admin";
 
   const [modal, setModal] = useState<ModalState>({ type: null });
@@ -67,10 +83,13 @@ export const DashboardPageClient = ({
     return (
       <div className="mb-6">
         <ErrorAlert title={isDev ? "Development Error" : undefined}>
-          {isDev ? userError : "Unable to load your profile. Please try again later."}
+          {isDev
+            ? userError
+            : "Unable to load your profile. Please try again later."}
           {isDev && (
             <p className="text-sm mt-1">
-              Make sure your Go backend is running on port 8080 and the database is started.
+              Make sure your Go backend is running on port 8080 and the database
+              is started.
             </p>
           )}
         </ErrorAlert>
@@ -78,24 +97,30 @@ export const DashboardPageClient = ({
     );
   }
 
-  const dashboardTitle = user?.role === "admin" ? "Admin Dashboard" : canManage ? "Team Dashboard" : "My Dashboard";
-  const dashboardSubtitle = user?.role === "admin"
-    ? "Manage all users and settings"
-    : canManage
-      ? "Manage and view your team members"
-      : "View your profile and information";
+  const dashboardTitle =
+    user?.role === "admin"
+      ? "Admin Dashboard"
+      : canManage
+        ? "Team Dashboard"
+        : "My Dashboard";
+  const dashboardSubtitle =
+    user?.role === "admin"
+      ? "Manage all users and settings"
+      : canManage
+        ? "Manage and view your team members"
+        : "View your profile and information";
 
   return (
     <>
       <div className="flex justify-between items-start mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-theme-text">{dashboardTitle}</h1>
-          <p className="text-theme-text-muted mt-1">{dashboardSubtitle}</p>
+          <h1 className={pageTitle}>{dashboardTitle}</h1>
+          <p className={pageSubtitle}>{dashboardSubtitle}</p>
         </div>
         {canManage && (
           <button
             onClick={() => openModal("createEmployee")}
-            className="inline-flex items-center px-4 py-2 bg-primary-600 text-white hover:bg-primary-700 transition-colors"
+            className={`${buttonPrimary} inline-flex items-center`}
           >
             <UserPlus className="w-5 h-5 mr-2" />
             Add Employee
@@ -104,7 +129,7 @@ export const DashboardPageClient = ({
       </div>
 
       <div className="grid gap-6 mb-6">
-        <div className="bg-theme-surface border border-theme-border p-4 sm:p-6">
+        <div className={sectionContainer}>
           <h2 className="text-lg font-semibold text-theme-text mb-4 sm:mb-6">
             {canManage ? "Direct Reports" : "My Profile"}
           </h2>
@@ -112,23 +137,15 @@ export const DashboardPageClient = ({
         </div>
       </div>
 
-      {canManage ? (
-        <div className="grid gap-4 mb-6 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
-          <SquadBreakdown employees={employees} />
-          <StatsCards employees={employees} />
-          <div className="md:col-span-2 xl:col-span-1 h-full">
-            <Suspense fallback={<TimeOffWidgetSkeleton />}>
-              <TimeOffWidget />
-            </Suspense>
-          </div>
-        </div>
-      ) : (
-        <div className="grid gap-6 mb-6">
+      <div className="grid gap-4 mb-6 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
+        <SquadBreakdown employees={employees} />
+        <StatsCards employees={employees} />
+        <div className="md:col-span-2 xl:col-span-1 h-full">
           <Suspense fallback={<TimeOffWidgetSkeleton />}>
-            <TimeOffWidget />
+            <TimeOffWidget onViewTimeOff={(id) => openModal("viewTimeOff", id)} />
           </Suspense>
         </div>
-      )}
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-6">
         <Suspense fallback={<JiraTasksSkeleton compact />}>
@@ -141,7 +158,9 @@ export const DashboardPageClient = ({
             onCreateEvent={() => openModal("event")}
             onCreateMeeting={() => openModal("meeting")}
             onRequestTimeOff={() => openModal("timeOff")}
-            onCreateTimeOffForEmployee={canManage ? () => openModal("timeOffForEmployee") : undefined}
+            onCreateTimeOffForEmployee={
+              canManage ? () => openModal("timeOffForEmployee") : undefined
+            }
             onViewTask={(id) => openModal("viewTask", id)}
             onViewMeeting={(id) => openModal("viewMeeting", id)}
             onViewTimeOff={(id) => openModal("viewTimeOff", id)}
@@ -157,20 +176,55 @@ export const DashboardPageClient = ({
         departments={departments}
         onAddSquad={addSquad}
       />
-      <CreateTaskModal isOpen={modal.type === "task"} onClose={() => setModal({ type: null })} onCreated={closeModal} />
-      <CreateMeetingModal isOpen={modal.type === "meeting"} onClose={() => setModal({ type: null })} onCreated={closeModal} />
-      <CreateEventModal isOpen={modal.type === "event"} onClose={() => setModal({ type: null })} onCreated={closeModal} />
-      <RequestTimeOffModal isOpen={modal.type === "timeOff"} onClose={() => setModal({ type: null })} onCreated={closeModal} />
-      <CreateTimeOffForEmployeeModal isOpen={modal.type === "timeOffForEmployee"} onClose={() => setModal({ type: null })} onCreated={closeModal} />
+      <CreateTaskModal
+        isOpen={modal.type === "task"}
+        onClose={() => setModal({ type: null })}
+        onCreated={closeModal}
+      />
+      <CreateMeetingModal
+        isOpen={modal.type === "meeting"}
+        onClose={() => setModal({ type: null })}
+        onCreated={closeModal}
+      />
+      <CreateEventModal
+        isOpen={modal.type === "event"}
+        onClose={() => setModal({ type: null })}
+        onCreated={closeModal}
+      />
+      <RequestTimeOffModal
+        isOpen={modal.type === "timeOff"}
+        onClose={() => setModal({ type: null })}
+        onCreated={closeModal}
+      />
+      <CreateTimeOffForEmployeeModal
+        isOpen={modal.type === "timeOffForEmployee"}
+        onClose={() => setModal({ type: null })}
+        onCreated={closeModal}
+      />
 
       {modal.viewId && modal.type === "viewTask" && (
-        <ViewTaskModal isOpen onClose={closeModal} taskId={modal.viewId} onUpdated={closeModal} />
+        <ViewTaskModal
+          isOpen
+          onClose={closeModal}
+          taskId={modal.viewId}
+          onUpdated={closeModal}
+        />
       )}
       {modal.viewId && modal.type === "viewMeeting" && (
-        <ViewMeetingModal isOpen onClose={closeModal} meetingId={modal.viewId} onUpdated={closeModal} />
+        <ViewMeetingModal
+          isOpen
+          onClose={closeModal}
+          meetingId={modal.viewId}
+          onUpdated={closeModal}
+        />
       )}
       {modal.viewId && modal.type === "viewTimeOff" && (
-        <ViewTimeOffModal isOpen onClose={closeModal} timeOffId={modal.viewId} onUpdated={closeModal} />
+        <ViewTimeOffModal
+          isOpen
+          onClose={closeModal}
+          timeOffId={modal.viewId}
+          onUpdated={closeModal}
+        />
       )}
     </>
   );

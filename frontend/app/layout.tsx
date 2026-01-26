@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AppProviders } from "@/providers/AppProviders";
+import { AppShell } from "@/components/AppShell";
 import { manrope } from "@/lib/fonts";
 import "@/app/globals.css";
 
@@ -16,7 +17,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={manrope.variable}>
       <body className="font-sans antialiased font-light">
-        <AppProviders>{children}</AppProviders>
+        <AppProviders>
+          <AppShell>{children}</AppShell>
+        </AppProviders>
       </body>
     </html>
   );

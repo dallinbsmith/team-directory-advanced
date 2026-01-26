@@ -206,10 +206,18 @@ func (a *App) initServices() error {
 		}
 	}
 
-	a.avatarService = services.NewAvatarService(store)
+	// Fall back to local storage if S3 is not configured or failed
 	if store == nil {
-		a.Logger.Info("Using local file storage for uploads")
+		localStore, err := storage.NewLocalStorage("uploads", "/uploads")
+		if err != nil {
+			a.Logger.Warn("Failed to initialize local storage", "error", err)
+		} else {
+			store = localStore
+			a.Logger.Info("Using local file storage for uploads")
+		}
 	}
+
+	a.avatarService = services.NewAvatarService(store)
 
 	// Initialize Jira OAuth service (optional)
 	if a.Config.IsJiraOAuthEnabled() {
@@ -303,7 +311,7 @@ func (a *App) initHandlers() error {
 	a.jiraHandlers = handlers.NewJiraHandlersWithConfig(a.userRepo, a.orgJiraRepo, a.timeOffRepo, a.jiraOAuthService, a.oauthStateStore, a.Config.FrontendURL, a.Config.JiraMaxUsersPagination, 0, a.Logger, a.jiraFactory)
 	a.orgChartHandlers = handlers.NewOrgChartHandlers(a.orgChartRepo, a.userRepo)
 	a.timeOffHandlers = handlers.NewTimeOffHandlers(a.timeOffRepo, a.userRepo)
-	a.calendarHandlers = handlers.NewCalendarHandlers(a.calendarBFFService, a.taskRepo, a.meetingRepo)
+	a.calendarHandlers = handlers.NewCalendarHandlersWithUserRepo(a.calendarBFFService, a.taskRepo, a.meetingRepo, a.userRepo)
 	return nil
 }
 
@@ -323,16 +331,24 @@ func (a *App) initRouter() {
 	// - Stricter limits for sensitive endpoints (invitations, user creation, etc.)
 	// - Skip paths for health checks and metrics
 	// - Metrics callback for monitoring rate limit violations
+	// - Relaxed limits in local dev mode for better DX
 	rateLimiterCfg := middleware.RateLimiterConfig{
 		MaxVisitors:            a.Config.RateLimiterMaxVisitors,
 		CleanupIntervalMinutes: a.Config.RateLimiterCleanupIntervalMinutes,
 		VisitorTimeoutMinutes:  a.Config.RateLimiterVisitorTimeoutMinutes,
 	}
+
+	// Use relaxed rate limits in local dev mode
+	var endpointLimits []middleware.EndpointRateLimit
+	if !a.Config.IsLocalDev() {
+		endpointLimits = middleware.SensitiveEndpointLimits
+	}
+
 	rateLimiter := middleware.NewEndpointRateLimiter(
 		rate.Limit(a.Config.RateLimitRPS),
 		a.Config.RateLimitBurst,
 		rateLimiterCfg,
-		middleware.SensitiveEndpointLimits,
+		endpointLimits,
 		middleware.WithSkipPaths([]string{"/health", "/ready", "/live", "/metrics"}),
 		middleware.WithRateLimitedCallback(a.metrics.RecordRateLimited),
 	)

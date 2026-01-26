@@ -1,5 +1,8 @@
 import { startOfMonth, endOfMonth } from "date-fns";
-import { getCurrentUserServer, getCalendarEventsServer } from "@/lib/server-api";
+import {
+  getCurrentUserServer,
+  getCalendarEventsServer,
+} from "@/lib/server-api";
 import { CalendarPageClient } from "./CalendarPageClient";
 
 export default async function CalendarPage() {

@@ -25,7 +25,9 @@ export const revokeInvitation = async (id: number): Promise<void> => {
     method: "DELETE",
   });
   if (!response.ok) {
-    throw new Error(await extractErrorMessage(response, "Failed to revoke invitation"));
+    throw new Error(
+      await extractErrorMessage(response, "Failed to revoke invitation"),
+    );
   }
 };
 
@@ -35,13 +37,13 @@ export type ValidateInvitationResponse = {
   role: string;
   expires_at: string;
   status: string;
-}
+};
 
 export type AcceptInvitationRequest = {
   auth0_id: string;
   first_name: string;
   last_name: string;
-}
+};
 
 export const validateInvitation = async (
   token: string,

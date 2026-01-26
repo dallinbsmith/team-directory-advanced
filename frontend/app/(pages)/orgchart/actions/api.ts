@@ -58,7 +58,9 @@ export const deleteOrgChartDraft = async (id: number): Promise<void> => {
     method: "DELETE",
   });
   if (!response.ok) {
-    throw new Error(await extractErrorMessage(response, "Failed to delete org chart draft"));
+    throw new Error(
+      await extractErrorMessage(response, "Failed to delete org chart draft"),
+    );
   }
 };
 
@@ -84,7 +86,9 @@ export const removeDraftChange = async (
     },
   );
   if (!response.ok) {
-    throw new Error(await extractErrorMessage(response, "Failed to remove draft change"));
+    throw new Error(
+      await extractErrorMessage(response, "Failed to remove draft change"),
+    );
   }
 };
 
@@ -93,7 +97,9 @@ export const publishDraft = async (draftId: number): Promise<void> => {
     method: "POST",
   });
   if (!response.ok) {
-    throw new Error(await extractErrorMessage(response, "Failed to publish draft"));
+    throw new Error(
+      await extractErrorMessage(response, "Failed to publish draft"),
+    );
   }
 };
 
@@ -121,7 +127,9 @@ export const createSquad = async (name: string): Promise<Squad> => {
 export const deleteSquad = async (id: number): Promise<void> => {
   const response = await fetchWithProxy(`/squads/${id}`, { method: "DELETE" });
   if (!response.ok) {
-    throw new Error(await extractErrorMessage(response, "Failed to delete squad"));
+    throw new Error(
+      await extractErrorMessage(response, "Failed to delete squad"),
+    );
   }
 };
 
@@ -138,6 +146,8 @@ export const deleteDepartment = async (name: string): Promise<void> => {
     },
   );
   if (!response.ok) {
-    throw new Error(await extractErrorMessage(response, "Failed to delete department"));
+    throw new Error(
+      await extractErrorMessage(response, "Failed to delete department"),
+    );
   }
 };

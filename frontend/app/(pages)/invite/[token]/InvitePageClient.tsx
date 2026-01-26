@@ -45,7 +45,8 @@ export const InvitePageClient = () => {
   const { user: authUser, isAuthenticated, isLoading: authLoading } = useAuth();
 
   const [step, setStep] = useState<InviteStep>("loading");
-  const [invitation, setInvitation] = useState<ValidateInvitationResponse | null>(null);
+  const [invitation, setInvitation] =
+    useState<ValidateInvitationResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -78,7 +79,9 @@ export const InvitePageClient = () => {
 
     if (authUser.email === invitation?.email) {
       setStep("authenticated");
-      const { firstName: first, lastName: last } = parseNameFromAuth(authUser.name);
+      const { firstName: first, lastName: last } = parseNameFromAuth(
+        authUser.name,
+      );
       setFirstName(first);
       setLastName(last);
     } else {

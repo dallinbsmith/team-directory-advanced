@@ -496,32 +496,42 @@ func (r *OrgChartRepository) buildTreeFromUsers(users []models.User) *models.Org
 		return nil
 	}
 
-	// Create a map of user ID -> tree node pointer for O(1) lookup
-	nodeMap := make(map[int64]*models.OrgTreeNode)
-
-	// First pass: create all nodes
+	// Create a map of user ID -> user for O(1) lookup
+	userMap := make(map[int64]models.User)
 	for i := range users {
-		nodeMap[users[i].ID] = &models.OrgTreeNode{
-			User:     users[i],
-			Children: []models.OrgTreeNode{},
-		}
+		userMap[users[i].ID] = users[i]
 	}
 
 	// The first user is the root (based on CTE ordering)
-	root := nodeMap[users[0].ID]
+	rootID := users[0].ID
 
-	// Second pass: build parent-child relationships
+	// Build parent-child ID relationships
+	childrenMap := make(map[int64][]int64)
 	for i := range users {
 		if users[i].SupervisorID != nil {
 			parentID := *users[i].SupervisorID
-			if parent, exists := nodeMap[parentID]; exists {
-				child := nodeMap[users[i].ID]
-				parent.Children = append(parent.Children, *child)
+			if _, exists := userMap[parentID]; exists {
+				childrenMap[parentID] = append(childrenMap[parentID], users[i].ID)
 			}
 		}
 	}
 
-	return root
+	// Recursively build tree from root
+	var buildTree func(nodeID int64) models.OrgTreeNode
+	buildTree = func(nodeID int64) models.OrgTreeNode {
+		user := userMap[nodeID]
+		result := models.OrgTreeNode{
+			User:     user,
+			Children: []models.OrgTreeNode{},
+		}
+		for _, childID := range childrenMap[nodeID] {
+			result.Children = append(result.Children, buildTree(childID))
+		}
+		return result
+	}
+
+	tree := buildTree(rootID)
+	return &tree
 }
 
 // buildTreesFromUsers builds multiple trees from a flat list of all users
@@ -546,28 +556,43 @@ func (r *OrgChartRepository) buildTreesFromUsers(users []models.User) []models.O
 	// Track root nodes (users with no supervisor)
 	var roots []*models.OrgTreeNode
 
-	// Second pass: build parent-child relationships and identify roots
+	// Track parent-child relationships using IDs (not copies)
+	childrenMap := make(map[int64][]int64)
+
+	// Second pass: identify roots and build parent-child ID relationships
 	for i := range users {
-		node := nodeMap[users[i].ID]
 		if users[i].SupervisorID == nil {
 			// This is a root node
-			roots = append(roots, node)
+			roots = append(roots, nodeMap[users[i].ID])
 		} else {
-			// Attach to parent
 			parentID := *users[i].SupervisorID
-			if parent, exists := nodeMap[parentID]; exists {
-				parent.Children = append(parent.Children, *node)
+			if _, exists := nodeMap[parentID]; exists {
+				childrenMap[parentID] = append(childrenMap[parentID], users[i].ID)
 			} else {
 				// Parent not found (orphan) - treat as root
-				roots = append(roots, node)
+				roots = append(roots, nodeMap[users[i].ID])
 			}
 		}
 	}
 
-	// Convert to value slice for return
+	// Third pass: recursively build trees from roots
+	var buildTree func(nodeID int64) models.OrgTreeNode
+	buildTree = func(nodeID int64) models.OrgTreeNode {
+		node := nodeMap[nodeID]
+		result := models.OrgTreeNode{
+			User:     node.User,
+			Children: []models.OrgTreeNode{},
+		}
+		for _, childID := range childrenMap[nodeID] {
+			result.Children = append(result.Children, buildTree(childID))
+		}
+		return result
+	}
+
+	// Build all trees from roots
 	trees := make([]models.OrgTreeNode, len(roots))
 	for i, root := range roots {
-		trees[i] = *root
+		trees[i] = buildTree(root.User.ID)
 	}
 
 	return trees
