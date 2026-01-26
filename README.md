@@ -1,66 +1,65 @@
-
-What: 
-A management dashboard for employees and supervisors alike. 
+What:
+A management dashboard for employees and supervisors alike.
 
 Highlights:
-  Frontend — Next.js 15 on Vercel                                                  
-  - App router with Auth0 authentication via middleware                           
-  - Server-side proxy routes (/api/proxy/*) inject access tokens before forwarding to the backend — keeps tokens out of client JavaScript                             
-  - React Query for data fetching, context providers for user/org state                                                                                                   
+Frontend — Next.js 15 on Vercel
 
-  Backend — Go API on AWS ECS Fargate                                              
-  - RESTful API plus a GraphQL endpoint                                            
-  - PostgreSQL on RDS with golang-migrate for schema management                    
-  - JWT validation against Auth0                                                   
-  - Sits behind an ALB with CloudFront for SSL termination on a custom domain                                                                                              
+- App router with Auth0 authentication via middleware
+- Server-side proxy routes (/api/proxy/\*) inject access tokens before forwarding to the backend — keeps tokens out of client JavaScript
+- React Query for data fetching, context providers for user/org state
 
-  Infrastructure                                                                   
-  - ECR for container images                                                       
-  - S3 for avatar storage                                                         
-  - Vercel handles frontend CDN/deploys via git push
-  - Cloudfront SSL/HTTPS termination in front of the HTTP-only ALB                                                                                                           
+Backend — Go API on AWS ECS Fargate
 
-  Core Features                                                                    
-  - Employee/team management with org chart                                       
-  - Calendar (tasks, meetings, time-off requests)                                  
-  - Jira integration for ticket sync                                               
-  - Invitation-based onboarding flow  
+- RESTful API plus a GraphQL endpoint
+  Two backend paths for development purposes:
+  PostgresQL Database: - PostgreSQL on RDS with golang-migrate for schema management - JWT validation against Auth0 - Sits behind an ALB with CloudFront for SSL termination on a custom domain
+  SQLite Database - A SQLite database with seed data for easy development
+
+Infrastructure
+
+- ECR for container images
+- S3 for avatar storage
+- Vercel handles frontend CDN/deploys via git push
+- Cloudfront SSL/HTTPS termination in front of the HTTP-only ALB
+
+Core Features
+
+- Employee/team management with org chart
+- Calendar (tasks, meetings, time-off requests)
+- Jira integration for ticket sync
+- Invitation-based onboarding flow
 
 Why:
-After finding out the task, I figured I'd use the time as an opportunity to build a tool I'd use based on past pain points. 
+After finding out the task, I figured I'd use the time as an opportunity to build a tool I'd use based on past pain points.
 
-  Two major things that would help me:
-  - At my last stop, I was incredibly accurate roadmapping. However, I would be off when there would be employees that would take large blocks of time off that didn't get recorded somewhere. 
-  - Org charts seemed to live in Figma files that changed constantly and drafts were only visible to a couple supervisors.
+Two major things that would help me:
+
+- At my last stop, I was incredibly accurate roadmapping. However, I would be off when there would be employees that would take large blocks of time off that didn't get recorded somewhere.
+- Org charts seemed to live in Figma files that changed constantly and drafts were only visible to a couple supervisors.
 
 AI usage:
-If you look at the Github lines committed (312,586++ 216,953--) you're probably wondering how I got all that code committed in a weeks time. Simply put, I'm a strong believer that modern Developers need to have a healthy workflow with AI. So what that means in practice, developers should not be writing all code by hand, they also should definitely not just accept everything spit out point blank. I have an AI approach that takes basic storming and norming patterns and develop closely with multiple models. Generally I have a personally coding or verfication step followed by 2 AI steps (implementation step then best practices filter).  
-
-  Guardrails:
-  - Claude user rules
-  - Claude.md repo rules
-  - Verifying against multiple models
-
-  What this looks like in Practice:
-  Architecting personally => rough AI Architecting => Basic technology implementation => Check implemenation against AI => Architecting best practices prompts => Rough component hand coding => Check implemenation against AI => Follow up for common best practices. New feature rough coding, ...repeat.
-
-  Admittedly, the backend I relied heavily on AI. More on that below in lessons.
-
-Some developers might frown on that pattern because there is a lot of back and forth with AI in my development and in some circles can be scoffed at as Vibecoding. However, I take patterns and code quality very seriously as well as the flow of data to keep the codebase clean and keep everything from spiraling out into spaghetti code.
+If you look at the Github lines committed (312,586++ 216,953--) you're probably wondering how I got all that code committed in a weeks time. Simply put, I'm a strong believer that modern Developers need to have a healthy workflow with AI. I think a healthy workflow is a balance between coding by hand, getting improvements via prompts and keeping a close eye on pattern implementation.
 
 Difficulties:
-- Wiring up all the different integrations was wildly time consuming (S3, ECS, Vercel, Cloudfront, Jira, Auth0) and it's incredibly time consuming to get all env vars wired up properly, and data flowing properly. 
+
+- Wiring up all the different integrations was wildly time consuming (S3, ECS, Vercel, Cloudfront, Jira, Auth0) and it's incredibly time consuming to get all env vars wired up properly, and data flowing properly.
 - Stale data. Balancing Auth tokens, GraphQL, Server Side components, refresh, local storage was a thorn throughout the project. This was the most recurring bug during the build.
 - Jira complexities. While wiring up Jira was fun, Atlassian can be hyper tailored to each individual organization. Accommodating all those complexities became overwhelming.
 
 Lessons:
-- Stick with either REST or GraphQL and minimize overlap. GraphQL was implemented because I figured items like events/tasks could be used at larger levels and more granular levels. Looking back I should have just stuck with rest. Bouncing back and forth between postman and GraphQL playgroud slowed up the process.
-- I bit off a big bite to chew on this one which caused a litany of edge cases to accommodate. Going into it I was hopeful to do a lot of learning in Go because I know Tava is moving that direction and I figured this would be a good opportunity to start getting my feet wet and expanding my learning. But due to self inflicted scope explosion, I spent significantly less time in the backend than I had hoped.  
 
+- As always, be careful with being overly ambitious, because it can quickly bite you. Simplicity is always key. Feature stacking will always be exponential and not linear.
+
+Next pieces to implement:
+
+- SSO validation
+- Further Atlassian integration
+- Google Calendar/Outlook Calendar integration
 
 ## Tech Stack
 
 ### Backend
+
 - **Framework**: Go 1.24 with Chi router
 - **API**: REST + GraphQL (gqlgen)
 - **Database**: PostgreSQL 16
@@ -70,12 +69,13 @@ Lessons:
 - **Monitoring**: Prometheus metrics
 
 ### Frontend
+
 - **Framework**: Next.js 15 with App Router (SSR)
 - **State Management**: TanStack React Query
 - **Authentication**: Auth0 Next.js SDK
 - **Styling**: Tailwind CSS + custom theme system
 - **Icons**: Lucide React
-- **Testing**: Jest + React Testing Library (1500+ tests)
+- **Testing**: Jest + React Testing Library (1750+ tests)
 
 ## Prerequisites
 
@@ -115,6 +115,7 @@ brew services start postgresql@16
 ```
 
 To verify it's running:
+
 ```bash
 brew services list | grep postgresql
 ```
@@ -126,6 +127,7 @@ docker compose up -d
 ```
 
 To verify it's running:
+
 ```bash
 docker ps | grep postgres
 ```
@@ -135,10 +137,12 @@ docker ps | grep postgres
 You need to create both an **Application** and an **API** in Auth0.
 
 #### 3.1 Create an Auth0 Account
+
 1. Go to [Auth0 Dashboard](https://manage.auth0.com/)
 2. Sign up or log in
 
 #### 3.2 Create a New Application
+
 1. In the sidebar, go to **Applications** → **Applications**
 2. Click **+ Create Application**
 3. Enter a name (e.g., "Manager Dashboard")
@@ -146,23 +150,27 @@ You need to create both an **Application** and an **API** in Auth0.
 5. Click **Create**
 
 #### 3.3 Configure Application Settings
+
 In your new application's **Settings** tab, scroll down and set:
 
-| Setting | Value |
-|---------|-------|
+| Setting                   | Value                                     |
+| ------------------------- | ----------------------------------------- |
 | **Allowed Callback URLs** | `http://localhost:3000/api/auth/callback` |
-| **Allowed Logout URLs** | `http://localhost:3000` |
-| **Allowed Web Origins** | `http://localhost:3000` |
+| **Allowed Logout URLs**   | `http://localhost:3000`                   |
+| **Allowed Web Origins**   | `http://localhost:3000`                   |
 
 Click **Save Changes** at the bottom.
 
 #### 3.4 Copy Your Application Credentials
+
 From the **Settings** tab, copy these values (you'll need them later):
+
 - **Domain** (e.g., `your-tenant.us.auth0.com`)
 - **Client ID**
 - **Client Secret**
 
 #### 3.5 Create an API
+
 1. In the sidebar, go to **Applications** → **APIs**
 2. Click **+ Create API**
 3. Enter:
@@ -214,6 +222,7 @@ go run cmd/server/main.go
 ```
 
 You should see:
+
 ```
 2024/xx/xx xx:xx:xx Server starting on port 8080
 ```
@@ -230,6 +239,7 @@ cp .env.local.example .env.local
 ```
 
 Generate a secret for Auth0 session encryption:
+
 ```bash
 openssl rand -hex 32
 ```
@@ -264,6 +274,7 @@ npm run dev
 ```
 
 You should see:
+
 ```
 ▲ Next.js 15.x.x
 - Local:        http://localhost:3000
@@ -284,11 +295,11 @@ For quick local development without setting up PostgreSQL, Auth0, or any externa
 
 ### What's Different in Local Mode
 
-| Component | Production | Local Dev |
-|-----------|------------|-----------|
-| Database | PostgreSQL | SQLite |
-| Authentication | Auth0 JWT | Auto-login (mock) |
-| File Storage | AWS S3 | Local filesystem |
+| Component        | Production    | Local Dev         |
+| ---------------- | ------------- | ----------------- |
+| Database         | PostgreSQL    | SQLite            |
+| Authentication   | Auth0 JWT     | Auto-login (mock) |
+| File Storage     | AWS S3        | Local filesystem  |
 | Jira Integration | Real Jira API | Mock data from DB |
 
 ### Quick Start (Local)
@@ -299,6 +310,7 @@ npm run dev:local
 ```
 
 This will:
+
 1. Create the SQLite database if it doesn't exist
 2. Run migrations and seed demo data
 3. Start the backend on http://localhost:8080
@@ -308,10 +320,11 @@ This will:
 ### Demo Data
 
 The local environment comes pre-seeded with:
+
 - **20 users**: 1 admin, 5 supervisors, 14 employees
 - **3 departments**: Engineering, Product, Design
 - **10 squads/teams**: Distributed across departments
-- **13 Jira issues**: Across 4 mock projects (different statuses)
+- **13 Jira issues**: Across 4 mock projects with 5 epics (different statuses)
 - **8 time-off requests**: Approved, pending, and denied
 - **8 tasks** and **6 meetings**: On the calendar
 - **5 pending invitations**: For testing the invite flow
@@ -337,6 +350,7 @@ npm run frontend
 If you prefer to set environment variables manually instead of using the startup script:
 
 **Backend** (create `backend/.env` from `backend/.env.local.example`):
+
 ```bash
 LOCAL_DEV=true
 LOCAL_DEV_AUTH=true
@@ -347,6 +361,7 @@ S3_ENABLED=false
 ```
 
 **Frontend** (create `frontend/.env.local` from `frontend/.env.local.localdev`):
+
 ```bash
 NEXT_PUBLIC_LOCAL_DEV=true
 LOCAL_DEV=true
@@ -361,6 +376,7 @@ AUTH0_AUDIENCE=https://placeholder
 ```
 
 Then run each server manually:
+
 ```bash
 # Terminal 1 - Backend
 cd backend && go run cmd/server/main.go
@@ -386,6 +402,7 @@ npm run dev:docker
 ```
 
 This starts:
+
 - **PostgreSQL 16** on port 5432
 - **Backend** on port 8080 (with hot reload)
 - **Frontend** on port 3000 (with hot reload)
@@ -413,11 +430,11 @@ This starts:
 
 The backend provides multiple environment templates:
 
-| File | Purpose |
-|------|---------|
-| `backend/.env.example` | Comprehensive template with all options documented |
-| `backend/.env.local.example` | Minimal local development config |
-| `backend/.env.production.example` | Production deployment template |
+| File                              | Purpose                                            |
+| --------------------------------- | -------------------------------------------------- |
+| `backend/.env.example`            | Comprehensive template with all options documented |
+| `backend/.env.local.example`      | Minimal local development config                   |
+| `backend/.env.production.example` | Production deployment template                     |
 
 ### Configuration Validation
 
@@ -425,10 +442,10 @@ The backend validates critical configuration on startup in production mode. Miss
 
 ### Files Location
 
-| Data | Location |
-|------|----------|
-| SQLite Database | `data/local.db` |
-| Avatar Uploads | `backend/uploads/avatars/` |
+| Data            | Location                   |
+| --------------- | -------------------------- |
+| SQLite Database | `data/local.db`            |
+| Avatar Uploads  | `backend/uploads/avatars/` |
 
 ---
 
@@ -536,6 +553,7 @@ app/(pages)/(dashboard)/time-off/
 ```
 
 **Benefits:**
+
 - **Co-location**: Page, components, types, API, and hooks all live together
 - **Clear boundaries**: Each page folder is self-contained
 - **Easy navigation**: Find everything related to a feature in one place
@@ -564,7 +582,9 @@ Mutations use Next.js Server Actions instead of client-side API calls:
 // app/(pages)/(dashboard)/calendar/actions.ts
 "use server";
 
-export async function createMeetingAction(data: CreateMeetingRequest): Promise<ActionResult<Meeting>> {
+export async function createMeetingAction(
+  data: CreateMeetingRequest,
+): Promise<ActionResult<Meeting>> {
   const res = await authPost("/api/calendar/meetings", data);
   // ...
   revalidatePath("/calendar");
@@ -573,6 +593,7 @@ export async function createMeetingAction(data: CreateMeetingRequest): Promise<A
 ```
 
 **Server Actions are implemented for:**
+
 - Calendar (tasks, meetings, responses)
 - Time-off (requests, reviews, cancellations)
 - Org chart (drafts, changes, squads, departments)
@@ -583,14 +604,22 @@ export async function createMeetingAction(data: CreateMeetingRequest): Promise<A
 Common patterns are centralized in `lib/server-actions.ts`:
 
 ```typescript
-import { authPost, authPut, authDelete, success, failure } from "@/lib/server-actions";
+import {
+  authPost,
+  authPut,
+  authDelete,
+  success,
+  failure,
+} from "@/lib/server-actions";
 
 // Type-safe results
-type ActionResult<T> = { success: true; data: T } | { success: false; error: string };
+type ActionResult<T> =
+  | { success: true; data: T }
+  | { success: false; error: string };
 
 // Authenticated fetch helpers
 const res = await authPost("/api/endpoint", body);
-return success(data);  // or failure("error message")
+return success(data); // or failure("error message")
 ```
 
 #### Suspense Boundaries & Loading States
@@ -605,6 +634,7 @@ app/(pages)/(dashboard)/calendar/
 ```
 
 **Dashboard uses code splitting with React.lazy():**
+
 ```typescript
 const JiraTasks = lazy(() => import("./components/JiraTasks"));
 const CalendarWidget = lazy(() => import("./components/CalendarWidget"));
@@ -616,13 +646,13 @@ const CalendarWidget = lazy(() => import("./components/CalendarWidget"));
 
 #### Performance Benefits
 
-| Optimization | Benefit |
-|-------------|---------|
-| Server Components | Reduced client JS bundle, faster initial load |
-| Server Actions | Type-safe mutations, automatic revalidation |
-| Suspense boundaries | Non-blocking UI, progressive loading |
-| Code splitting | Lazy-loaded widgets, smaller initial bundle |
-| Route-level loading states | Instant navigation feedback |
+| Optimization               | Benefit                                       |
+| -------------------------- | --------------------------------------------- |
+| Server Components          | Reduced client JS bundle, faster initial load |
+| Server Actions             | Type-safe mutations, automatic revalidation   |
+| Suspense boundaries        | Non-blocking UI, progressive loading          |
+| Code splitting             | Lazy-loaded widgets, smaller initial bundle   |
+| Route-level loading states | Instant navigation feedback                   |
 
 ### Style System
 
@@ -659,6 +689,7 @@ import { button, badge, cardBase, widgetContainer } from "@/lib/styles";
 ```
 
 Available style categories:
+
 - **Buttons**: `button`, `buttonDanger`, `buttonGhost`, `buttonIcon`
 - **Badges**: `badge`, `badgePrimary`, `badgeSupervisor`, `badgeAdmin`
 - **Pills**: `pillSupervisor`, `pillAdmin`, `pillEmployee`
@@ -680,6 +711,7 @@ The GraphQL endpoint is available at `/graphql` (POST requests require Auth0 Bea
 A GraphQL Playground is available at `http://localhost:8080/graphql` (GET request) for exploring the schema.
 
 **Queries:**
+
 ```graphql
 # Get all employees (supervisors see direct reports, employees see themselves)
 query {
@@ -690,7 +722,11 @@ query {
     last_name
     role
     department
-    supervisor { id first_name last_name }
+    supervisor {
+      id
+      first_name
+      last_name
+    }
   }
 }
 
@@ -701,34 +737,51 @@ query {
     email
     first_name
     last_name
-    direct_reports { id first_name last_name }
+    direct_reports {
+      id
+      first_name
+      last_name
+    }
   }
 }
 
 # Get current authenticated user
 query {
-  me { id email first_name last_name role }
+  me {
+    id
+    email
+    first_name
+    last_name
+    role
+  }
 }
 ```
 
 **Mutations:**
+
 ```graphql
 # Create a new employee
 mutation {
-  createEmployee(input: {
-    email: "new@example.com"
-    first_name: "John"
-    last_name: "Doe"
-    role: employee
-    department: "Engineering"
-  }) { id email }
+  createEmployee(
+    input: {
+      email: "new@example.com"
+      first_name: "John"
+      last_name: "Doe"
+      role: employee
+      department: "Engineering"
+    }
+  ) {
+    id
+    email
+  }
 }
 
 # Update an employee
 mutation {
-  updateEmployee(id: "1", input: {
-    department: "Marketing"
-  }) { id department }
+  updateEmployee(id: "1", input: { department: "Marketing" }) {
+    id
+    department
+  }
 }
 
 # Delete an employee
@@ -741,31 +794,34 @@ mutation {
 
 All REST endpoints require a valid Auth0 Bearer token in the `Authorization` header.
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/me` | Get current authenticated user |
-| GET | `/api/employees` | Get direct reports (supervisors see their team, employees see themselves) |
-| GET | `/api/users` | Get all users |
-| GET | `/api/users/:id` | Get user by ID |
-| POST | `/api/users` | Create new user (supervisors only) |
-| PUT | `/api/users/:id` | Update user |
-| DELETE | `/api/users/:id` | Delete user (supervisors only, their direct reports) |
-| GET | `/api/supervisors` | Get all supervisors |
-| GET | `/health` | Health check (no auth required) |
+| Method | Endpoint           | Description                                                               |
+| ------ | ------------------ | ------------------------------------------------------------------------- |
+| GET    | `/api/me`          | Get current authenticated user                                            |
+| GET    | `/api/employees`   | Get direct reports (supervisors see their team, employees see themselves) |
+| GET    | `/api/users`       | Get all users                                                             |
+| GET    | `/api/users/:id`   | Get user by ID                                                            |
+| POST   | `/api/users`       | Create new user (supervisors only)                                        |
+| PUT    | `/api/users/:id`   | Update user                                                               |
+| DELETE | `/api/users/:id`   | Delete user (supervisors only, their direct reports)                      |
+| GET    | `/api/supervisors` | Get all supervisors                                                       |
+| GET    | `/health`          | Health check (no auth required)                                           |
 
 ---
 
 ## Features
 
 ### Core Features
+
 - **Auth0 Authentication**: Secure login via Auth0 Universal Login
 - **Role-Based Access Control**: Supervisors see their direct reports (employees and other supervisors), employees see only themselves
 - **Auto-Provisioning**: Users are automatically created in the database on first login
 - **Search & Filter**: Client-side filtering by name, email, or department
 - **Department Grouping**: Employees are grouped by department in the list view
 - **Responsive Design**: Works on desktop and mobile devices
+- **Impersonation Mode**: Supervisors and admins can view the app as any employee to see their calendar, Jira tasks, and time-off requests
 
 ### Performance Features
+
 - **Server Components**: Data fetched on the server for fast initial load
 - **Server Actions**: Type-safe mutations with automatic cache revalidation
 - **Suspense Boundaries**: Progressive loading with skeleton UIs
@@ -777,22 +833,32 @@ All REST endpoints require a valid Auth0 Bearer token in the `Authorization` hea
 ## Troubleshooting
 
 ### "Connection refused" errors
+
 - Make sure PostgreSQL is running: `brew services list` or `docker ps`
 - Verify your `DATABASE_URL` has the correct username
 
 ### "Invalid token" errors
+
 - Verify `AUTH0_DOMAIN` and `AUTH0_AUDIENCE` match in both backend and frontend
 - Make sure you created an **API** in Auth0 (not just an Application)
 
 ### "Callback URL mismatch" errors
+
 - Check that `http://localhost:3000/api/auth/callback` is in your Auth0 Application's Allowed Callback URLs
 
 ### Frontend shows "Failed to load dashboard data"
+
 - Make sure the backend is running on port 8080
 - Check the backend terminal for error messages
 
+### "Too Many Requests" errors (local dev)
+
+Rate limiting is relaxed in local development mode. If you see 429 errors, ensure your backend is running with `LOCAL_DEV=true`.
+
 ### Clear Next.js cache
+
 If you see stale errors after making changes:
+
 ```bash
 rm -rf frontend/.next
 npm run dev
@@ -804,26 +870,26 @@ npm run dev
 
 ### Backend (`backend/.env`)
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `PORT` | No | Server port (default: 8080) |
-| `DATABASE_URL` | Yes | PostgreSQL connection string |
-| `AUTH0_DOMAIN` | Yes | Your Auth0 tenant domain (e.g., `tenant.us.auth0.com`) |
-| `AUTH0_AUDIENCE` | Yes | Your Auth0 API identifier |
-| `AUTH0_CLIENT_ID` | Yes | Your Auth0 application client ID |
-| `FRONTEND_URL` | No | Frontend URL for CORS (default: `http://localhost:3000`) |
+| Variable          | Required | Description                                              |
+| ----------------- | -------- | -------------------------------------------------------- |
+| `PORT`            | No       | Server port (default: 8080)                              |
+| `DATABASE_URL`    | Yes      | PostgreSQL connection string                             |
+| `AUTH0_DOMAIN`    | Yes      | Your Auth0 tenant domain (e.g., `tenant.us.auth0.com`)   |
+| `AUTH0_AUDIENCE`  | Yes      | Your Auth0 API identifier                                |
+| `AUTH0_CLIENT_ID` | Yes      | Your Auth0 application client ID                         |
+| `FRONTEND_URL`    | No       | Frontend URL for CORS (default: `http://localhost:3000`) |
 
 ### Frontend (`frontend/.env.local`)
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `AUTH0_SECRET` | Yes | Session encryption key (generate with `openssl rand -hex 32`) |
-| `AUTH0_BASE_URL` | Yes | Your app's base URL (`http://localhost:3000`) |
-| `AUTH0_ISSUER_BASE_URL` | Yes | Auth0 tenant URL (`https://tenant.us.auth0.com`) |
-| `AUTH0_CLIENT_ID` | Yes | Auth0 application client ID |
-| `AUTH0_CLIENT_SECRET` | Yes | Auth0 application client secret |
-| `AUTH0_AUDIENCE` | Yes | Auth0 API identifier |
-| `NEXT_PUBLIC_API_URL` | Yes | Backend API URL (`http://localhost:8080`) |
+| Variable                | Required | Description                                                   |
+| ----------------------- | -------- | ------------------------------------------------------------- |
+| `AUTH0_SECRET`          | Yes      | Session encryption key (generate with `openssl rand -hex 32`) |
+| `AUTH0_BASE_URL`        | Yes      | Your app's base URL (`http://localhost:3000`)                 |
+| `AUTH0_ISSUER_BASE_URL` | Yes      | Auth0 tenant URL (`https://tenant.us.auth0.com`)              |
+| `AUTH0_CLIENT_ID`       | Yes      | Auth0 application client ID                                   |
+| `AUTH0_CLIENT_SECRET`   | Yes      | Auth0 application client secret                               |
+| `AUTH0_AUDIENCE`        | Yes      | Auth0 API identifier                                          |
+| `NEXT_PUBLIC_API_URL`   | Yes      | Backend API URL (`http://localhost:8080`)                     |
 
 ---
 
@@ -834,12 +900,14 @@ npm run dev
 You need two terminal windows:
 
 **Terminal 1 - Backend:**
+
 ```bash
 cd backend
 go run cmd/server/main.go
 ```
 
 **Terminal 2 - Frontend:**
+
 ```bash
 cd frontend
 npm run dev
@@ -849,18 +917,20 @@ npm run dev
 
 Migrations run automatically when the backend starts using [golang-migrate](https://github.com/golang-migrate/migrate). The application supports dual database backends with separate migration files:
 
-| Database | Directory | Used For |
-|----------|-----------|----------|
-| PostgreSQL | `backend/internal/database/migrations/` | Production, Docker dev |
-| SQLite | `backend/internal/database/migrations_sqlite/` | Local dev without Docker |
+| Database   | Directory                                      | Used For                 |
+| ---------- | ---------------------------------------------- | ------------------------ |
+| PostgreSQL | `backend/internal/database/migrations/`        | Production, Docker dev   |
+| SQLite     | `backend/internal/database/migrations_sqlite/` | Local dev without Docker |
 
 **Migration files follow the naming convention:**
+
 ```
 000001_initial_schema.up.sql    # Apply migration
 000001_initial_schema.down.sql  # Rollback migration
 ```
 
 **To add a new migration:**
+
 1. Create PostgreSQL migration files with the next sequence number:
    - `migrations/000003_add_feature.up.sql`
    - `migrations/000003_add_feature.down.sql`
@@ -874,6 +944,7 @@ Migrations run automatically when the backend starts using [golang-migrate](http
 4. Restart the server - migrations run automatically on startup
 
 **Migration parity check:**
+
 ```bash
 # Verify PostgreSQL and SQLite migrations are in sync
 ./scripts/check-migration-parity.sh
@@ -882,6 +953,7 @@ Migrations run automatically when the backend starts using [golang-migrate](http
 For detailed migration documentation including type conversion guides, see `backend/internal/database/MIGRATIONS.md`.
 
 **Migration tracking:**
+
 - golang-migrate creates a `schema_migrations` table to track applied versions
 - Migrations are idempotent - running the server multiple times is safe
 
@@ -911,7 +983,7 @@ UPDATE users SET supervisor_id = <supervisor_id> WHERE email = 'employee@example
 
 ### Frontend Tests
 
-The frontend has comprehensive test coverage with 1500+ tests across 60+ test files.
+The frontend has comprehensive test coverage with 1750+ tests across 60+ test files.
 
 ```bash
 cd frontend
