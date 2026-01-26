@@ -77,18 +77,138 @@ Next pieces to implement:
 - **Icons**: Lucide React
 - **Testing**: Jest + React Testing Library (1750+ tests)
 
-## Prerequisites
+## Quick Start
 
-Before you begin, ensure you have the following installed:
+Choose the setup that fits your needs:
+
+| Option | Database | Auth | Best For |
+|--------|----------|------|----------|
+| **Option 1: Local Dev** | SQLite | Mock (auto-login) | Exploring the app, no setup required |
+| **Option 2: Full Setup** | PostgreSQL | Auth0 | Production-like environment |
+
+---
+
+## Option 1: Local Development (Recommended for Getting Started)
+
+Get the app running in under a minute with zero external dependencies.
+
+### Prerequisites
+
+- **Go 1.22+** - [Download Go](https://go.dev/dl/)
+- **Node.js 18+** - [Download Node.js](https://nodejs.org/)
+
+### Steps
+
+```bash
+# 1. Clone and navigate
+git clone <repository-url>
+cd smith-dallin-technical-assessment
+
+# 2. Start everything with one command
+npm run dev:local
+```
+
+That's it! The app will be running at **http://localhost:3000**.
+
+You'll be auto-logged in as "Local Admin" (admin@localhost.dev).
+
+### What Happens Behind the Scenes
+
+The `npm run dev:local` command:
+1. Creates a SQLite database if it doesn't exist
+2. Runs migrations and seeds demo data
+3. Starts the backend on http://localhost:8080
+4. Starts the frontend on http://localhost:3000
+
+### Demo Data Included
+
+The local environment comes pre-seeded with:
+
+- **20 users**: 1 admin, 5 supervisors, 14 employees
+- **3 departments**: Engineering, Product, Design
+- **10 squads/teams**: Distributed across departments
+- **13 Jira issues**: Across 4 mock projects with 5 epics (different statuses)
+- **8 time-off requests**: Approved, pending, and denied
+- **8 tasks** and **6 meetings**: On the calendar
+- **5 pending invitations**: For testing the invite flow
+
+### Local Mode Differences
+
+| Component        | Production    | Local Dev         |
+| ---------------- | ------------- | ----------------- |
+| Database         | PostgreSQL    | SQLite            |
+| Authentication   | Auth0 JWT     | Auto-login (mock) |
+| File Storage     | AWS S3        | Local filesystem  |
+| Jira Integration | Real Jira API | Mock data from DB |
+
+### Other Local Commands
+
+```bash
+# Re-seed the database (deletes and recreates all data)
+npm run reset
+
+# Just run the seed without starting servers
+npm run seed
+
+# Start only the backend
+npm run backend
+
+# Start only the frontend
+npm run frontend
+```
+
+### Manual Setup (Alternative)
+
+If you prefer to set environment variables manually:
+
+**Backend** (create `backend/.env` from `backend/.env.local.example`):
+
+```bash
+LOCAL_DEV=true
+LOCAL_DEV_AUTH=true
+SQLITE_PATH=../data/local.db
+PORT=8080
+FRONTEND_URL=http://localhost:3000
+S3_ENABLED=false
+```
+
+**Frontend** (create `frontend/.env.local` from `frontend/.env.local.localdev`):
+
+```bash
+NEXT_PUBLIC_LOCAL_DEV=true
+LOCAL_DEV=true
+NEXT_PUBLIC_API_URL=http://localhost:8080
+# Auth0 placeholders (not validated in local mode)
+AUTH0_SECRET=any-value
+AUTH0_BASE_URL=http://localhost:3000
+AUTH0_ISSUER_BASE_URL=https://placeholder.auth0.com
+AUTH0_CLIENT_ID=placeholder
+AUTH0_CLIENT_SECRET=placeholder
+AUTH0_AUDIENCE=https://placeholder
+```
+
+Then run each server manually:
+
+```bash
+# Terminal 1 - Backend
+cd backend && go run cmd/server/main.go
+
+# Terminal 2 - Frontend
+cd frontend && npm run dev
+```
+
+---
+
+## Option 2: Full Setup (PostgreSQL + Auth0)
+
+For a production-like environment with real authentication.
+
+### Prerequisites
 
 - **Go 1.22+** - [Download Go](https://go.dev/dl/)
 - **Node.js 18+** - [Download Node.js](https://nodejs.org/)
 - **PostgreSQL 16** - via Homebrew (macOS) or Docker
 - **Auth0 account** - [Sign up for free](https://auth0.com/signup)
-
----
-
-## Quick Start
 
 ### Step 1: Clone and Navigate
 
@@ -101,7 +221,7 @@ cd smith-dallin-technical-assessment
 
 Choose **one** of the following options:
 
-#### Option A: Homebrew (macOS - Recommended)
+#### Option A: Homebrew (macOS)
 
 ```bash
 # Install PostgreSQL
@@ -286,104 +406,6 @@ You should see:
 2. Click **Sign in with Auth0**
 3. Create an account or sign in
 4. You'll be redirected to the dashboard
-
----
-
-## Local Development (Zero Dependencies)
-
-For quick local development without setting up PostgreSQL, Auth0, or any external services, use the isolated local dev environment.
-
-### What's Different in Local Mode
-
-| Component        | Production    | Local Dev         |
-| ---------------- | ------------- | ----------------- |
-| Database         | PostgreSQL    | SQLite            |
-| Authentication   | Auth0 JWT     | Auto-login (mock) |
-| File Storage     | AWS S3        | Local filesystem  |
-| Jira Integration | Real Jira API | Mock data from DB |
-
-### Quick Start (Local)
-
-```bash
-# From project root - single command starts everything
-npm run dev:local
-```
-
-This will:
-
-1. Create the SQLite database if it doesn't exist
-2. Run migrations and seed demo data
-3. Start the backend on http://localhost:8080
-4. Start the frontend on http://localhost:3000
-5. Auto-login as "Local Admin" (admin@localhost.dev)
-
-### Demo Data
-
-The local environment comes pre-seeded with:
-
-- **20 users**: 1 admin, 5 supervisors, 14 employees
-- **3 departments**: Engineering, Product, Design
-- **10 squads/teams**: Distributed across departments
-- **13 Jira issues**: Across 4 mock projects with 5 epics (different statuses)
-- **8 time-off requests**: Approved, pending, and denied
-- **8 tasks** and **6 meetings**: On the calendar
-- **5 pending invitations**: For testing the invite flow
-
-### Other Local Commands
-
-```bash
-# Re-seed the database (deletes and recreates all data)
-npm run reset
-
-# Just run the seed without starting servers
-npm run seed
-
-# Start only the backend
-npm run backend
-
-# Start only the frontend
-npm run frontend
-```
-
-### Manual Setup (Alternative)
-
-If you prefer to set environment variables manually instead of using the startup script:
-
-**Backend** (create `backend/.env` from `backend/.env.local.example`):
-
-```bash
-LOCAL_DEV=true
-LOCAL_DEV_AUTH=true
-SQLITE_PATH=../data/local.db
-PORT=8080
-FRONTEND_URL=http://localhost:3000
-S3_ENABLED=false
-```
-
-**Frontend** (create `frontend/.env.local` from `frontend/.env.local.localdev`):
-
-```bash
-NEXT_PUBLIC_LOCAL_DEV=true
-LOCAL_DEV=true
-NEXT_PUBLIC_API_URL=http://localhost:8080
-# Auth0 placeholders (not validated in local mode)
-AUTH0_SECRET=any-value
-AUTH0_BASE_URL=http://localhost:3000
-AUTH0_ISSUER_BASE_URL=https://placeholder.auth0.com
-AUTH0_CLIENT_ID=placeholder
-AUTH0_CLIENT_SECRET=placeholder
-AUTH0_AUDIENCE=https://placeholder
-```
-
-Then run each server manually:
-
-```bash
-# Terminal 1 - Backend
-cd backend && go run cmd/server/main.go
-
-# Terminal 2 - Frontend
-cd frontend && npm run dev
-```
 
 ---
 
