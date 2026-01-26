@@ -527,7 +527,7 @@ func (r *TimeOffRepository) GetVisibleRequests(ctx context.Context, user *models
 			args = []interface{}{user.ID}
 		}
 	} else {
-		// Admins see their own + direct reports (same as supervisor for now)
+		// Admins see all time-off requests
 		if statusFilter != nil {
 			query = `
 				SELECT
@@ -536,10 +536,10 @@ func (r *TimeOffRepository) GetVisibleRequests(ctx context.Context, user *models
 					u.id, u.email, u.first_name, u.last_name, u.role, u.title, u.department, u.avatar_url
 				FROM time_off_requests t
 				JOIN users u ON t.user_id = u.id
-				WHERE (t.user_id = $1 OR u.supervisor_id = $1)` + statusClause + `
+				WHERE t.status = $1
 				ORDER BY t.start_date DESC
 			`
-			args = []interface{}{user.ID, *statusFilter}
+			args = []interface{}{*statusFilter}
 		} else {
 			query = `
 				SELECT
@@ -548,10 +548,9 @@ func (r *TimeOffRepository) GetVisibleRequests(ctx context.Context, user *models
 					u.id, u.email, u.first_name, u.last_name, u.role, u.title, u.department, u.avatar_url
 				FROM time_off_requests t
 				JOIN users u ON t.user_id = u.id
-				WHERE (t.user_id = $1 OR u.supervisor_id = $1)
 				ORDER BY t.start_date DESC
 			`
-			args = []interface{}{user.ID}
+			args = []interface{}{}
 		}
 	}
 

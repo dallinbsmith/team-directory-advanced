@@ -26,7 +26,13 @@ import { refetchQueries, queryKeyGroups } from "@/lib/query-utils";
 export const calendarKeys = {
   all: ["calendar"] as const,
   events: (start: Date, end: Date, userId?: number) =>
-    ["calendar", "events", start.toISOString(), end.toISOString(), userId ?? "self"] as const,
+    [
+      "calendar",
+      "events",
+      start.toISOString(),
+      end.toISOString(),
+      userId ?? "self",
+    ] as const,
   eventsWithMetadata: (start: Date, end: Date, userId?: number) =>
     [
       "calendar",
@@ -48,7 +54,11 @@ export const useCalendarEvents = (start: Date, end: Date, userId?: number) => {
   });
 };
 
-export const useCalendarEventsWithMetadata = (start: Date, end: Date, userId?: number) => {
+export const useCalendarEventsWithMetadata = (
+  start: Date,
+  end: Date,
+  userId?: number,
+) => {
   return useQuery({
     queryKey: calendarKeys.eventsWithMetadata(start, end, userId),
     queryFn: () => getCalendarEventsWithMetadata(start, end, userId),

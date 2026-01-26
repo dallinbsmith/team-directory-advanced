@@ -12,7 +12,9 @@ import * as authHook from "@/hooks/useAuth";
 import { User } from "@/lib/types/user";
 
 jest.mock("@/hooks/useAuth");
-const mockUseAuth = authHook.useAuth as jest.MockedFunction<typeof authHook.useAuth>;
+const mockUseAuth = authHook.useAuth as jest.MockedFunction<
+  typeof authHook.useAuth
+>;
 
 jest.mock("@/lib/api", () => ({
   getCurrentUser: jest.fn(),

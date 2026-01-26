@@ -1,5 +1,9 @@
 import { QueryClient } from "@tanstack/react-query";
-import { refetchQueries, invalidateQueries, queryKeyGroups } from "../query-utils";
+import {
+  refetchQueries,
+  invalidateQueries,
+  queryKeyGroups,
+} from "../query-utils";
 import { queryKeys } from "../query-keys";
 
 describe("query-utils", () => {
@@ -41,9 +45,13 @@ describe("query-utils", () => {
     });
 
     it("uses Promise.allSettled to handle errors gracefully", async () => {
-      jest.spyOn(queryClient, "refetchQueries").mockRejectedValueOnce(new Error("Refetch failed"));
+      jest
+        .spyOn(queryClient, "refetchQueries")
+        .mockRejectedValueOnce(new Error("Refetch failed"));
 
-      await expect(refetchQueries(queryClient, [["key1"], ["key2"]])).resolves.not.toThrow();
+      await expect(
+        refetchQueries(queryClient, [["key1"], ["key2"]]),
+      ).resolves.not.toThrow();
     });
   });
 
@@ -68,9 +76,13 @@ describe("query-utils", () => {
     });
 
     it("uses Promise.allSettled to handle errors gracefully", async () => {
-      jest.spyOn(queryClient, "invalidateQueries").mockRejectedValueOnce(new Error("Invalidate failed"));
+      jest
+        .spyOn(queryClient, "invalidateQueries")
+        .mockRejectedValueOnce(new Error("Invalidate failed"));
 
-      await expect(invalidateQueries(queryClient, [["key1"]])).resolves.not.toThrow();
+      await expect(
+        invalidateQueries(queryClient, [["key1"]]),
+      ).resolves.not.toThrow();
     });
   });
 

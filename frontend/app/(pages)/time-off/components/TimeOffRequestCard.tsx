@@ -59,7 +59,7 @@ const TimeOffRequestCard = memo(function TimeOffRequestCard({
   showUser = false,
   cancelling = false,
 }: TimeOffRequestCardProps) {
-  const colors = statusColors[request.status];
+  const colors = statusColors[request.status] ?? statusColors.pending;
   const startDate = new Date(request.start_date);
   const endDate = new Date(request.end_date);
   const isSameDay = startDate.toDateString() === endDate.toDateString();

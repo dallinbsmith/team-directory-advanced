@@ -19,7 +19,10 @@ import { PAGINATION } from "@/lib/constants";
 import { ErrorAlert } from "@/components/ui/ErrorAlert";
 import { TabType, TimeOffWidgetProps } from "./types";
 
-export default function TimeOffWidget({ animate = true, onViewTimeOff }: TimeOffWidgetProps) {
+export default function TimeOffWidget({
+  animate = true,
+  onViewTimeOff,
+}: TimeOffWidgetProps) {
   const { currentUser } = useCurrentUser();
   const isSupervisorOrAdmin =
     currentUser?.role === "supervisor" || currentUser?.role === "admin";

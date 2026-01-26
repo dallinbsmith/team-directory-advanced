@@ -304,7 +304,9 @@ describe("FilterDropdown", () => {
 
     it("renders with position below by default", async () => {
       await act(async () => {
-        render(<FilterDropdown {...defaultProps} isOpen={true} position="below" />);
+        render(
+          <FilterDropdown {...defaultProps} isOpen={true} position="below" />,
+        );
       });
 
       const panel = document.querySelector(".fixed.w-72") as HTMLElement;
@@ -314,7 +316,9 @@ describe("FilterDropdown", () => {
 
     it("renders with position above when specified", async () => {
       await act(async () => {
-        render(<FilterDropdown {...defaultProps} isOpen={true} position="above" />);
+        render(
+          <FilterDropdown {...defaultProps} isOpen={true} position="above" />,
+        );
       });
 
       const panel = document.querySelector(".fixed.w-72") as HTMLElement;
@@ -323,7 +327,9 @@ describe("FilterDropdown", () => {
 
     it("renders with position left when specified", async () => {
       await act(async () => {
-        render(<FilterDropdown {...defaultProps} isOpen={true} position="left" />);
+        render(
+          <FilterDropdown {...defaultProps} isOpen={true} position="left" />,
+        );
       });
 
       const panel = document.querySelector(".fixed.w-72") as HTMLElement;
@@ -332,7 +338,9 @@ describe("FilterDropdown", () => {
 
     it("renders with position right when specified", async () => {
       await act(async () => {
-        render(<FilterDropdown {...defaultProps} isOpen={true} position="right" />);
+        render(
+          <FilterDropdown {...defaultProps} isOpen={true} position="right" />,
+        );
       });
 
       const panel = document.querySelector(".fixed.w-72") as HTMLElement;
@@ -393,7 +401,10 @@ describe("FilterDropdown", () => {
   describe("cleanup", () => {
     it("removes event listeners when unmounted", async () => {
       const onClose = jest.fn();
-      const removeEventListenerSpy = jest.spyOn(document, "removeEventListener");
+      const removeEventListenerSpy = jest.spyOn(
+        document,
+        "removeEventListener",
+      );
       const removeWindowListenerSpy = jest.spyOn(window, "removeEventListener");
 
       let unmount: () => void;

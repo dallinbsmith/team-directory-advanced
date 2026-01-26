@@ -7,11 +7,11 @@ type CustomRenderOptions = Omit<RenderOptions, "wrapper"> & {
   queryClient?: QueryClient;
   initialPath?: string;
   withQueryClient?: boolean;
-}
+};
 
 type CustomRenderResult = RenderResult & {
   queryClient: QueryClient;
-}
+};
 
 const createAllProviders = (options: {
   queryClient: QueryClient;

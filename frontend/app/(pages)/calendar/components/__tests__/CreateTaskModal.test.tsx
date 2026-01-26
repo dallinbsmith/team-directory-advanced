@@ -79,7 +79,9 @@ describe("CreateTaskModal", () => {
 
   it("renders modal when open", () => {
     render(<CreateTaskModal {...defaultProps} />);
-    expect(screen.getByRole("heading", { name: "Create Task" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Create Task" }),
+    ).toBeInTheDocument();
   });
 
   it("does not render when closed", () => {

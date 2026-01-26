@@ -8,7 +8,7 @@ Frontend — Next.js 15 on Vercel
 - Server-side proxy routes (/api/proxy/\*) inject access tokens before forwarding to the backend — keeps tokens out of client JavaScript
 - React Query for data fetching, context providers for user/org state
 
-Backend — Go API on AWS ECS Fargate
+Backend — Go API on AWS ECS Fargate OR Local Development with SQLite
 
 - RESTful API plus a GraphQL endpoint
   Two backend paths for development purposes:
@@ -30,11 +30,11 @@ Core Features
 - Invitation-based onboarding flow
 
 Why:
-After finding out the task, I figured I'd use the time as an opportunity to build a tool I'd use based on past pain points.
+After finding out the task, I wanted to use the time as an opportunity to build a tool I'd use based on past pain points.
 
-Two major things that would help me:
+Two major things that would help my workflow:
 
-- At my last stop, I was incredibly accurate roadmapping. However, I would be off when there would be employees that would take large blocks of time off that didn't get recorded somewhere.
+- At my last stop, I was incredibly accurate at roadmapping. However, I would be off when there would be employees that would take large blocks of time off that didn't get recorded somewhere.
 - Org charts seemed to live in Figma files that changed constantly and drafts were only visible to a couple supervisors.
 
 AI usage:
@@ -43,6 +43,7 @@ If you look at the Github lines committed (312,586++ 216,953--) you're probably 
 Difficulties:
 
 - Wiring up all the different integrations was wildly time consuming (S3, ECS, Vercel, Cloudfront, Jira, Auth0) and it's incredibly time consuming to get all env vars wired up properly, and data flowing properly.
+- Aligning SQLite and Postgres implementation to keep API contracts in place.
 - Stale data. Balancing Auth tokens, GraphQL, Server Side components, refresh, local storage was a thorn throughout the project. This was the most recurring bug during the build.
 - Jira complexities. While wiring up Jira was fun, Atlassian can be hyper tailored to each individual organization. Accommodating all those complexities became overwhelming.
 
@@ -52,9 +53,16 @@ Lessons:
 
 Next pieces to implement:
 
+- Remove SQLite so there's only one backend to maintain moving forward
+- Implement a good E2E testing suite (Playwright/Cypres/Selenium) to completely cover integration testing and serverside tests
 - SSO validation
 - Further Atlassian integration
+  - Returning more data to get more granular with tasks/sprints/epics/audit logs
+  - Write permissions within Jira so creating a task auto-populates Jira as well
+- Offset-based pagination for time-off requests, Jira task lists, activity history (if implemented)
+  - Move grouping into the backend then, if still needed performance optimization, filtering as well.
 - Google Calendar/Outlook Calendar integration
+  - Align calendar data to look like Outlook/Google so further automated updates could take place
 
 ## Tech Stack
 
@@ -81,10 +89,10 @@ Next pieces to implement:
 
 Choose the setup that fits your needs:
 
-| Option | Database | Auth | Best For |
-|--------|----------|------|----------|
-| **Option 1: Local Dev** | SQLite | Mock (auto-login) | Exploring the app, no setup required |
-| **Option 2: Full Setup** | PostgreSQL | Auth0 | Production-like environment |
+| Option                   | Database   | Auth              | Best For                             |
+| ------------------------ | ---------- | ----------------- | ------------------------------------ |
+| **Option 1: Local Dev**  | SQLite     | Mock (auto-login) | Exploring the app, no setup required |
+| **Option 2: Full Setup** | PostgreSQL | Auth0             | Production-like environment          |
 
 ---
 
@@ -115,6 +123,7 @@ You'll be auto-logged in as "Local Admin" (admin@localhost.dev).
 ### What Happens Behind the Scenes
 
 The `npm run dev:local` command:
+
 1. Creates a SQLite database if it doesn't exist
 2. Runs migrations and seeds demo data
 3. Starts the backend on http://localhost:8080

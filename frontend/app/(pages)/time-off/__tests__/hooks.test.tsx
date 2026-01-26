@@ -96,7 +96,7 @@ describe("time-off hooks", () => {
   describe("useMyTimeOffRequests", () => {
     it("fetches my time off requests without status filter", async () => {
       (actions.getMyTimeOffRequests as jest.Mock).mockResolvedValue(
-        mockTimeOffRequests
+        mockTimeOffRequests,
       );
 
       const { result } = renderHook(() => useMyTimeOffRequests(), {
@@ -112,10 +112,10 @@ describe("time-off hooks", () => {
 
     it("fetches my time off requests with pending status", async () => {
       const pendingRequests = mockTimeOffRequests.filter(
-        (r) => r.status === "pending"
+        (r) => r.status === "pending",
       );
       (actions.getMyTimeOffRequests as jest.Mock).mockResolvedValue(
-        pendingRequests
+        pendingRequests,
       );
 
       const { result } = renderHook(() => useMyTimeOffRequests("pending"), {
@@ -131,10 +131,10 @@ describe("time-off hooks", () => {
 
     it("fetches my time off requests with approved status", async () => {
       const approvedRequests = mockTimeOffRequests.filter(
-        (r) => r.status === "approved"
+        (r) => r.status === "approved",
       );
       (actions.getMyTimeOffRequests as jest.Mock).mockResolvedValue(
-        approvedRequests
+        approvedRequests,
       );
 
       const { result } = renderHook(() => useMyTimeOffRequests("approved"), {
@@ -153,7 +153,7 @@ describe("time-off hooks", () => {
     it("fetches pending time off requests", async () => {
       const pendingRequests = [mockTimeOffRequest];
       (actions.getPendingTimeOffRequests as jest.Mock).mockResolvedValue(
-        pendingRequests
+        pendingRequests,
       );
 
       const { result } = renderHook(() => usePendingTimeOffRequests(), {
@@ -170,7 +170,9 @@ describe("time-off hooks", () => {
 
   describe("useTeamTimeOff", () => {
     it("fetches team time off", async () => {
-      (actions.getTeamTimeOff as jest.Mock).mockResolvedValue(mockTimeOffRequests);
+      (actions.getTeamTimeOff as jest.Mock).mockResolvedValue(
+        mockTimeOffRequests,
+      );
 
       const { result } = renderHook(() => useTeamTimeOff(), {
         wrapper: createWrapper(queryClient),
@@ -187,7 +189,7 @@ describe("time-off hooks", () => {
   describe("useCreateTimeOffRequest", () => {
     it("creates a time off request", async () => {
       (actions.createTimeOffRequest as jest.Mock).mockResolvedValue(
-        mockTimeOffRequest
+        mockTimeOffRequest,
       );
 
       const { result } = renderHook(() => useCreateTimeOffRequest(), {

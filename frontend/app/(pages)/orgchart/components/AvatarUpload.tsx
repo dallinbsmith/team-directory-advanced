@@ -182,7 +182,10 @@ export default function AvatarUpload({
       {error && (
         <div className="absolute -bottom-12 left-1/2 -translate-x-1/2 z-50 px-3 py-1.5 bg-red-600 text-white text-xs whitespace-nowrap flex items-center gap-1 rounded shadow-lg">
           <span>{error}</span>
-          <button onClick={clearPreview} className="ml-1 hover:bg-red-700 rounded p-0.5">
+          <button
+            onClick={clearPreview}
+            className="ml-1 hover:bg-red-700 rounded p-0.5"
+          >
             <X className="w-3 h-3" />
           </button>
         </div>

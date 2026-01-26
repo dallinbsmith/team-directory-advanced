@@ -120,7 +120,8 @@ export default function Calendar({
   compact = false,
   initialEvents,
 }: CalendarProps) {
-  const { effectiveIsSupervisorOrAdmin, isImpersonating, currentUser } = useCurrentUser();
+  const { effectiveIsSupervisorOrAdmin, isImpersonating, currentUser } =
+    useCurrentUser();
   const [events, setEvents] = useState<CalendarComponentEvent[]>(() =>
     initialEvents?.events
       ? transformEventsToComponentFormat(initialEvents.events)
@@ -182,8 +183,13 @@ export default function Calendar({
         const start = startOfMonth(subMonths(date, 1));
         const end = endOfMonth(addMonths(date, 1));
 
-        const userId = isImpersonating && currentUser?.id ? currentUser.id : undefined;
-        const calendarData = await getCalendarEventsWithMetadata(start, end, userId);
+        const userId =
+          isImpersonating && currentUser?.id ? currentUser.id : undefined;
+        const calendarData = await getCalendarEventsWithMetadata(
+          start,
+          end,
+          userId,
+        );
         const calendarEvents = calendarData.events || [];
         const isJiraConnected = calendarData.jira_connected;
 
@@ -262,7 +268,13 @@ export default function Calendar({
         setRefreshing(false);
       }
     },
-    [date, showTeamTimeOff, showPendingTimeOff, isImpersonating, currentUser?.id],
+    [
+      date,
+      showTeamTimeOff,
+      showPendingTimeOff,
+      isImpersonating,
+      currentUser?.id,
+    ],
   );
 
   useEffect(() => {

@@ -12,7 +12,9 @@ import * as authHook from "@/hooks/useAuth";
 import * as queryUtils from "@/lib/query-utils";
 
 jest.mock("@/hooks/useAuth");
-const mockUseAuth = authHook.useAuth as jest.MockedFunction<typeof authHook.useAuth>;
+const mockUseAuth = authHook.useAuth as jest.MockedFunction<
+  typeof authHook.useAuth
+>;
 
 jest.mock("@/hooks", () => ({
   useEmployeesQuery: jest.fn(),

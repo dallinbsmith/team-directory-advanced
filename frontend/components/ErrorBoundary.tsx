@@ -2,13 +2,7 @@
 
 import React, { Component, ErrorInfo, ReactNode } from "react";
 import Link from "next/link";
-import {
-  AlertTriangle,
-  RefreshCw,
-  Home,
-  ChevronDown,
-  ChevronUp,
-} from "lucide-react";
+import { AlertTriangle, RefreshCw, Home, ChevronDown } from "lucide-react";
 
 type ErrorBoundaryProps = {
   children: ReactNode;
@@ -24,46 +18,16 @@ type ErrorBoundaryState = {
   showDetails: boolean;
 };
 
-/**
- * Error Boundary Component
- *
- * Catches JavaScript errors anywhere in the child component tree,
- * logs those errors, and displays a fallback UI.
- *
- * @example Basic usage
- * ```tsx
- * <ErrorBoundary>
- *   <MyComponent />
- * </ErrorBoundary>
- * ```
- *
- * @example With custom fallback
- * ```tsx
- * <ErrorBoundary fallback={<div>Something went wrong</div>}>
- *   <MyComponent />
- * </ErrorBoundary>
- * ```
- *
- * @example With error callback
- * ```tsx
- * <ErrorBoundary onError={(error) => logToService(error)}>
- *   <MyComponent />
- * </ErrorBoundary>
- * ```
- */
 export class ErrorBoundary extends Component<
   ErrorBoundaryProps,
   ErrorBoundaryState
 > {
-  constructor(props: ErrorBoundaryProps) {
-    super(props);
-    this.state = {
-      hasError: false,
-      error: null,
-      errorInfo: null,
-      showDetails: false,
-    };
-  }
+  state: ErrorBoundaryState = {
+    hasError: false,
+    error: null,
+    errorInfo: null,
+    showDetails: false,
+  };
 
   static getDerivedStateFromError(error: Error): Partial<ErrorBoundaryState> {
     return { hasError: true, error };
@@ -71,16 +35,13 @@ export class ErrorBoundary extends Component<
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
     this.setState({ errorInfo });
-
     if (process.env.NODE_ENV === "development") {
-      console.error("Error caught by ErrorBoundary:", error);
-      console.error("Component stack:", errorInfo.componentStack);
+      console.error("ErrorBoundary:", error, errorInfo.componentStack);
     }
-
     this.props.onError?.(error, errorInfo);
   }
 
-  resetError = (): void => {
+  resetError = () => {
     this.setState({
       hasError: false,
       error: null,
@@ -89,23 +50,16 @@ export class ErrorBoundary extends Component<
     });
   };
 
-  toggleDetails = (): void => {
-    this.setState((prev) => ({ showDetails: !prev.showDetails }));
-  };
-
   render(): ReactNode {
     const { hasError, error, errorInfo, showDetails } = this.state;
     const { children, fallback, minimal } = this.props;
 
-    if (!hasError) {
-      return children;
-    }
+    if (!hasError) return children;
 
     if (fallback) {
-      if (typeof fallback === "function") {
-        return fallback(error!, this.resetError);
-      }
-      return fallback;
+      return typeof fallback === "function"
+        ? fallback(error!, this.resetError)
+        : fallback;
     }
 
     if (minimal) {
@@ -122,6 +76,8 @@ export class ErrorBoundary extends Component<
         </div>
       );
     }
+
+    const isDev = process.env.NODE_ENV === "development";
 
     return (
       <div className="min-h-[300px] flex items-center justify-center p-6">
@@ -163,30 +119,27 @@ export class ErrorBoundary extends Component<
             </Link>
           </div>
 
-          {process.env.NODE_ENV === "development" && errorInfo && (
-            <div>
+          {isDev && errorInfo && (
+            <>
               <button
-                onClick={this.toggleDetails}
+                onClick={() =>
+                  this.setState((s) => ({ showDetails: !s.showDetails }))
+                }
                 className="flex items-center gap-1 text-sm text-theme-text-muted hover:text-theme-text"
               >
-                {showDetails ? (
-                  <ChevronUp className="w-4 h-4" />
-                ) : (
-                  <ChevronDown className="w-4 h-4" />
-                )}
-                {showDetails ? "Hide" : "Show"} Error Details
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${showDetails ? "rotate-180" : ""}`}
+                />
+                {showDetails ? "Hide" : "Show"} Details
               </button>
-
               {showDetails && (
-                <div className="mt-3 p-3 bg-theme-elevated border border-theme-border overflow-auto max-h-48">
-                  <pre className="text-xs text-theme-text-muted font-mono whitespace-pre-wrap">
-                    {error?.stack}
-                    {"\n\nComponent Stack:"}
-                    {errorInfo.componentStack}
-                  </pre>
-                </div>
+                <pre className="mt-3 p-3 bg-theme-elevated border border-theme-border overflow-auto max-h-48 text-xs text-theme-text-muted font-mono whitespace-pre-wrap">
+                  {error?.stack}
+                  {"\n\nComponent Stack:"}
+                  {errorInfo.componentStack}
+                </pre>
               )}
-            </div>
+            </>
           )}
         </div>
       </div>
@@ -194,43 +147,35 @@ export class ErrorBoundary extends Component<
   }
 }
 
-/**
- * Query Error Fallback
- *
- * A fallback component designed for React Query errors.
- * Shows the error message with a retry button.
- */
 export const QueryErrorFallback = ({
   error,
   resetErrorBoundary,
 }: {
   error: Error;
   resetErrorBoundary?: () => void;
-}) => {
-  return (
-    <div className="p-6 bg-theme-surface border border-theme-border">
-      <div className="flex items-start gap-3">
-        <div className="w-8 h-8 bg-red-900/40 flex items-center justify-center flex-shrink-0">
-          <AlertTriangle className="w-4 h-4 text-red-400" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <h3 className="text-sm font-medium text-theme-text mb-1">
-            Failed to load data
-          </h3>
-          <p className="text-sm text-theme-text-muted mb-3">{error.message}</p>
-          {resetErrorBoundary && (
-            <button
-              onClick={resetErrorBoundary}
-              className="inline-flex items-center gap-1 text-sm text-primary-400 hover:text-primary-300"
-            >
-              <RefreshCw className="w-3 h-3" />
-              Retry
-            </button>
-          )}
-        </div>
+}) => (
+  <div className="p-6 bg-theme-surface border border-theme-border">
+    <div className="flex items-start gap-3">
+      <div className="w-8 h-8 bg-red-900/40 flex items-center justify-center flex-shrink-0">
+        <AlertTriangle className="w-4 h-4 text-red-400" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <h3 className="text-sm font-medium text-theme-text mb-1">
+          Failed to load data
+        </h3>
+        <p className="text-sm text-theme-text-muted mb-3">{error.message}</p>
+        {resetErrorBoundary && (
+          <button
+            onClick={resetErrorBoundary}
+            className="inline-flex items-center gap-1 text-sm text-primary-400 hover:text-primary-300"
+          >
+            <RefreshCw className="w-3 h-3" />
+            Retry
+          </button>
+        )}
       </div>
     </div>
-  );
-};
+  </div>
+);
 
 export default ErrorBoundary;

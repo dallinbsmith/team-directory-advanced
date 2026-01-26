@@ -95,7 +95,9 @@ describe("Settings Components", () => {
     });
 
     it("renders neutral variant correctly", () => {
-      const { container } = render(<InfoBox variant="neutral">Content</InfoBox>);
+      const { container } = render(
+        <InfoBox variant="neutral">Content</InfoBox>,
+      );
       const box = container.firstChild as HTMLElement;
       expect(box.className).toContain("bg-theme-elevated");
     });
@@ -150,7 +152,9 @@ describe("Settings Components", () => {
           Content
         </SectionCard>,
       );
-      expect(screen.getByRole("button", { name: "Action" })).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Action" }),
+      ).toBeInTheDocument();
     });
   });
 
@@ -343,7 +347,7 @@ describe("Settings Components", () => {
     it("calls onChange when typing", () => {
       const onChange = jest.fn();
       render(
-        <SearchInput value="" onChange={onChange} placeholder="Search..." />
+        <SearchInput value="" onChange={onChange} placeholder="Search..." />,
       );
       fireEvent.change(screen.getByPlaceholderText("Search..."), {
         target: { value: "test" },
@@ -453,7 +457,9 @@ describe("Settings Components", () => {
           onUpdateMapping={onUpdateMapping}
         />,
       );
-      fireEvent.change(screen.getByRole("combobox"), { target: { value: "1" } });
+      fireEvent.change(screen.getByRole("combobox"), {
+        target: { value: "1" },
+      });
       expect(onUpdateMapping).toHaveBeenCalledWith(1, "jira-123");
     });
   });

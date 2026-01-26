@@ -150,7 +150,7 @@ describe("calendar hooks", () => {
   describe("useCalendarEvents", () => {
     it("fetches calendar events", async () => {
       (actions.getCalendarEvents as jest.Mock).mockResolvedValue(
-        mockCalendarEvents
+        mockCalendarEvents,
       );
 
       const start = new Date("2024-01-01");
@@ -164,7 +164,11 @@ describe("calendar hooks", () => {
         expect(result.current.data).toEqual(mockCalendarEvents);
       });
 
-      expect(actions.getCalendarEvents).toHaveBeenCalledWith(start, end, undefined);
+      expect(actions.getCalendarEvents).toHaveBeenCalledWith(
+        start,
+        end,
+        undefined,
+      );
     });
   });
 
@@ -175,7 +179,7 @@ describe("calendar hooks", () => {
         metadata: { count: 1 },
       };
       (actions.getCalendarEventsWithMetadata as jest.Mock).mockResolvedValue(
-        mockEventsWithMetadata
+        mockEventsWithMetadata,
       );
 
       const start = new Date("2024-01-01");
@@ -185,7 +189,7 @@ describe("calendar hooks", () => {
         () => useCalendarEventsWithMetadata(start, end),
         {
           wrapper: createWrapper(queryClient),
-        }
+        },
       );
 
       await waitFor(() => {
@@ -230,7 +234,10 @@ describe("calendar hooks", () => {
 
   describe("useCreateTask", () => {
     it("creates a task and refetches queries", async () => {
-      (actions.createTask as jest.Mock).mockResolvedValue({ ...mockTask, id: 2 });
+      (actions.createTask as jest.Mock).mockResolvedValue({
+        ...mockTask,
+        id: 2,
+      });
 
       const { result } = renderHook(() => useCreateTask(), {
         wrapper: createWrapper(queryClient),

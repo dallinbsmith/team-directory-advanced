@@ -99,7 +99,8 @@ export default function CalendarWidget({
         const start = startOfDay(new Date());
         const end = endOfDay(addDays(new Date(), 7));
 
-        const userId = isImpersonating && currentUser?.id ? currentUser.id : undefined;
+        const userId =
+          isImpersonating && currentUser?.id ? currentUser.id : undefined;
         const calendarEvents = await getCalendarEvents(start, end, userId);
 
         const sorted = (calendarEvents || []).sort(

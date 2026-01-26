@@ -14,7 +14,9 @@ import { Squad } from "@/lib/types/user";
 import { queryKeys } from "@/lib/query-keys";
 
 jest.mock("@/hooks/useAuth");
-const mockUseAuth = authHook.useAuth as jest.MockedFunction<typeof authHook.useAuth>;
+const mockUseAuth = authHook.useAuth as jest.MockedFunction<
+  typeof authHook.useAuth
+>;
 
 jest.mock("@/lib/api", () => ({
   getSquads: jest.fn(),
