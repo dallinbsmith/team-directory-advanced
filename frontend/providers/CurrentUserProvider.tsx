@@ -1,12 +1,17 @@
 "use client";
 
-import { createContext, useContext, ReactNode, useEffect, useMemo } from "react";
+import {
+  createContext,
+  useContext,
+  ReactNode,
+  useEffect,
+  useMemo,
+} from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useCurrentUserQuery } from "@/hooks";
 import { useImpersonation } from "./ImpersonationProvider";
 import { getUserById } from "@/lib/api";
-import { User } from "@/lib/types/user";
 import { STALE_TIMES, asyncNoop } from "@/lib/constants";
 import { CurrentUserContextType } from "./utils/types";
 
@@ -69,7 +74,9 @@ export const CurrentUserProvider = ({ children }: { children: ReactNode }) => {
       currentUser: effectiveUser,
       realUser,
       loading:
-        authLoading || isLoading || (isImpersonating && impersonatedUserLoading),
+        authLoading ||
+        isLoading ||
+        (isImpersonating && impersonatedUserLoading),
       error,
       isAdmin,
       isSupervisor,

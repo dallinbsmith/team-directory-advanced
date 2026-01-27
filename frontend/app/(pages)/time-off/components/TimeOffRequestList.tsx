@@ -110,7 +110,8 @@ export default function TimeOffRequestList({
               key={request.id}
               request={request}
               onCancel={
-                onCancel && (!currentUserId || request.user_id === currentUserId)
+                onCancel &&
+                (!currentUserId || request.user_id === currentUserId)
                   ? onCancel
                   : undefined
               }

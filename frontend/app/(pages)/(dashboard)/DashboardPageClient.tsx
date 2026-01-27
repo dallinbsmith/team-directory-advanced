@@ -160,18 +160,18 @@ export const DashboardPageClient = ({
         <ErrorBoundary minimal>
           <Suspense fallback={<CalendarWidgetSkeleton />}>
             <CalendarWidget
-            key={calendarRefreshKey}
-            onCreateTask={() => openModal("task")}
-            onCreateEvent={() => openModal("event")}
-            onCreateMeeting={() => openModal("meeting")}
-            onRequestTimeOff={() => openModal("timeOff")}
-            onCreateTimeOffForEmployee={
-              canManage ? () => openModal("timeOffForEmployee") : undefined
-            }
-            onViewTask={(id) => openModal("viewTask", id)}
-            onViewMeeting={(id) => openModal("viewMeeting", id)}
-            onViewTimeOff={(id) => openModal("viewTimeOff", id)}
-          />
+              key={calendarRefreshKey}
+              onCreateTask={() => openModal("task")}
+              onCreateEvent={() => openModal("event")}
+              onCreateMeeting={() => openModal("meeting")}
+              onRequestTimeOff={() => openModal("timeOff")}
+              onCreateTimeOffForEmployee={
+                canManage ? () => openModal("timeOffForEmployee") : undefined
+              }
+              onViewTask={(id) => openModal("viewTask", id)}
+              onViewMeeting={(id) => openModal("viewMeeting", id)}
+              onViewTimeOff={(id) => openModal("viewTimeOff", id)}
+            />
           </Suspense>
         </ErrorBoundary>
       </div>

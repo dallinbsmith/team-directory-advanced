@@ -1,6 +1,12 @@
 "use client";
 
-import { createContext, useContext, ReactNode, useCallback, useMemo } from "react";
+import {
+  createContext,
+  useContext,
+  ReactNode,
+  useCallback,
+  useMemo,
+} from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -10,7 +16,6 @@ import {
   useDepartmentsQuery,
 } from "@/hooks";
 import { refetchQueries, queryKeyGroups } from "@/lib/query-utils";
-import { User, Squad } from "@/lib/types/user";
 import { asyncNoop } from "@/lib/constants";
 import { OrganizationContextType } from "./utils/types";
 
