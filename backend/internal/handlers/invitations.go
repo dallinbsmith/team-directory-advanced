@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/smith-dallin/manager-dashboard/internal/logger"
@@ -117,7 +118,9 @@ func (h *InvitationHandlers) CreateInvitation(w http.ResponseWriter, r *http.Req
 		// Preserve request ID for log correlation in the background goroutine
 		asyncLogger := h.logger.WithContext(r.Context())
 		go func() {
-			if err := h.emailService.SendInvitation(context.Background(), email, token, role, inviterName); err != nil {
+			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+			defer cancel()
+			if err := h.emailService.SendInvitation(ctx, email, token, role, inviterName); err != nil {
 				asyncLogger.Error("Failed to send invitation email",
 					"email", email,
 					"invitation_id", invitationID,

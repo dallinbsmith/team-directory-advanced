@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, ReactNode, useEffect } from "react";
+import { createContext, useContext, ReactNode, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useCurrentUserQuery } from "@/hooks";
@@ -64,19 +64,35 @@ export const CurrentUserProvider = ({ children }: { children: ReactNode }) => {
   const effectiveIsSupervisorOrAdmin =
     effectiveUser?.role === "admin" || effectiveUser?.role === "supervisor";
 
-  const value: CurrentUserContextType = {
-    currentUser: effectiveUser,
-    realUser,
-    loading:
-      authLoading || isLoading || (isImpersonating && impersonatedUserLoading),
-    error,
-    isAdmin,
-    isSupervisor,
-    isSupervisorOrAdmin,
-    effectiveIsSupervisorOrAdmin,
-    isImpersonating,
-    refetch,
-  };
+  const value: CurrentUserContextType = useMemo(
+    () => ({
+      currentUser: effectiveUser,
+      realUser,
+      loading:
+        authLoading || isLoading || (isImpersonating && impersonatedUserLoading),
+      error,
+      isAdmin,
+      isSupervisor,
+      isSupervisorOrAdmin,
+      effectiveIsSupervisorOrAdmin,
+      isImpersonating,
+      refetch,
+    }),
+    [
+      effectiveUser,
+      realUser,
+      authLoading,
+      isLoading,
+      isImpersonating,
+      impersonatedUserLoading,
+      error,
+      isAdmin,
+      isSupervisor,
+      isSupervisorOrAdmin,
+      effectiveIsSupervisorOrAdmin,
+      refetch,
+    ],
+  );
 
   return (
     <CurrentUserContext.Provider value={value}>

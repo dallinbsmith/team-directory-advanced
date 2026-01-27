@@ -2,6 +2,11 @@
 
 import { User, Squad } from "@/lib/types/user";
 import { OrgTreeNode, DraftChange } from "../types";
+
+interface UserWithDraftMetadata extends User {
+  originalDepartment?: string;
+  originalSquads?: Squad[];
+}
 import Avatar from "@/components/ui/Avatar";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import {
@@ -70,9 +75,8 @@ export const applyDraftChangesToTree = (
     }
 
     if (change.new_department !== undefined) {
-      (
-        node.user as unknown as { originalDepartment: string }
-      ).originalDepartment = node.user.department || "";
+      const userWithMeta = node.user as UserWithDraftMetadata;
+      userWithMeta.originalDepartment = node.user.department || "";
       node.user.department = change.new_department;
     }
 
@@ -81,8 +85,8 @@ export const applyDraftChangesToTree = (
     }
 
     if (change.new_squad_ids !== undefined) {
-      (node.user as unknown as { originalSquads: Squad[] }).originalSquads =
-        node.user.squads || [];
+      const userWithMeta = node.user as UserWithDraftMetadata;
+      userWithMeta.originalSquads = node.user.squads || [];
       node.user.squads = change.new_squad_ids
         .map((id) => squadMap.get(id))
         .filter((squad): squad is Squad => squad !== undefined);

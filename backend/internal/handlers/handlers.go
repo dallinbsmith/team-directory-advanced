@@ -8,7 +8,6 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/smith-dallin/manager-dashboard/internal/cache"
 	"github.com/smith-dallin/manager-dashboard/internal/logger"
-	"github.com/smith-dallin/manager-dashboard/internal/middleware"
 	"github.com/smith-dallin/manager-dashboard/internal/models"
 	"github.com/smith-dallin/manager-dashboard/internal/repository"
 	"github.com/smith-dallin/manager-dashboard/internal/sanitize"
@@ -33,37 +32,32 @@ type Handlers struct {
 	logger         *logger.Logger
 }
 
-// New creates a new user handlers instance
-func New(userRepo repository.UserRepository, squadRepo repository.SquadRepository, departmentRepo repository.DepartmentRepository) *Handlers {
-	return &Handlers{
+type HandlersOption func(*Handlers)
+
+func WithCache(c *cache.Cache) HandlersOption {
+	return func(h *Handlers) {
+		h.cache = c
+	}
+}
+
+func WithLogger(log *logger.Logger) HandlersOption {
+	return func(h *Handlers) {
+		h.logger = log.WithComponent("handlers")
+	}
+}
+
+func New(userRepo repository.UserRepository, squadRepo repository.SquadRepository, departmentRepo repository.DepartmentRepository, opts ...HandlersOption) *Handlers {
+	h := &Handlers{
 		userRepo:       userRepo,
 		squadRepo:      squadRepo,
 		departmentRepo: departmentRepo,
 		userService:    services.NewUserService(userRepo, squadRepo),
 		logger:         logger.Default().WithComponent("handlers"),
 	}
-}
-
-// NewWithCache creates a new user handlers instance with caching support
-func NewWithCache(userRepo repository.UserRepository, squadRepo repository.SquadRepository, c *cache.Cache) *Handlers {
-	return &Handlers{
-		userRepo:    userRepo,
-		squadRepo:   squadRepo,
-		userService: services.NewUserService(userRepo, squadRepo),
-		cache:       c,
-		logger:      logger.Default().WithComponent("handlers"),
+	for _, opt := range opts {
+		opt(h)
 	}
-}
-
-// NewWithLogger creates a new user handlers instance with custom logger
-func NewWithLogger(userRepo repository.UserRepository, squadRepo repository.SquadRepository, c *cache.Cache, log *logger.Logger) *Handlers {
-	return &Handlers{
-		userRepo:    userRepo,
-		squadRepo:   squadRepo,
-		userService: services.NewUserService(userRepo, squadRepo),
-		cache:       c,
-		logger:      log.WithComponent("handlers"),
-	}
+	return h
 }
 
 // InvalidateUserCache clears user-related cache entries
@@ -170,10 +164,11 @@ func (h *Handlers) GetAllUsers(w http.ResponseWriter, r *http.Request) {
 	var users []models.User
 	var err error
 
-	// Try cache first
 	if h.cache != nil {
 		if cached, found := h.cache.Get(cacheKeyAllUsers); found {
-			users = cached.([]models.User)
+			if val, ok := cached.([]models.User); ok {
+				users = val
+			}
 		}
 	}
 
@@ -267,9 +262,8 @@ func (h *Handlers) GetUserByID(w http.ResponseWriter, r *http.Request) {
 // @Failure 500 {object} map[string]interface{} "Internal server error"
 // @Router /users [post]
 func (h *Handlers) CreateUser(w http.ResponseWriter, r *http.Request) {
-	currentUser := middleware.GetUserFromContext(r.Context())
-	if currentUser == nil || currentUser.Role != models.RoleSupervisor {
-		respondError(w, http.StatusForbidden, "Forbidden: only supervisors can create users")
+	currentUser := requireSupervisor(w, r)
+	if currentUser == nil {
 		return
 	}
 
@@ -386,9 +380,8 @@ func (h *Handlers) DeleteUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	currentUser := middleware.GetUserFromContext(r.Context())
-	if currentUser == nil || currentUser.Role != models.RoleSupervisor {
-		respondError(w, http.StatusForbidden, "Forbidden: only supervisors can delete users")
+	currentUser := requireSupervisor(w, r)
+	if currentUser == nil {
 		return
 	}
 
@@ -492,10 +485,11 @@ func (h *Handlers) GetSupervisors(w http.ResponseWriter, r *http.Request) {
 	var supervisors []models.User
 	var err error
 
-	// Try cache first
 	if h.cache != nil {
 		if cached, found := h.cache.Get(cacheKeySupervisors); found {
-			supervisors = cached.([]models.User)
+			if val, ok := cached.([]models.User); ok {
+				supervisors = val
+			}
 		}
 	}
 
@@ -540,10 +534,11 @@ func (h *Handlers) GetSquads(w http.ResponseWriter, r *http.Request) {
 	var squads []models.Squad
 	var err error
 
-	// Try cache first
 	if h.cache != nil {
 		if cached, found := h.cache.Get(cacheKeyAllSquads); found {
-			squads = cached.([]models.Squad)
+			if val, ok := cached.([]models.Squad); ok {
+				squads = val
+			}
 		}
 	}
 
@@ -586,14 +581,8 @@ func (h *Handlers) GetSquads(w http.ResponseWriter, r *http.Request) {
 // @Failure 500 {object} map[string]interface{} "Internal server error"
 // @Router /squads [post]
 func (h *Handlers) CreateSquad(w http.ResponseWriter, r *http.Request) {
-	currentUser := requireAuth(w, r)
+	currentUser := requireSupervisor(w, r)
 	if currentUser == nil {
-		return
-	}
-
-	// Only admins and supervisors can create squads
-	if currentUser.Role == models.RoleEmployee {
-		respondError(w, http.StatusForbidden, "Forbidden: only admins and supervisors can create squads")
 		return
 	}
 
@@ -653,14 +642,8 @@ func (h *Handlers) GetDepartments(w http.ResponseWriter, r *http.Request) {
 // @Failure 500 {object} map[string]interface{} "Internal server error"
 // @Router /departments [post]
 func (h *Handlers) CreateDepartment(w http.ResponseWriter, r *http.Request) {
-	currentUser := requireAuth(w, r)
+	currentUser := requireSupervisor(w, r)
 	if currentUser == nil {
-		return
-	}
-
-	// Only admins and supervisors can create departments
-	if currentUser.Role == models.RoleEmployee {
-		respondError(w, http.StatusForbidden, "Forbidden: only admins and supervisors can create departments")
 		return
 	}
 
@@ -696,14 +679,8 @@ func (h *Handlers) CreateDepartment(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handlers) DeleteSquad(w http.ResponseWriter, r *http.Request) {
-	currentUser := requireAuth(w, r)
+	currentUser := requireSupervisor(w, r)
 	if currentUser == nil {
-		return
-	}
-
-	// Only admins and supervisors can delete squads
-	if currentUser.Role == models.RoleEmployee {
-		respondError(w, http.StatusForbidden, "Forbidden: only admins and supervisors can delete squads")
 		return
 	}
 
@@ -727,14 +704,8 @@ func (h *Handlers) DeleteSquad(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handlers) DeleteDepartment(w http.ResponseWriter, r *http.Request) {
-	currentUser := requireAuth(w, r)
+	currentUser := requireSupervisor(w, r)
 	if currentUser == nil {
-		return
-	}
-
-	// Only admins and supervisors can delete departments
-	if currentUser.Role == models.RoleEmployee {
-		respondError(w, http.StatusForbidden, "Forbidden: only admins and supervisors can delete departments")
 		return
 	}
 
@@ -769,14 +740,8 @@ func (h *Handlers) DeleteDepartment(w http.ResponseWriter, r *http.Request) {
 // @Failure 500 {object} map[string]interface{} "Internal server error"
 // @Router /departments/{name} [put]
 func (h *Handlers) RenameDepartment(w http.ResponseWriter, r *http.Request) {
-	currentUser := requireAuth(w, r)
+	currentUser := requireSupervisor(w, r)
 	if currentUser == nil {
-		return
-	}
-
-	// Only admins and supervisors can rename departments
-	if currentUser.Role == models.RoleEmployee {
-		respondError(w, http.StatusForbidden, "Forbidden: only admins and supervisors can rename departments")
 		return
 	}
 
@@ -862,14 +827,8 @@ func (h *Handlers) GetUsersByDepartment(w http.ResponseWriter, r *http.Request) 
 // @Failure 500 {object} map[string]interface{} "Internal server error"
 // @Router /squads/{id} [put]
 func (h *Handlers) RenameSquad(w http.ResponseWriter, r *http.Request) {
-	currentUser := requireAuth(w, r)
+	currentUser := requireSupervisor(w, r)
 	if currentUser == nil {
-		return
-	}
-
-	// Only admins and supervisors can rename squads
-	if currentUser.Role == models.RoleEmployee {
-		respondError(w, http.StatusForbidden, "Forbidden: only admins and supervisors can rename squads")
 		return
 	}
 
@@ -945,5 +904,7 @@ func (h *Handlers) GetUsersBySquad(w http.ResponseWriter, r *http.Request) {
 func respondJSON(w http.ResponseWriter, status int, data interface{}) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(data)
+	if err := json.NewEncoder(w).Encode(data); err != nil {
+		logger.Default().Error("Failed to encode JSON response", "error", err)
+	}
 }

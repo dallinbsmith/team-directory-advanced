@@ -833,9 +833,13 @@ func (h *JiraHandlers) GetTeamTasks(w http.ResponseWriter, r *http.Request) {
 		wg.Add(1)
 		go func(u models.User) {
 			defer wg.Done()
-			// Acquire semaphore slot (blocks if at capacity)
+			defer func() {
+				if r := recover(); r != nil {
+					results <- userTasks{user: u, err: fmt.Errorf("panic fetching Jira issues: %v", r)}
+				}
+			}()
 			semaphore <- struct{}{}
-			defer func() { <-semaphore }() // Release slot when done
+			defer func() { <-semaphore }()
 
 			issues, err := client.GetIssuesByAccountID(*u.JiraAccountID, maxPerUser)
 			results <- userTasks{user: u, issues: issues, err: err}

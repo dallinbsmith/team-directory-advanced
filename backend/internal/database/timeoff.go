@@ -19,11 +19,17 @@ func NewTimeOffRepository(db dbx.DB) *TimeOffRepository {
 
 // Create creates a new time off request
 func (r *TimeOffRepository) Create(ctx context.Context, userID int64, req *models.CreateTimeOffRequestInput) (*models.TimeOffRequest, error) {
-	startDate, _ := time.Parse("2006-01-02", req.StartDate)
-	endDate, _ := time.Parse("2006-01-02", req.EndDate)
+	startDate, err := time.Parse("2006-01-02", req.StartDate)
+	if err != nil {
+		return nil, fmt.Errorf("invalid start date format: %w", err)
+	}
+	endDate, err := time.Parse("2006-01-02", req.EndDate)
+	if err != nil {
+		return nil, fmt.Errorf("invalid end date format: %w", err)
+	}
 
 	var timeOff models.TimeOffRequest
-	err := r.db.QueryRow(ctx, `
+	err = r.db.QueryRow(ctx, `
 		INSERT INTO time_off_requests (user_id, start_date, end_date, request_type, reason, status)
 		VALUES ($1, $2, $3, $4, $5, 'pending')
 		RETURNING id, user_id, start_date, end_date, request_type, reason, status, reviewer_id, reviewer_notes, reviewed_at, created_at, updated_at

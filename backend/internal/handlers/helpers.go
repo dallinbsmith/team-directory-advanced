@@ -104,7 +104,9 @@ func respondErrorWithCode(w http.ResponseWriter, status int, code string, messag
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(response)
+	if err := json.NewEncoder(w).Encode(response); err != nil {
+		http.Error(w, "Failed to encode error response", http.StatusInternalServerError)
+	}
 }
 
 // Pagination holds pagination parameters

@@ -15,6 +15,7 @@ type TimeOffRequestListProps = {
   cancellingId?: number | null;
   filterStatus?: TimeOffStatus | null;
   onFilterChange?: (status: TimeOffStatus | null) => void;
+  currentUserId?: number;
 };
 
 export default function TimeOffRequestList({
@@ -28,6 +29,7 @@ export default function TimeOffRequestList({
   cancellingId = null,
   filterStatus = null,
   onFilterChange,
+  currentUserId,
 }: TimeOffRequestListProps) {
   const filteredRequests = filterStatus
     ? requests.filter((r) => r.status === filterStatus)
@@ -107,7 +109,11 @@ export default function TimeOffRequestList({
             <TimeOffRequestCard
               key={request.id}
               request={request}
-              onCancel={onCancel}
+              onCancel={
+                onCancel && (!currentUserId || request.user_id === currentUserId)
+                  ? onCancel
+                  : undefined
+              }
               onReview={onReview}
               showUser={showUser}
               cancelling={cancellingId === request.id}

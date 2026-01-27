@@ -1,8 +1,11 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query-keys";
+import { STALE_TIMES } from "@/lib/constants";
 import Link from "next/link";
-import { CalendarEvent, ResponseStatus, CalendarWidgetProps } from "../types";
+import { ResponseStatus, CalendarWidgetProps } from "../types";
 import { getCalendarEvents, respondToMeeting } from "../actions";
 import { useCurrentUser } from "@/providers/CurrentUserProvider";
 import {
@@ -51,15 +54,46 @@ export default function CalendarWidget({
   onViewTimeOff,
 }: CalendarWidgetProps) {
   const { currentUser, isImpersonating } = useCurrentUser();
-  const [events, setEvents] = useState<CalendarEvent[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [respondingMeetingId, setRespondingMeetingId] = useState<number | null>(
     null,
   );
   const addMenuRef = useRef<HTMLDivElement>(null);
+
+  const start = startOfDay(new Date());
+  const end = endOfDay(addDays(new Date(), 7));
+  const userId =
+    isImpersonating && currentUser?.id ? currentUser.id : undefined;
+
+  const {
+    data: events = [],
+    isLoading: loading,
+    isFetching: refreshing,
+    error: queryError,
+    refetch,
+  } = useQuery({
+    queryKey: [...queryKeys.calendar.events(start, end), userId],
+    queryFn: async () => {
+      const calendarEvents = await getCalendarEvents(start, end, userId);
+      const sorted = (calendarEvents || []).sort(
+        (a, b) => new Date(a.start).getTime() - new Date(b.start).getTime(),
+      );
+      return sorted.slice(0, 5);
+    },
+    staleTime: STALE_TIMES.SHORT,
+  });
+
+  const error = queryError ? "Failed to load events" : null;
+
+  const fetchEvents = useCallback(
+    async (showRefresh = false) => {
+      await refetch();
+      if (showRefresh && onRefresh) {
+        onRefresh();
+      }
+    },
+    [refetch, onRefresh],
+  );
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -88,58 +122,19 @@ export default function CalendarWidget({
     onRequestTimeOff ||
     onCreateTimeOffForEmployee;
 
-  const fetchEvents = useCallback(
-    async (showRefresh = false) => {
-      if (showRefresh) {
-        setRefreshing(true);
-      }
-      setError(null);
-
-      try {
-        const start = startOfDay(new Date());
-        const end = endOfDay(addDays(new Date(), 7));
-
-        const userId =
-          isImpersonating && currentUser?.id ? currentUser.id : undefined;
-        const calendarEvents = await getCalendarEvents(start, end, userId);
-
-        const sorted = (calendarEvents || []).sort(
-          (a, b) => new Date(a.start).getTime() - new Date(b.start).getTime(),
-        );
-
-        setEvents(sorted.slice(0, 5));
-        if (showRefresh && onRefresh) {
-          onRefresh();
-        }
-      } catch (e) {
-        console.error("Failed to fetch calendar events:", e);
-        setError("Failed to load events");
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    },
-    [onRefresh, isImpersonating, currentUser?.id],
-  );
-
-  useEffect(() => {
-    fetchEvents();
-  }, [fetchEvents]);
-
   const handleMeetingResponse = useCallback(
     async (meetingId: number, response: ResponseStatus) => {
       setRespondingMeetingId(meetingId);
       try {
         await respondToMeeting(meetingId, response);
-        await fetchEvents();
+        await refetch();
       } catch (e) {
         console.error("Failed to respond to meeting:", e);
-        setError("Failed to update response");
       } finally {
         setRespondingMeetingId(null);
       }
     },
-    [fetchEvents],
+    [refetch],
   );
 
   const getEventIcon = (type: string) => {

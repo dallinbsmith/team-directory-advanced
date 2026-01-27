@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, ReactNode, useCallback } from "react";
+import { createContext, useContext, ReactNode, useCallback, useMemo } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -58,22 +58,41 @@ export const OrganizationProvider = ({ children }: { children: ReactNode }) => {
     [queryClient],
   );
 
-  const value: OrganizationContextType = {
-    employees,
-    employeesLoading: authLoading || employeesLoading,
-    refetchEmployees,
-    allUsers,
-    allUsersLoading: authLoading || allUsersLoading,
-    refetchAllUsers,
-    squads,
-    squadsLoading: authLoading || squadsLoading,
-    refetchSquads,
-    addSquad,
-    removeSquad,
-    departments,
-    loading,
-    refetchAll,
-  };
+  const value: OrganizationContextType = useMemo(
+    () => ({
+      employees,
+      employeesLoading: authLoading || employeesLoading,
+      refetchEmployees,
+      allUsers,
+      allUsersLoading: authLoading || allUsersLoading,
+      refetchAllUsers,
+      squads,
+      squadsLoading: authLoading || squadsLoading,
+      refetchSquads,
+      addSquad,
+      removeSquad,
+      departments,
+      loading,
+      refetchAll,
+    }),
+    [
+      employees,
+      authLoading,
+      employeesLoading,
+      refetchEmployees,
+      allUsers,
+      allUsersLoading,
+      refetchAllUsers,
+      squads,
+      squadsLoading,
+      refetchSquads,
+      addSquad,
+      removeSquad,
+      departments,
+      loading,
+      refetchAll,
+    ],
+  );
 
   return (
     <OrganizationContext.Provider value={value}>

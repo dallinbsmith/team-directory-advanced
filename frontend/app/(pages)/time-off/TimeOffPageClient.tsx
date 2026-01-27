@@ -63,15 +63,12 @@ export const TimeOffPageClient = ({
     setError(null);
 
     try {
-      const requests = await getMyTimeOffRequests();
+      const [requests, pending] = await Promise.all([
+        getMyTimeOffRequests(),
+        isSupervisorOrAdmin ? getPendingTimeOffRequests() : Promise.resolve([]),
+      ]);
       setMyRequests(requests);
-
-      if (isSupervisorOrAdmin) {
-        const pending = await getPendingTimeOffRequests();
-        setPendingRequests(pending);
-      } else {
-        setPendingRequests([]);
-      }
+      setPendingRequests(pending);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to load time off data",
@@ -192,6 +189,7 @@ export const TimeOffPageClient = ({
           filterStatus={filterStatus}
           onFilterChange={setFilterStatus}
           showUser={isSupervisorOrAdmin}
+          currentUserId={effectiveUser?.id}
           emptyMessage={
             isSupervisorOrAdmin
               ? "No time off requests"

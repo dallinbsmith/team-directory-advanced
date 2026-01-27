@@ -3,6 +3,7 @@ package middleware
 import (
 	"context"
 	"fmt"
+	"log"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -88,7 +89,8 @@ func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 
 		claims, err := m.validator.ValidateToken(r.Context(), token)
 		if err != nil {
-			http.Error(w, "Invalid token: "+err.Error(), http.StatusUnauthorized)
+			log.Printf("Token validation failed: %v", err)
+			http.Error(w, "Invalid or expired token", http.StatusUnauthorized)
 			return
 		}
 
@@ -133,6 +135,10 @@ func (m *AuthMiddleware) Authenticate(next http.Handler) http.Handler {
 					if err == nil {
 						effectiveUser = impersonatedUser
 						isImpersonating = true
+						log.Printf("AUDIT: admin user_id=%d email=%s impersonating user_id=%d name=%s_%s request=%s_%s",
+							user.ID, user.Email, impersonatedUser.ID,
+							impersonatedUser.FirstName, impersonatedUser.LastName,
+							r.Method, r.URL.Path)
 					}
 				}
 			}

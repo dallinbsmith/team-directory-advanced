@@ -12,7 +12,7 @@ import CreateTimeOffForEmployeeModal from "../calendar/components/CreateTimeOffF
 import ViewTaskModal from "../calendar/components/ViewTaskModal";
 import ViewMeetingModal from "../calendar/components/ViewMeetingModal";
 import ViewTimeOffModal from "../calendar/components/ViewTimeOffModal";
-import { CreateEmployeeModal, ErrorAlert } from "@/components";
+import { CreateEmployeeModal, ErrorAlert, ErrorBoundary } from "@/components";
 import StatsCards from "./dashboard-stats/StatsCards";
 import SquadBreakdown from "./dashboard-stats/SquadBreakdown";
 import { UserPlus } from "lucide-react";
@@ -141,20 +141,25 @@ export const DashboardPageClient = ({
         <SquadBreakdown employees={employees} />
         <StatsCards employees={employees} />
         <div className="md:col-span-2 xl:col-span-1 h-full">
-          <Suspense fallback={<TimeOffWidgetSkeleton />}>
-            <TimeOffWidget
-              onViewTimeOff={(id) => openModal("viewTimeOff", id)}
-            />
-          </Suspense>
+          <ErrorBoundary minimal>
+            <Suspense fallback={<TimeOffWidgetSkeleton />}>
+              <TimeOffWidget
+                onViewTimeOff={(id) => openModal("viewTimeOff", id)}
+              />
+            </Suspense>
+          </ErrorBoundary>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-6">
-        <Suspense fallback={<JiraTasksSkeleton compact />}>
-          <JiraTasks compact />
-        </Suspense>
-        <Suspense fallback={<CalendarWidgetSkeleton />}>
-          <CalendarWidget
+        <ErrorBoundary minimal>
+          <Suspense fallback={<JiraTasksSkeleton compact />}>
+            <JiraTasks compact />
+          </Suspense>
+        </ErrorBoundary>
+        <ErrorBoundary minimal>
+          <Suspense fallback={<CalendarWidgetSkeleton />}>
+            <CalendarWidget
             key={calendarRefreshKey}
             onCreateTask={() => openModal("task")}
             onCreateEvent={() => openModal("event")}
@@ -167,7 +172,8 @@ export const DashboardPageClient = ({
             onViewMeeting={(id) => openModal("viewMeeting", id)}
             onViewTimeOff={(id) => openModal("viewTimeOff", id)}
           />
-        </Suspense>
+          </Suspense>
+        </ErrorBoundary>
       </div>
 
       <CreateEmployeeModal
