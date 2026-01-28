@@ -56,6 +56,11 @@ jest.mock("@/providers/CurrentUserProvider", () => ({
   useCurrentUser: () => mockUseCurrentUser(),
 }));
 
+const mockUsePermissions = jest.fn();
+jest.mock("@/hooks", () => ({
+  usePermissions: () => mockUsePermissions(),
+}));
+
 const mockSquads: Squad[] = [
   { id: 1, name: "Frontend Team" },
   { id: 2, name: "Backend Team" },
@@ -206,6 +211,10 @@ describe("TeamsPageClient", () => {
       loading: false,
     });
 
+    mockUsePermissions.mockReturnValue({
+      isSupervisorOrAdmin: true,
+    });
+
     mockUseOrganization.mockReturnValue({
       squads: mockSquads,
       departments: mockDepartments,
@@ -270,6 +279,9 @@ describe("TeamsPageClient", () => {
       mockUseCurrentUser.mockReturnValue({
         currentUser: { ...mockCurrentUser, role: "employee" },
         loading: false,
+      });
+      mockUsePermissions.mockReturnValue({
+        isSupervisorOrAdmin: false,
       });
 
       render(<TeamsPageClient />);
