@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useImpersonation } from "@/providers/ImpersonationProvider";
+import { usePermissions } from "@/hooks";
 import EmployeeHeader from "../../orgchart/components/EmployeeHeader";
 import EditEmployeeModal from "../../orgchart/components/EditEmployeeModal";
 import { deactivateUser } from "@/lib/api";
@@ -35,20 +36,15 @@ export const EmployeePageClient = ({
   const [isRemoveModalOpen, setIsRemoveModalOpen] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
-  const { startImpersonation, isImpersonating } = useImpersonation();
+  const { startImpersonation } = useImpersonation();
+  const permissions = usePermissions();
 
-  const canImpersonate =
-    currentUser?.role === "admin" &&
-    currentUser?.id !== employee.id &&
-    !isImpersonating &&
-    employee.is_active;
+  const canImpersonate = permissions.canImpersonate(employee);
 
   const canRemove =
     employee.is_active &&
     currentUser?.id !== employee.id &&
-    (currentUser?.role === "admin" ||
-      (currentUser?.role === "supervisor" &&
-        employee.supervisor_id === currentUser?.id));
+    permissions.canManageEmployee(employee);
 
   const handleImpersonate = () => {
     startImpersonation(employee);
@@ -81,10 +77,7 @@ export const EmployeePageClient = ({
     : "Not specified";
 
   const canEdit =
-    currentUser?.id === employee.id ||
-    currentUser?.role === "admin" ||
-    (currentUser?.role === "supervisor" &&
-      employee.supervisor_id === currentUser?.id);
+    currentUser?.id === employee.id || permissions.canManageEmployee(employee);
 
   return (
     <div className="max-w-4xl">

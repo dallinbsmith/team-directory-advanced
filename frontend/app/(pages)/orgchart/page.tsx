@@ -9,16 +9,16 @@ import { OrgChartPageClient } from "./OrgChartPageClient";
 import { OrgTreeNode } from "./types";
 
 export default async function OrgChartPage() {
-  const currentUser = await getCurrentUserServer();
+  const [currentUser, treeResult, drafts, squads, departments] =
+    await Promise.all([
+      getCurrentUserServer(),
+      getOrgTreeServer(),
+      getOrgChartDraftsServer(),
+      getSquadsServer(),
+      getDepartmentsServer(),
+    ]);
   const canEdit =
     currentUser.role === "admin" || currentUser.role === "supervisor";
-
-  const [treeResult, drafts, squads, departments] = await Promise.all([
-    getOrgTreeServer(),
-    getOrgChartDraftsServer(),
-    getSquadsServer(),
-    getDepartmentsServer(),
-  ]);
 
   let orgTrees: OrgTreeNode[];
   if (!treeResult) {

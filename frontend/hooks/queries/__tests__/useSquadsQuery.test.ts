@@ -3,7 +3,7 @@
  */
 import { renderHook, waitFor, act } from "@testing-library/react";
 import { useSquadsQuery } from "../useSquadsQuery";
-import { createWrapper, mockSquad } from "@/lib/test-utils";
+import { createWrapper } from "@/lib/test-utils";
 
 jest.mock("@/lib/api", () => ({
   getSquads: jest.fn(),

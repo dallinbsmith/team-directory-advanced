@@ -34,11 +34,11 @@ export const applyDraftChangesToTree = (
   const nodeMap = new Map<number, OrgTreeNode>();
   const parentMap = new Map<number, OrgTreeNode | null>();
 
-  function buildMaps(node: OrgTreeNode, parent: OrgTreeNode | null) {
+  const buildMaps = (node: OrgTreeNode, parent: OrgTreeNode | null) => {
     nodeMap.set(node.user.id, node);
     parentMap.set(node.user.id, parent);
     node.children.forEach((child) => buildMaps(child, node));
-  }
+  };
 
   clonedTrees.forEach((tree) => buildMaps(tree, null));
 

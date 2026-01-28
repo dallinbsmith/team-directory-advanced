@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { parseAsStringLiteral, parseAsString, useQueryState } from "nuqs";
 import { useCurrentUser } from "@/providers/CurrentUserProvider";
 import { useOrganization } from "@/providers/OrganizationProvider";
+import { usePermissions } from "@/hooks";
 import { SelectionType, TeamsPageClientProps } from "./types";
 import TeamSelector from "./components/TeamSelector";
 import TeamTimeOffWidget from "./components/TeamTimeOffWidget";
@@ -47,8 +48,11 @@ export default function TeamsPageClient({
     ? providerAllUsers
     : initialAllUsers;
 
+  const { isSupervisorOrAdmin: permIsSupervisorOrAdmin } = usePermissions();
   const effectiveIsSupervisorOrAdmin =
-    currentUser?.role === "supervisor" || currentUser?.role === "admin";
+    permIsSupervisorOrAdmin ||
+    currentUser?.role === "supervisor" ||
+    currentUser?.role === "admin";
 
   const [selectionType, setSelectionType] = useQueryState(
     "type",

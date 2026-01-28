@@ -11,22 +11,30 @@ export const getAccessToken = async (): Promise<string> => {
   return result.token;
 };
 
-export const extractErrorMessage = async (
+export const extractErrorDetails = async (
   res: Response,
   fallback: string,
-): Promise<string> => {
+): Promise<{ message: string; code?: string }> => {
   try {
     const text = await res.text();
     try {
       const json = JSON.parse(text);
-      if (json.error) return json.error;
-      if (json.message) return json.message;
-      if (json.detail) return json.detail;
+      const message =
+        json.error || json.message || json.detail || text || fallback;
+      return { message, code: json.code };
     } catch {}
-    return text || fallback;
+    return { message: text || fallback };
   } catch {
-    return fallback;
+    return { message: fallback };
   }
+};
+
+export const extractErrorMessage = async (
+  res: Response,
+  fallback: string,
+): Promise<string> => {
+  const { message } = await extractErrorDetails(res, fallback);
+  return message;
 };
 
 type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";

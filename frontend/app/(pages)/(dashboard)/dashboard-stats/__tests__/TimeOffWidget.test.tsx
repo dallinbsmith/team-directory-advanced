@@ -25,6 +25,11 @@ jest.mock("@/providers/CurrentUserProvider", () => ({
   useCurrentUser: () => mockUseCurrentUser(),
 }));
 
+const mockUsePermissions = jest.fn();
+jest.mock("@/hooks", () => ({
+  usePermissions: () => mockUsePermissions(),
+}));
+
 const mockUseMyTimeOffRequests = jest.fn();
 const mockUseTeamTimeOff = jest.fn();
 const mockUsePendingTimeOffRequests = jest.fn();
@@ -122,6 +127,21 @@ describe("TimeOffWidget", () => {
         last_name: "User",
         role: "employee",
       },
+    });
+
+    mockUsePermissions.mockReturnValue({
+      currentUser: {
+        id: 1,
+        first_name: "Test",
+        last_name: "User",
+        role: "employee",
+      },
+      isAdmin: false,
+      isSupervisor: false,
+      isSupervisorOrAdmin: false,
+      canManageEmployee: () => false,
+      canEditOrDeleteItem: () => false,
+      canImpersonate: () => false,
     });
 
     // Default hook responses
@@ -292,6 +312,21 @@ describe("TimeOffWidget", () => {
         },
       });
 
+      mockUsePermissions.mockReturnValue({
+        currentUser: {
+          id: 1,
+          first_name: "Super",
+          last_name: "Visor",
+          role: "supervisor",
+        },
+        isAdmin: false,
+        isSupervisor: true,
+        isSupervisorOrAdmin: true,
+        canManageEmployee: () => false,
+        canEditOrDeleteItem: () => false,
+        canImpersonate: () => false,
+      });
+
       mockUseTeamTimeOff.mockReturnValue({
         data: [createMockRequest()],
         isLoading: false,
@@ -378,6 +413,21 @@ describe("TimeOffWidget", () => {
           last_name: "User",
           role: "admin",
         },
+      });
+
+      mockUsePermissions.mockReturnValue({
+        currentUser: {
+          id: 1,
+          first_name: "Admin",
+          last_name: "User",
+          role: "admin",
+        },
+        isAdmin: true,
+        isSupervisor: false,
+        isSupervisorOrAdmin: true,
+        canManageEmployee: () => true,
+        canEditOrDeleteItem: () => true,
+        canImpersonate: () => false,
       });
 
       mockUseTeamTimeOff.mockReturnValue({

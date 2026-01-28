@@ -7,9 +7,8 @@ import {
 import { DashboardPageClient } from "./DashboardPageClient";
 
 export default async function DashboardPage() {
-  const currentUser = await getCurrentUserServer();
-
-  const [employees, squads, departments] = await Promise.all([
+  const [currentUser, employees, squads, departments] = await Promise.all([
+    getCurrentUserServer(),
     getEmployeesServer(),
     getSquadsServer(),
     getDepartmentsServer(),

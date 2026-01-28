@@ -2,6 +2,36 @@ import { ErrorPattern } from "./utils/types";
 
 export type { ErrorPattern } from "./utils/types";
 
+const codeToMessage: Record<string, string> = {
+  FORBIDDEN: "You don't have permission to perform this action.",
+  ADMIN_REQUIRED: "This action requires administrator privileges.",
+  NOT_FOUND: "The requested resource was not found.",
+  ALREADY_EXISTS: "This item already exists.",
+  INVALID_INPUT: "The provided input is invalid. Please check and try again.",
+  UNAUTHORIZED: "You are not authorized. Please log in again.",
+  CONFLICT: "This action conflicts with the current state.",
+  RATE_LIMITED: "Too many requests. Please wait and try again.",
+  INTERNAL_ERROR:
+    "An unexpected error occurred. Please try again or contact support.",
+  VALIDATION_ERROR: "Please check your input and try again.",
+  EMAIL_ALREADY_EXISTS: "An account with this email address already exists.",
+  USER_NOT_ACTIVE: "This user account is not active.",
+  DRAFT_NOT_FOUND: "The draft was not found or has been deleted.",
+  SQUAD_ALREADY_EXISTS: "A squad with this name already exists.",
+  DEPARTMENT_ALREADY_EXISTS: "A department with this name already exists.",
+  INVITATION_ALREADY_EXISTS:
+    "An invitation has already been sent to this email address.",
+  INVITATION_EXPIRED: "This invitation has expired.",
+  INVITATION_REVOKED: "This invitation has been revoked.",
+  SUPERVISOR_REQUIRED: "A supervisor must be assigned for this action.",
+  SELF_ACTION_NOT_ALLOWED: "You cannot perform this action on yourself.",
+  AUTH0_ERROR:
+    "Unable to create user account. The email may already be registered.",
+  INVALID_ROLE: "Please select a valid role.",
+  FILE_TOO_LARGE: "The uploaded file is too large.",
+  INVALID_FILE_TYPE: "The uploaded file type is not supported.",
+};
+
 const errorPatterns: ErrorPattern[] = [
   {
     match: ["duplicate key", "users_email_key"],
@@ -67,15 +97,21 @@ const matchError = (
 
 const toMessage = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-export const parseErrorMessage = (error: unknown): string =>
-  matchError(
+export const parseErrorMessage = (error: unknown, code?: string): string => {
+  if (code && codeToMessage[code]) return codeToMessage[code];
+  return matchError(
     toMessage(error),
     errorPatterns,
     "An error occurred. Please try again.",
   );
+};
 
-export const parseSquadErrorMessage = (error: unknown): string =>
-  matchError(
+export const parseSquadErrorMessage = (
+  error: unknown,
+  code?: string,
+): string => {
+  if (code && codeToMessage[code]) return codeToMessage[code];
+  return matchError(
     toMessage(error),
     [
       {
@@ -97,9 +133,14 @@ export const parseSquadErrorMessage = (error: unknown): string =>
     ],
     "Failed to create squad. Please try again.",
   );
+};
 
-export const parseInvitationErrorMessage = (error: unknown): string =>
-  matchError(
+export const parseInvitationErrorMessage = (
+  error: unknown,
+  code?: string,
+): string => {
+  if (code && codeToMessage[code]) return codeToMessage[code];
+  return matchError(
     toMessage(error),
     [
       {
@@ -156,3 +197,4 @@ export const parseInvitationErrorMessage = (error: unknown): string =>
     ],
     "Failed to send invitation. Please try again.",
   );
+};

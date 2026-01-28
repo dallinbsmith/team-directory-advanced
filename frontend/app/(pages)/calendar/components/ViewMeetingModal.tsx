@@ -10,6 +10,7 @@ import {
 } from "../actions";
 import { useOrganization } from "@/providers/OrganizationProvider";
 import { useCurrentUser } from "@/providers/CurrentUserProvider";
+import { usePermissions } from "@/hooks";
 import { BaseModal } from "@/components";
 import {
   Loader2,
@@ -50,6 +51,7 @@ export default function ViewMeetingModal({
 }: ViewMeetingModalProps) {
   const { allUsers } = useOrganization();
   const { currentUser } = useCurrentUser();
+  const { canEditOrDeleteItem } = usePermissions();
 
   const [meeting, setMeeting] = useState<Meeting | null>(null);
   const [loading, setLoading] = useState(true);
@@ -91,10 +93,7 @@ export default function ViewMeetingModal({
     }
   }, [isOpen, meetingId]);
 
-  const canEdit =
-    meeting &&
-    (meeting.created_by_id === currentUser?.id ||
-      currentUser?.role === "admin");
+  const canEdit = meeting && canEditOrDeleteItem(meeting);
 
   const currentUserAttendee = meeting?.attendees?.find(
     (a) => a.user_id === currentUser?.id,

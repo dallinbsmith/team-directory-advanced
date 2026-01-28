@@ -4,7 +4,7 @@ import {
   authPost,
   authPut,
   authDelete,
-  extractErrorMessage,
+  extractErrorDetails,
   success,
   failure,
 } from "./server-actions";
@@ -26,8 +26,8 @@ export const createPostAction = <TRequest, TResponse>(
       const res = await authPost(path, data);
 
       if (!res.ok) {
-        const error = await extractErrorMessage(res, errorMessage);
-        return failure(error);
+        const { message, code } = await extractErrorDetails(res, errorMessage);
+        return failure(message, code);
       }
 
       const result = await res.json();
@@ -50,8 +50,8 @@ export const createPostActionVoid = (
       const res = await authPost(path);
 
       if (!res.ok) {
-        const error = await extractErrorMessage(res, errorMessage);
-        return failure(error);
+        const { message, code } = await extractErrorDetails(res, errorMessage);
+        return failure(message, code);
       }
 
       revalidatePaths(revalidate);
@@ -77,8 +77,8 @@ export const createPutAction = <TRequest, TResponse>(
       const res = await authPut(path, data);
 
       if (!res.ok) {
-        const error = await extractErrorMessage(res, errorMessage);
-        return failure(error);
+        const { message, code } = await extractErrorDetails(res, errorMessage);
+        return failure(message, code);
       }
 
       const result = await res.json();
@@ -102,8 +102,8 @@ export const createDeleteAction = (
       const res = await authDelete(path);
 
       if (!res.ok) {
-        const error = await extractErrorMessage(res, errorMessage);
-        return failure(error);
+        const { message, code } = await extractErrorDetails(res, errorMessage);
+        return failure(message, code);
       }
 
       revalidatePaths(revalidate);
@@ -126,8 +126,8 @@ export const createDeleteByStringAction = (
       const res = await authDelete(path);
 
       if (!res.ok) {
-        const error = await extractErrorMessage(res, errorMessage);
-        return failure(error);
+        const { message, code } = await extractErrorDetails(res, errorMessage);
+        return failure(message, code);
       }
 
       revalidatePaths(revalidate);
@@ -150,8 +150,8 @@ export const createPostWithIdVoidAction = <TRequest>(
       const res = await authPost(path, data);
 
       if (!res.ok) {
-        const error = await extractErrorMessage(res, errorMessage);
-        return failure(error);
+        const { message, code } = await extractErrorDetails(res, errorMessage);
+        return failure(message, code);
       }
 
       revalidatePaths(revalidate);
@@ -177,8 +177,8 @@ export const createPostWithIdAction = <TRequest, TResponse>(
       const res = await authPost(path, data);
 
       if (!res.ok) {
-        const error = await extractErrorMessage(res, errorMessage);
-        return failure(error);
+        const { message, code } = await extractErrorDetails(res, errorMessage);
+        return failure(message, code);
       }
 
       const result = await res.json();
@@ -202,8 +202,8 @@ export const createPostWithIdNoBodyAction = (
       const res = await authPost(path);
 
       if (!res.ok) {
-        const error = await extractErrorMessage(res, errorMessage);
-        return failure(error);
+        const { message, code } = await extractErrorDetails(res, errorMessage);
+        return failure(message, code);
       }
 
       revalidatePaths(revalidate);
@@ -228,8 +228,8 @@ export const createDeleteWithTwoIdsAction = (
       const res = await authDelete(path);
 
       if (!res.ok) {
-        const error = await extractErrorMessage(res, errorMessage);
-        return failure(error);
+        const { message, code } = await extractErrorDetails(res, errorMessage);
+        return failure(message, code);
       }
 
       revalidatePaths(revalidate);

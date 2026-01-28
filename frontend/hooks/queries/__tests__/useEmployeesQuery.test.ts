@@ -189,7 +189,7 @@ describe("useEmployeeQuery", () => {
   });
 
   it("does not fetch when id is invalid", () => {
-    const { result } = renderHook(() => useEmployeeQuery({ id: 0 }), {
+    renderHook(() => useEmployeeQuery({ id: 0 }), {
       wrapper: createWrapper(),
     });
 
@@ -203,7 +203,7 @@ describe("useEmployeeQuery", () => {
       user: null,
     });
 
-    const { result } = renderHook(() => useEmployeeQuery({ id: 1 }), {
+    renderHook(() => useEmployeeQuery({ id: 1 }), {
       wrapper: createWrapper(),
     });
 

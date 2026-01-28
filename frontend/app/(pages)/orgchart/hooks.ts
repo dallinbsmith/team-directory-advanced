@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, useMemo } from "react";
+import React, { useState, useTransition, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getOrgChartDrafts,
@@ -188,37 +188,10 @@ export const useDeleteDepartment = () => {
   });
 };
 
-export const useOrgChartPageState = (
-  initialOrgTrees: OrgTreeNode[],
-  initialDrafts: OrgChartDraft[],
-  initialSquads: Squad[],
-  initialDepartments: string[],
-) => {
-  const { refetchSquads } = useOrganization();
-  const toast = useToast();
-
+const useOrgTreeDisplay = (initialOrgTrees: OrgTreeNode[]) => {
   const [orgTrees, setOrgTrees] = useState<OrgTreeNode[]>(
     initialOrgTrees || [],
   );
-  const [drafts, setDrafts] = useState<OrgChartDraft[]>(initialDrafts || []);
-  const [squads] = useState<Squad[]>(initialSquads || []);
-  const [currentDraft, setCurrentDraft] = useState<OrgChartDraft | null>(null);
-  const [, startTransition] = useTransition();
-  const [actionLoading, setActionLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [activeUser, setActiveUser] = useState<User | null>(null);
-  const [editingEmployee, setEditingEmployee] = useState<User | null>(null);
-  const [availableDepartments, setAvailableDepartments] = useState<string[]>(
-    initialDepartments || [],
-  );
-  const [showManageDepartmentsModal, setShowManageDepartmentsModal] =
-    useState(false);
-  const [showManageSquadsModal, setShowManageSquadsModal] = useState(false);
-  const [confirmAction, setConfirmAction] = useState<{
-    type: "delete" | "publish";
-    id: number;
-  } | null>(null);
-  const [showSidebar, setShowSidebar] = useState(true);
   const [expandedNodes, setExpandedNodes] = useState<Set<number>>(() => {
     const allNodeIds = new Set<number>();
     const collectIds = (node: OrgTreeNode) => {
@@ -229,13 +202,6 @@ export const useOrgChartPageState = (
     return allNodeIds;
   });
 
-  const pendingChanges = new Map<number, DraftChange>();
-  if (currentDraft?.changes) {
-    currentDraft.changes.forEach((change) => {
-      pendingChanges.set(change.user_id, change);
-    });
-  }
-
   const allUsers = useMemo(() => {
     const users: User[] = [];
     const collectUsers = (node: OrgTreeNode) => {
@@ -245,6 +211,32 @@ export const useOrgChartPageState = (
     orgTrees.forEach(collectUsers);
     return users;
   }, [orgTrees]);
+
+  const toggleExpand = (userId: number) => {
+    setExpandedNodes((prev) => {
+      const next = new Set(prev);
+      if (next.has(userId)) next.delete(userId);
+      else next.add(userId);
+      return next;
+    });
+  };
+
+  return { orgTrees, setOrgTrees, allUsers, expandedNodes, toggleExpand };
+};
+
+const useDraftManagement = (
+  initialDrafts: OrgChartDraft[],
+  setOrgTrees: React.Dispatch<React.SetStateAction<OrgTreeNode[]>>,
+) => {
+  const [drafts, setDrafts] = useState<OrgChartDraft[]>(initialDrafts || []);
+  const [currentDraft, setCurrentDraft] = useState<OrgChartDraft | null>(null);
+  const [, startTransition] = useTransition();
+  const [actionLoading, setActionLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [confirmAction, setConfirmAction] = useState<{
+    type: "delete" | "publish";
+    id: number;
+  } | null>(null);
 
   const handleCreateDraft = async (name: string) => {
     setActionLoading(true);
@@ -317,6 +309,52 @@ export const useOrgChartPageState = (
       setActionLoading(false);
     });
   };
+
+  return {
+    drafts,
+    currentDraft,
+    setCurrentDraft,
+    handleCreateDraft,
+    handleSelectDraft,
+    handleDeleteDraft,
+    handlePublish,
+    confirmAction,
+    setConfirmAction,
+    handleConfirmAction,
+    actionLoading,
+    setActionLoading,
+    error,
+    setError,
+  };
+};
+
+const useDraftChanges = ({
+  currentDraft,
+  setCurrentDraft,
+  setActionLoading,
+  setError,
+  availableDepartments,
+  setAvailableDepartments,
+  refetchSquads,
+}: {
+  currentDraft: OrgChartDraft | null;
+  setCurrentDraft: React.Dispatch<React.SetStateAction<OrgChartDraft | null>>;
+  setActionLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  setError: React.Dispatch<React.SetStateAction<string | null>>;
+  availableDepartments: string[];
+  setAvailableDepartments: React.Dispatch<React.SetStateAction<string[]>>;
+  refetchSquads: () => Promise<void>;
+}) => {
+  const toast = useToast();
+  const [, startTransition] = useTransition();
+  const [editingEmployee, setEditingEmployee] = useState<User | null>(null);
+
+  const pendingChanges = new Map<number, DraftChange>();
+  if (currentDraft?.changes) {
+    currentDraft.changes.forEach((change) => {
+      pendingChanges.set(change.user_id, change);
+    });
+  }
 
   const handleMoveEmployee = async (
     userId: number,
@@ -392,14 +430,22 @@ export const useOrgChartPageState = (
     });
   };
 
-  const toggleExpand = (userId: number) => {
-    setExpandedNodes((prev) => {
-      const next = new Set(prev);
-      if (next.has(userId)) next.delete(userId);
-      else next.add(userId);
-      return next;
-    });
+  return {
+    pendingChanges,
+    handleMoveEmployee,
+    handleRemoveChange,
+    handleDepartmentAndSquadChange,
+    editingEmployee,
+    setEditingEmployee,
   };
+};
+
+const useDepartmentsModal = (initialDepartments: string[]) => {
+  const [availableDepartments, setAvailableDepartments] = useState<string[]>(
+    initialDepartments || [],
+  );
+  const [showManageDepartmentsModal, setShowManageDepartmentsModal] =
+    useState(false);
 
   const refreshDepartments = async () => {
     try {
@@ -411,39 +457,83 @@ export const useOrgChartPageState = (
   };
 
   return {
-    orgTrees,
-    drafts,
-    squads,
-    currentDraft,
-    setCurrentDraft,
-    actionLoading,
-    error,
-    activeUser,
-    setActiveUser,
-    editingEmployee,
-    setEditingEmployee,
     availableDepartments,
+    setAvailableDepartments,
     showManageDepartmentsModal,
     setShowManageDepartmentsModal,
-    showManageSquadsModal,
-    setShowManageSquadsModal,
-    confirmAction,
-    setConfirmAction,
+    refreshDepartments,
+  };
+};
+
+const useSquadsModal = (initialSquads: Squad[]) => {
+  const [squads] = useState<Squad[]>(initialSquads || []);
+  const [showManageSquadsModal, setShowManageSquadsModal] = useState(false);
+
+  return { squads, showManageSquadsModal, setShowManageSquadsModal };
+};
+
+export const useOrgChartPageState = (
+  initialOrgTrees: OrgTreeNode[],
+  initialDrafts: OrgChartDraft[],
+  initialSquads: Squad[],
+  initialDepartments: string[],
+) => {
+  const { refetchSquads } = useOrganization();
+
+  const [activeUser, setActiveUser] = useState<User | null>(null);
+  const [showSidebar, setShowSidebar] = useState(true);
+
+  const treeDisplay = useOrgTreeDisplay(initialOrgTrees);
+  const departmentsModal = useDepartmentsModal(initialDepartments);
+  const squadsModal = useSquadsModal(initialSquads);
+
+  const draftMgmt = useDraftManagement(initialDrafts, treeDisplay.setOrgTrees);
+
+  const draftChanges = useDraftChanges({
+    currentDraft: draftMgmt.currentDraft,
+    setCurrentDraft: draftMgmt.setCurrentDraft,
+    setActionLoading: draftMgmt.setActionLoading,
+    setError: draftMgmt.setError,
+    availableDepartments: departmentsModal.availableDepartments,
+    setAvailableDepartments: departmentsModal.setAvailableDepartments,
+    refetchSquads,
+  });
+
+  return {
+    orgTrees: treeDisplay.orgTrees,
+    allUsers: treeDisplay.allUsers,
+    expandedNodes: treeDisplay.expandedNodes,
+    toggleExpand: treeDisplay.toggleExpand,
+    drafts: draftMgmt.drafts,
+    currentDraft: draftMgmt.currentDraft,
+    setCurrentDraft: draftMgmt.setCurrentDraft,
+    actionLoading: draftMgmt.actionLoading,
+    error: draftMgmt.error,
+    confirmAction: draftMgmt.confirmAction,
+    setConfirmAction: draftMgmt.setConfirmAction,
+    handleCreateDraft: draftMgmt.handleCreateDraft,
+    handleSelectDraft: draftMgmt.handleSelectDraft,
+    handleDeleteDraft: draftMgmt.handleDeleteDraft,
+    handlePublish: draftMgmt.handlePublish,
+    handleConfirmAction: draftMgmt.handleConfirmAction,
+    pendingChanges: draftChanges.pendingChanges,
+    handleMoveEmployee: draftChanges.handleMoveEmployee,
+    handleRemoveChange: draftChanges.handleRemoveChange,
+    handleDepartmentAndSquadChange: draftChanges.handleDepartmentAndSquadChange,
+    editingEmployee: draftChanges.editingEmployee,
+    setEditingEmployee: draftChanges.setEditingEmployee,
+    availableDepartments: departmentsModal.availableDepartments,
+    showManageDepartmentsModal: departmentsModal.showManageDepartmentsModal,
+    setShowManageDepartmentsModal:
+      departmentsModal.setShowManageDepartmentsModal,
+    refreshDepartments: departmentsModal.refreshDepartments,
+    squads: squadsModal.squads,
+    showManageSquadsModal: squadsModal.showManageSquadsModal,
+    setShowManageSquadsModal: squadsModal.setShowManageSquadsModal,
+    activeUser,
+    setActiveUser,
     showSidebar,
     setShowSidebar,
-    expandedNodes,
-    pendingChanges,
-    allUsers,
-    handleCreateDraft,
-    handleSelectDraft,
-    handleDeleteDraft,
-    handlePublish,
-    handleConfirmAction,
-    handleMoveEmployee,
-    handleRemoveChange,
-    handleDepartmentAndSquadChange,
-    toggleExpand,
-    refreshDepartments,
     refetchSquads,
   };
 };

@@ -5,6 +5,7 @@ import { Task, UpdateTaskRequest, TaskStatus, AssignmentType } from "../types";
 import { getTask, updateTaskAction, deleteTaskAction } from "../actions";
 import { useOrganization } from "@/providers/OrganizationProvider";
 import { useCurrentUser } from "@/providers/CurrentUserProvider";
+import { usePermissions } from "@/hooks";
 import { BaseModal } from "@/components";
 import {
   Loader2,
@@ -39,7 +40,8 @@ export default function ViewTaskModal({
   onUpdated,
 }: ViewTaskModalProps) {
   const { allUsers, squads, departments } = useOrganization();
-  const { currentUser, effectiveIsSupervisorOrAdmin } = useCurrentUser();
+  const { effectiveIsSupervisorOrAdmin } = useCurrentUser();
+  const { canEditOrDeleteItem } = usePermissions();
 
   const [task, setTask] = useState<Task | null>(null);
   const [loading, setLoading] = useState(true);
@@ -81,9 +83,7 @@ export default function ViewTaskModal({
     }
   }, [isOpen, taskId]);
 
-  const canEdit =
-    task &&
-    (task.created_by_id === currentUser?.id || currentUser?.role === "admin");
+  const canEdit = task && canEditOrDeleteItem(task);
 
   const handleClose = () => {
     setIsEditing(false);

@@ -59,10 +59,10 @@ export default function EditEmployeeModal({
 
   const isLoading = updateEmployeeMutation.isPending;
 
-  const isAdmin = currentUser.role === "admin";
-  const isSupervisor = currentUser.role === "supervisor";
   const isEditingSelf = currentUser.id === employee.id;
-  const canManage = isAdmin || isSupervisor;
+  const isAdmin = currentUser.role === "admin";
+  const canManage =
+    currentUser.role === "admin" || currentUser.role === "supervisor";
 
   useEffect(() => {
     if (isOpen) {

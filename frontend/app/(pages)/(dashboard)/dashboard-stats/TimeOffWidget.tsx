@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Calendar, Clock, Plane, Check, X } from "lucide-react";
 import { useCurrentUser } from "@/providers/CurrentUserProvider";
+import { usePermissions } from "@/hooks";
 import {
   useMyTimeOffRequests,
   useTeamTimeOff,
@@ -24,8 +25,7 @@ export default function TimeOffWidget({
   onViewTimeOff,
 }: TimeOffWidgetProps) {
   const { currentUser } = useCurrentUser();
-  const isSupervisorOrAdmin =
-    currentUser?.role === "supervisor" || currentUser?.role === "admin";
+  const { isSupervisorOrAdmin } = usePermissions();
 
   const [activeTab, setActiveTab] = useState<TabType>("upcoming");
   const [page, setPage] = useState(1);

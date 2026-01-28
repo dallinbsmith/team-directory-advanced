@@ -3,6 +3,7 @@
 import { useState, useCallback, Suspense, lazy } from "react";
 import { useCurrentUser } from "@/providers/CurrentUserProvider";
 import { useOrganization } from "@/providers/OrganizationProvider";
+import { usePermissions } from "@/hooks";
 import EmployeeList from "../orgchart/components/EmployeeList";
 import CreateTaskModal from "../calendar/components/CreateTaskModal";
 import CreateMeetingModal from "../calendar/components/CreateMeetingModal";
@@ -51,6 +52,7 @@ export const DashboardPageClient = ({
     refetchEmployees,
   } = useOrganization();
 
+  const { isSupervisorOrAdmin } = usePermissions();
   const user = currentUser ?? initialCurrentUser;
   const employees = providerEmployees?.length
     ? providerEmployees
@@ -59,7 +61,10 @@ export const DashboardPageClient = ({
   const departments = providerDepts?.length
     ? providerDepts
     : initialDepartments;
-  const canManage = user?.role === "supervisor" || user?.role === "admin";
+  const canManage =
+    isSupervisorOrAdmin ||
+    user?.role === "supervisor" ||
+    user?.role === "admin";
 
   const [modal, setModal] = useState<ModalState>({ type: null });
   const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);

@@ -1,4 +1,5 @@
 export { useEmployeeList } from "./useEmployeeList";
+export { usePermissions } from "./usePermissions";
 
 export { useAsyncOperation, useAsyncLoading } from "./useAsyncOperation";
 export type {
