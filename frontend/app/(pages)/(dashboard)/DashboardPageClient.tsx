@@ -52,7 +52,7 @@ export const DashboardPageClient = ({
     refetchEmployees,
   } = useOrganization();
 
-  const { isSupervisorOrAdmin } = usePermissions();
+  const { isAdmin, isSupervisorOrAdmin } = usePermissions();
   const user = currentUser ?? initialCurrentUser;
   const employees = providerEmployees?.length
     ? providerEmployees
@@ -61,10 +61,7 @@ export const DashboardPageClient = ({
   const departments = providerDepts?.length
     ? providerDepts
     : initialDepartments;
-  const canManage =
-    isSupervisorOrAdmin ||
-    user?.role === "supervisor" ||
-    user?.role === "admin";
+  const canManage = isSupervisorOrAdmin;
 
   const [modal, setModal] = useState<ModalState>({ type: null });
   const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
@@ -102,18 +99,16 @@ export const DashboardPageClient = ({
     );
   }
 
-  const dashboardTitle =
-    user?.role === "admin"
-      ? "Admin Dashboard"
-      : canManage
-        ? "Team Dashboard"
-        : "My Dashboard";
-  const dashboardSubtitle =
-    user?.role === "admin"
-      ? "Manage all users and settings"
-      : canManage
-        ? "Manage and view your team members"
-        : "View your profile and information";
+  const dashboardTitle = isAdmin
+    ? "Admin Dashboard"
+    : canManage
+      ? "Team Dashboard"
+      : "My Dashboard";
+  const dashboardSubtitle = isAdmin
+    ? "Manage all users and settings"
+    : canManage
+      ? "Manage and view your team members"
+      : "View your profile and information";
 
   return (
     <>

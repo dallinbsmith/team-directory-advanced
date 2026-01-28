@@ -31,7 +31,7 @@ export default function TeamsPageClient({
   initialAllUsers = [],
 }: TeamsPageClientProps = {}) {
   const router = useRouter();
-  const { currentUser: providerUser, loading: userLoading } = useCurrentUser();
+  const { loading: userLoading } = useCurrentUser();
   const {
     squads: providerSquads,
     departments: providerDepartments,
@@ -39,7 +39,6 @@ export default function TeamsPageClient({
     loading: orgLoading,
   } = useOrganization();
 
-  const currentUser = providerUser ?? initialCurrentUser;
   const squads = providerSquads?.length ? providerSquads : initialSquads;
   const departments = providerDepartments?.length
     ? providerDepartments
@@ -48,11 +47,8 @@ export default function TeamsPageClient({
     ? providerAllUsers
     : initialAllUsers;
 
-  const { isSupervisorOrAdmin: permIsSupervisorOrAdmin } = usePermissions();
-  const effectiveIsSupervisorOrAdmin =
-    permIsSupervisorOrAdmin ||
-    currentUser?.role === "supervisor" ||
-    currentUser?.role === "admin";
+  const { isSupervisorOrAdmin: effectiveIsSupervisorOrAdmin } =
+    usePermissions();
 
   const [selectionType, setSelectionType] = useQueryState(
     "type",

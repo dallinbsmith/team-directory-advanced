@@ -17,6 +17,7 @@ import {
   getDepartmentBgColor,
   getDepartmentBorderColor,
 } from "@/lib/department-colors";
+import { cn, cardBase, pillSupervisor } from "@/lib/styles";
 
 interface EmployeeListProps {
   employees: User[];
@@ -49,14 +50,14 @@ export default function EmployeeList({
   } = useEmployeeList(employees);
 
   const allDepartmentsWithEmployees = useMemo(() => {
-    const grouped: Record<string, User[]> = {};
-    sortedEmployees.forEach((employee) => {
-      const dept = employee.department || "Unassigned";
-      if (!grouped[dept]) {
-        grouped[dept] = [];
-      }
-      grouped[dept].push(employee);
-    });
+    const grouped = sortedEmployees.reduce<Record<string, User[]>>(
+      (acc, employee) => {
+        const dept = employee.department || "Unassigned";
+        (acc[dept] ??= []).push(employee);
+        return acc;
+      },
+      {},
+    );
     const sortedKeys = Object.keys(grouped).sort((a, b) => {
       if (a === "Unassigned") return 1;
       if (b === "Unassigned") return -1;
@@ -90,6 +91,12 @@ export default function EmployeeList({
       onRemove: () =>
         setSquadFilters(state.squadFilters.filter((s) => s !== squad)),
     })),
+  ];
+
+  const viewModes = [
+    { mode: "grid" as const, icon: LayoutGrid, label: "Grid" },
+    { mode: "list" as const, icon: List, label: "List" },
+    { mode: "department" as const, icon: Building2, label: "Department" },
   ];
 
   if (isLoading) {
@@ -134,7 +141,11 @@ export default function EmployeeList({
             placeholder="Search employees..."
             value={state.searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-sm border border-theme-border focus:ring-1 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all rounded-full bg-theme-elevated text-theme-text placeholder-theme-text-muted"
+            className={cn(
+              "w-full pl-9 pr-4 py-2 text-sm rounded-full",
+              "border border-theme-border bg-theme-elevated text-theme-text placeholder-theme-text-muted",
+              "focus:ring-1 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all",
+            )}
           />
           {state.searchQuery && (
             <button
@@ -162,39 +173,22 @@ export default function EmployeeList({
             onClearAll={clearFilters}
           />
           <div className="flex border border-theme-border rounded-full overflow-hidden bg-theme-elevated">
-            <button
-              onClick={() => setViewMode("grid")}
-              className={`p-2 transition-colors ${
-                state.viewMode === "grid"
-                  ? "bg-primary-500 text-white"
-                  : "text-theme-text-muted hover:bg-theme-surface"
-              }`}
-              title="Grid"
-            >
-              <LayoutGrid className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setViewMode("list")}
-              className={`p-2 border-l border-theme-border transition-colors ${
-                state.viewMode === "list"
-                  ? "bg-primary-500 text-white"
-                  : "text-theme-text-muted hover:bg-theme-surface"
-              }`}
-              title="List"
-            >
-              <List className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setViewMode("department")}
-              className={`p-2 border-l border-theme-border transition-colors ${
-                state.viewMode === "department"
-                  ? "bg-primary-500 text-white"
-                  : "text-theme-text-muted hover:bg-theme-surface"
-              }`}
-              title="Department"
-            >
-              <Building2 className="w-4 h-4" />
-            </button>
+            {viewModes.map(({ mode, icon: Icon, label }) => (
+              <button
+                key={mode}
+                onClick={() => setViewMode(mode)}
+                className={cn(
+                  "p-2 transition-colors",
+                  mode !== "grid" && "border-l border-theme-border",
+                  state.viewMode === mode
+                    ? "bg-primary-500 text-white"
+                    : "text-theme-text-muted hover:bg-theme-surface",
+                )}
+                title={label}
+              >
+                <Icon className="w-4 h-4" />
+              </button>
+            ))}
           </div>
         </div>
       </div>
@@ -202,18 +196,28 @@ export default function EmployeeList({
       {activeFilters.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {activeFilters.map((filter, index) => {
-            const isDepartmentFilter = filter.type === "Department";
-            const chipClass = isDepartmentFilter
-              ? `inline-flex items-center gap-1.5 px-3 py-1 text-sm ${getDepartmentBgColor(filter.value)}/20 ${getDepartmentTextColor(filter.value)} border ${getDepartmentBorderColor(filter.value)}/30 rounded-full`
-              : "inline-flex items-center gap-1.5 px-3 py-1 text-sm bg-accent-500/20 text-accent-300 border border-accent-500/30 rounded-full";
-            const buttonClass = isDepartmentFilter
-              ? `p-0.5 hover:${getDepartmentBgColor(filter.value)}/30 rounded-full transition-colors`
-              : "p-0.5 hover:bg-accent-500/30 rounded-full transition-colors";
+            const isDept = filter.type === "Department";
 
             return (
-              <span key={index} className={chipClass}>
+              <span
+                key={index}
+                className={cn(
+                  "inline-flex items-center gap-1.5 px-3 py-1 text-sm border rounded-full",
+                  isDept
+                    ? `${getDepartmentBgColor(filter.value)}/20 ${getDepartmentTextColor(filter.value)} ${getDepartmentBorderColor(filter.value)}/30`
+                    : "bg-accent-500/20 text-accent-300 border-accent-500/30",
+                )}
+              >
                 {filter.value}
-                <button onClick={filter.onRemove} className={buttonClass}>
+                <button
+                  onClick={filter.onRemove}
+                  className={cn(
+                    "p-0.5 rounded-full transition-colors",
+                    isDept
+                      ? `hover:${getDepartmentBgColor(filter.value)}/30`
+                      : "hover:bg-accent-500/30",
+                  )}
+                >
                   <X className="w-3 h-3" />
                 </button>
               </span>
@@ -276,8 +280,7 @@ export default function EmployeeList({
               ))}
             </div>
           ) : state.viewMode === "department" && currentDepartment ? (
-            /* Department View - One department per page */
-            <div className="bg-theme-surface border border-theme-border rounded-lg overflow-hidden">
+            <div className={cn(cardBase, "rounded-lg overflow-hidden")}>
               <GroupedSection
                 title={currentDepartment.department}
                 count={currentDepartment.employees.length}
@@ -300,9 +303,7 @@ export default function EmployeeList({
                             {employee.first_name} {employee.last_name}
                           </span>
                           {employee.role === "supervisor" && (
-                            <span className="px-2 py-0.5 text-xs font-medium bg-purple-900/30 text-purple-300 border border-purple-500/30 rounded-full">
-                              Supervisor
-                            </span>
+                            <span className={pillSupervisor}>Supervisor</span>
                           )}
                         </div>
                         <div className="flex items-center gap-3 mt-1 text-sm text-theme-text-muted">
