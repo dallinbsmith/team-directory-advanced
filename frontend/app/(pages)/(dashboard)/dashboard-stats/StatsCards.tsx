@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { Users, UsersRound, CheckSquare, CalendarDays } from "lucide-react";
 import { getMyJiraTasks } from "@/features/jira/actions";
 import { getCalendarEvents } from "@/app/(pages)/calendar/actions";
-import { JIRA_LIMITS, ANIMATION } from "@/lib/constants";
+import { JIRA_LIMITS, ANIMATION, UI, TIME } from "@/lib/constants";
 import { StatsCardsProps } from "./types";
 
 const getWeekBounds = () => {
@@ -32,14 +32,14 @@ export default function StatsCards({
   const [upcomingEvents, setUpcomingEvents] = useState(0);
 
   useEffect(() => {
-    const timer = setTimeout(() => setAnimate(true), 100);
+    const timer = setTimeout(() => setAnimate(true), UI.STAGGER_DELAY);
     return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
     const { start, end } = getWeekBounds();
     const now = new Date();
-    const in30Days = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+    const in30Days = new Date(now.getTime() + TIME.MS_PER_30_DAYS);
 
     Promise.all([
       getMyJiraTasks(JIRA_LIMITS.TASKS_DEFAULT),

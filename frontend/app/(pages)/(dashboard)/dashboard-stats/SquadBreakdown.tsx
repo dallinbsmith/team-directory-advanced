@@ -6,7 +6,7 @@ import { UsersRound } from "lucide-react";
 import { User } from "@/lib/types/user";
 import Pagination from "@/components/ui/Pagination";
 import { getDepartmentBgColor } from "@/lib/department-colors";
-import { PAGINATION } from "@/lib/constants";
+import { PAGINATION, UI } from "@/lib/constants";
 import { SquadBreakdownProps, SquadStat } from "./types";
 import { useCurrentUser } from "@/providers/CurrentUserProvider";
 
@@ -59,7 +59,7 @@ export default function SquadBreakdown({
   const canAccessTeams = effectiveIsSupervisorOrAdmin;
 
   useEffect(() => {
-    const timer = setTimeout(() => setAnimate(true), 100);
+    const timer = setTimeout(() => setAnimate(true), UI.STAGGER_DELAY);
     return () => clearTimeout(timer);
   }, []);
 

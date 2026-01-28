@@ -5,6 +5,7 @@ import Link from "next/link";
 import { format } from "date-fns";
 import { Palmtree, RefreshCw, Calendar, User as UserIcon } from "lucide-react";
 import { ErrorAlert } from "@/components";
+import { DISPLAY_LIMITS } from "@/lib/constants";
 import {
   User,
   TimeOffRequest,
@@ -115,12 +116,15 @@ export default function TeamTimeOffWidget({
                 Upcoming ({upcoming.length})
               </div>
               <div className="divide-y divide-theme-border">
-                {upcoming.slice(0, 5).map((request) => (
-                  <TimeOffItem key={request.id} request={request} />
-                ))}
-                {upcoming.length > 5 && (
+                {upcoming
+                  .slice(0, DISPLAY_LIMITS.TEAM_TIME_OFF_UPCOMING)
+                  .map((request) => (
+                    <TimeOffItem key={request.id} request={request} />
+                  ))}
+                {upcoming.length > DISPLAY_LIMITS.TEAM_TIME_OFF_UPCOMING && (
                   <div className="px-4 py-2 text-sm text-theme-text-muted text-center bg-theme-elevated">
-                    +{upcoming.length - 5} more
+                    +{upcoming.length - DISPLAY_LIMITS.TEAM_TIME_OFF_UPCOMING}{" "}
+                    more
                   </div>
                 )}
               </div>

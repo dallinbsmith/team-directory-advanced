@@ -1,6 +1,7 @@
 import { User, Squad } from "./user";
 import { TimeOffRequest } from "./time-off";
 import { TeamTask } from "./jira";
+import { TIME } from "@/lib/constants";
 
 export type SelectionType = "squad" | "department";
 
@@ -68,7 +69,7 @@ export const categorizeTask = (task: TeamTask): TaskCategory => {
   const dueDateNormalized = new Date(dueDate);
   dueDateNormalized.setHours(0, 0, 0, 0);
   const diffTime = dueDateNormalized.getTime() - today.getTime();
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  const diffDays = Math.ceil(diffTime / TIME.MS_PER_DAY);
 
   if (diffDays < 0) {
     return "overdue";

@@ -6,6 +6,7 @@ import Avatar from "@/components/ui/Avatar";
 import { SortField, SortOrder } from "@/hooks/useEmployeeList";
 import { ChevronUp, ChevronDown, Shield } from "lucide-react";
 import { getDepartmentBgColor } from "@/lib/department-colors";
+import { DISPLAY_LIMITS } from "@/lib/constants";
 import {
   badgeRounded,
   cardBase,
@@ -72,14 +73,16 @@ const EmployeeTableRow = memo(function EmployeeTableRow({
       <td className="px-4 py-3 text-theme-text-muted hidden xl:table-cell">
         {(employee.squads?.length ?? 0) > 0 ? (
           <div className="flex flex-wrap gap-1">
-            {(employee.squads ?? []).slice(0, 2).map((s) => (
-              <span key={s.id} className={badgeRounded}>
-                {s.name}
-              </span>
-            ))}
-            {(employee.squads?.length ?? 0) > 2 && (
+            {(employee.squads ?? [])
+              .slice(0, DISPLAY_LIMITS.TABLE_SQUADS)
+              .map((s) => (
+                <span key={s.id} className={badgeRounded}>
+                  {s.name}
+                </span>
+              ))}
+            {(employee.squads?.length ?? 0) > DISPLAY_LIMITS.TABLE_SQUADS && (
               <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium text-theme-text-muted">
-                +{(employee.squads?.length ?? 0) - 2}
+                +{(employee.squads?.length ?? 0) - DISPLAY_LIMITS.TABLE_SQUADS}
               </span>
             )}
           </div>

@@ -2,6 +2,7 @@
 
 import { useState, useRef, useCallback } from "react";
 import { Camera, Upload, X, Loader2, Check } from "lucide-react";
+import { UPLOAD, TIMEOUTS } from "@/lib/constants";
 
 type AvatarUploadProps = {
   currentAvatarUrl?: string;
@@ -33,7 +34,7 @@ export default function AvatarUpload({
         return;
       }
 
-      if (file.size > 5 * 1024 * 1024) {
+      if (file.size > UPLOAD.MAX_AVATAR_SIZE) {
         setError("Image must be less than 5MB");
         return;
       }
@@ -47,7 +48,7 @@ export default function AvatarUpload({
         try {
           await onUpload(dataUrl);
           setSuccess(true);
-          setTimeout(() => setSuccess(false), 3000);
+          setTimeout(() => setSuccess(false), TIMEOUTS.AVATAR_SUCCESS);
         } catch {
           setError("Failed to upload image. Please try again.");
           setPreviewUrl(null);

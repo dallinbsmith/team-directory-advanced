@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
+import { TIMEOUTS } from "@/lib/constants";
 import {
   disconnectJira,
   getJiraOAuthAuthorizeURL,
@@ -130,7 +131,10 @@ export const SettingsPageClient = ({
 
   useEffect(() => {
     if (updateMappingOp.success) {
-      const timer = setTimeout(() => updateMappingOp.clearSuccess(), 2000);
+      const timer = setTimeout(
+        () => updateMappingOp.clearSuccess(),
+        TIMEOUTS.SUCCESS_FEEDBACK,
+      );
       return () => clearTimeout(timer);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only re-run when success changes

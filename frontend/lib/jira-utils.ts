@@ -5,6 +5,7 @@ import {
   DueDateDisplayProps,
   TaskStatusBadgeProps,
 } from "./utils/types";
+import { TIME } from "@/lib/constants";
 
 export type {
   DueDateInfo,
@@ -47,7 +48,7 @@ export const getDueDateDiffDays = (dateString: string): number => {
   const date = new Date(dateString);
   const now = new Date();
   const diffTime = date.getTime() - now.getTime();
-  return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  return Math.ceil(diffTime / TIME.MS_PER_DAY);
 };
 
 export const getDueDateInfo = (dateString: string): DueDateInfo => {

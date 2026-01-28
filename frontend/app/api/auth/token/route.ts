@@ -1,6 +1,7 @@
 import { auth0 } from "@/lib/auth-wrapper";
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { TOKEN } from "@/lib/constants";
 
 const CSRF_COOKIE_NAME = "csrf_token";
 
@@ -39,7 +40,7 @@ export const GET = async (request: NextRequest) => {
 
     const expiresIn = result.expiresAt
       ? Math.floor((result.expiresAt * 1000 - Date.now()) / 1000)
-      : 3600;
+      : TOKEN.DEFAULT_EXPIRY_SECONDS;
 
     return NextResponse.json({
       accessToken: result.token,

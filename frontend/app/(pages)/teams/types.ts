@@ -1,6 +1,7 @@
 import { User, Squad } from "@/lib/types/user";
 import { TimeOffRequest } from "@/app/(pages)/time-off/types";
 import { TeamTask } from "@/features/jira/utils/types";
+import { TIME } from "@/lib/constants";
 
 export type TeamsPageClientProps = {
   initialCurrentUser?: User;
@@ -75,7 +76,7 @@ export const categorizeTask = (task: TeamTask): TaskCategory => {
   const dueDateNormalized = new Date(dueDate);
   dueDateNormalized.setHours(0, 0, 0, 0);
   const diffTime = dueDateNormalized.getTime() - today.getTime();
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  const diffDays = Math.ceil(diffTime / TIME.MS_PER_DAY);
 
   if (diffDays < 0) {
     return "overdue";

@@ -286,7 +286,7 @@ export default function ViewTimeOffModal({
                 <span
                   className={`px-2 py-0.5 text-xs font-medium rounded-full text-white ${STATUS_COLORS[timeOff.status]}`}
                 >
-                  {TIME_OFF_STATUS_LABELS[timeOff.status]}
+                  {TIME_OFF_STATUS_LABELS[timeOff.status] || timeOff.status}
                 </span>
               </div>
               {timeOff.user && (

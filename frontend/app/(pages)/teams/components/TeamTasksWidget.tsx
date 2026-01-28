@@ -17,6 +17,7 @@ import { User, TeamTask, SelectionType, TaskCategory } from "@/lib/types";
 import { useTeamTasks } from "../hooks";
 import Avatar from "@/components/ui/Avatar";
 import { ErrorAlert } from "@/components";
+import { DISPLAY_LIMITS } from "@/lib/constants";
 import TimeOffIndicator from "@/app/(pages)/time-off/components/TimeOffIndicator";
 import { TaskStatusBadge, DueDateDisplay } from "@/lib/jira-utils";
 
@@ -195,13 +196,13 @@ export default function TeamTasksWidget({
         </div>
       ) : viewMode === "grid" ? (
         <div className="flex-1 p-4 grid gap-3 sm:grid-cols-2 overflow-auto max-h-72">
-          {activeTasks.slice(0, 6).map((task) => (
+          {activeTasks.slice(0, DISPLAY_LIMITS.TEAM_TASKS_GRID).map((task) => (
             <TaskGridCard key={task.id} task={task} />
           ))}
         </div>
       ) : (
         <div className="flex-1 divide-y divide-theme-border overflow-auto max-h-72">
-          {activeTasks.slice(0, 8).map((task) => (
+          {activeTasks.slice(0, DISPLAY_LIMITS.TEAM_TASKS_LIST).map((task) => (
             <TaskListItem key={task.id} task={task} />
           ))}
         </div>

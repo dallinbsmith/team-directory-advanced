@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query-keys";
-import { STALE_TIMES } from "@/lib/constants";
+import { STALE_TIMES, DISPLAY_LIMITS } from "@/lib/constants";
 import Link from "next/link";
 import { ResponseStatus, CalendarWidgetProps } from "../types";
 import { getCalendarEvents, respondToMeeting } from "../actions";
@@ -78,7 +78,7 @@ export default function CalendarWidget({
       const sorted = (calendarEvents || []).sort(
         (a, b) => new Date(a.start).getTime() - new Date(b.start).getTime(),
       );
-      return sorted.slice(0, 5);
+      return sorted.slice(0, DISPLAY_LIMITS.CALENDAR_WIDGET_EVENTS);
     },
     staleTime: STALE_TIMES.SHORT,
   });

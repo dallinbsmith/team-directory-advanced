@@ -79,7 +79,7 @@ const TimeOffRequestCard = memo(function TimeOffRequestCard({
             <span
               className={`px-2 py-0.5 text-xs rounded-full ${colors.bg} ${colors.text} border ${colors.border}`}
             >
-              {TIME_OFF_STATUS_LABELS[request.status]}
+              {TIME_OFF_STATUS_LABELS[request.status] || request.status}
             </span>
           </div>
 

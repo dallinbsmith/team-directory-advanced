@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { TIMEOUTS } from "@/lib/constants";
 import { useAuth } from "@/hooks/useAuth";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -107,7 +108,7 @@ export const InvitePageClient = () => {
       });
       setStep("success");
       queryClient.clear();
-      setTimeout(() => router.push("/"), 2000);
+      setTimeout(() => router.push("/"), TIMEOUTS.REDIRECT_DELAY);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Failed to accept invitation");
       setStep("authenticated");

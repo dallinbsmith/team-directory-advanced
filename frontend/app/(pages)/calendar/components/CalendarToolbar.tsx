@@ -13,6 +13,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { CalendarToolbarProps } from "../types";
+import { TIME } from "@/lib/constants";
 
 export type { CalendarToolbarProps } from "../types";
 
@@ -48,7 +49,7 @@ export default function CalendarToolbar({
     onNavigate(
       view === "month"
         ? subMonths(date, 1)
-        : new Date(date.getTime() - 7 * 24 * 60 * 60 * 1000),
+        : new Date(date.getTime() - TIME.MS_PER_WEEK),
     );
   };
 
@@ -56,7 +57,7 @@ export default function CalendarToolbar({
     onNavigate(
       view === "month"
         ? addMonths(date, 1)
-        : new Date(date.getTime() + 7 * 24 * 60 * 60 * 1000),
+        : new Date(date.getTime() + TIME.MS_PER_WEEK),
     );
   };
 

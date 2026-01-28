@@ -27,7 +27,7 @@ export const TimeOffWidgetSkeleton = () => {
         ))}
       </div>
 
-      <div className="flex items-center justify-between px-4 py-3 border-t border-theme-border bg-theme-elevated mt-auto">
+      <div className="flex items-center justify-between px-4 py-2 border-t border-theme-border bg-theme-elevated mt-auto">
         <div className="h-3 w-24 bg-theme-muted rounded" />
       </div>
     </div>

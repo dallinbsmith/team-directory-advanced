@@ -491,7 +491,7 @@ export default function TimeOffWidget({
         )}
       </div>
 
-      <div className="flex items-center justify-between px-4 py-3 border-t border-theme-border bg-theme-elevated mt-auto">
+      <div className="flex items-center justify-between px-4 py-2 border-t border-theme-border bg-theme-elevated mt-auto">
         <Link
           href="/time-off"
           className="text-xs text-primary-400 hover:text-primary-300 transition-colors"
