@@ -1,5 +1,5 @@
 import { User, Squad } from "@/lib/types/user";
-import { TimeOffRequest } from "@/app/(pages)/time-off/types";
+import { TimeOffRequest } from "@/features/time-off";
 import { TeamTask } from "@/features/jira/utils/types";
 import { TIME } from "@/lib/constants";
 

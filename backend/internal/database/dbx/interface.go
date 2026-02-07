@@ -4,7 +4,7 @@ import (
 	"context"
 )
 
-// DB is the primary database interface that abstracts both PostgreSQL and SQLite.
+// DB is the primary database interface for PostgreSQL.
 // All repositories should depend on this interface, not concrete implementations.
 type DB interface {
 	Query(ctx context.Context, sql string, args ...any) (Rows, error)
@@ -44,7 +44,7 @@ type Tx interface {
 }
 
 // ErrNoRows is returned when a query expects a row but finds none.
-// Both PostgreSQL and SQLite adapters convert their native "no rows" errors to this.
+// The PostgreSQL adapter converts the native "no rows" error to this.
 var ErrNoRows = &noRowsError{}
 
 type noRowsError struct{}

@@ -1,5 +1,5 @@
 import { User } from "./user";
-import { TimeOffImpact } from "./time-off";
+import { TimeOffImpact } from "@/features/time-off";
 
 export type JiraSettings = {
   oauth_enabled: boolean;

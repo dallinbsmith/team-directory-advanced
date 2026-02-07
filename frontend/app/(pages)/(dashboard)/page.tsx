@@ -4,7 +4,7 @@ import {
   getSquadsServer,
   getDepartmentsServer,
 } from "@/lib/server-api";
-import { DashboardPageClient } from "./DashboardPageClient";
+import { DashboardPageClient } from "@/features/dashboard";
 
 export default async function DashboardPage() {
   const [currentUser, employees, squads, departments] = await Promise.all([

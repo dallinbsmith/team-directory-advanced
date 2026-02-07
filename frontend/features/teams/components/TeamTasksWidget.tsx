@@ -18,7 +18,7 @@ import { useTeamTasks } from "../hooks";
 import Avatar from "@/components/ui/Avatar";
 import { ErrorAlert } from "@/components";
 import { DISPLAY_LIMITS } from "@/lib/constants";
-import TimeOffIndicator from "@/app/(pages)/time-off/components/TimeOffIndicator";
+import { TimeOffIndicator } from "@/features/time-off";
 import { TaskStatusBadge, DueDateDisplay } from "@/lib/jira-utils";
 
 interface TeamTasksWidgetProps {

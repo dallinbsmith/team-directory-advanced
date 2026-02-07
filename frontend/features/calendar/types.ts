@@ -1,7 +1,7 @@
 import { RefObject } from "react";
 import { User } from "@/lib/types/user";
 import { JiraIssue } from "@/features/jira/utils/types";
-import { TimeOffRequest } from "@/app/(pages)/time-off/types";
+import { TimeOffRequest } from "@/features/time-off";
 
 export type TaskStatus = "pending" | "in_progress" | "completed" | "cancelled";
 export type AssignmentType = "user" | "squad" | "department";

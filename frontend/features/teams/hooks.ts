@@ -14,7 +14,7 @@ import {
   filterMembersByTeam,
   categorizeTasks,
 } from "@/lib/types";
-import { getTeamTimeOff } from "@/app/(pages)/time-off/actions";
+import { getTeamTimeOff } from "@/features/time-off";
 import { getTeamJiraTasks } from "@/features/jira/actions";
 import { STALE_TIMES, JIRA_LIMITS } from "@/lib/constants";
 

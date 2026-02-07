@@ -5,8 +5,7 @@ import {
   getSquadsServer,
   getDepartmentsServer,
 } from "@/lib/server-api";
-import { OrgChartPageClient } from "./OrgChartPageClient";
-import { OrgTreeNode } from "./types";
+import { OrgChartPageClient, OrgTreeNode } from "@/features/orgchart";
 
 export default async function OrgChartPage() {
   const [currentUser, treeResult, drafts, squads, departments] =

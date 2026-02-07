@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { getUserByIdServer, getCurrentUserServer } from "@/lib/server-api";
-import { EmployeePageClient } from "./EmployeePageClient";
+import { EmployeePageClient } from "@/features/employee";
 
 type EmployeePageProps = {
   params: Promise<{ id: string }>;

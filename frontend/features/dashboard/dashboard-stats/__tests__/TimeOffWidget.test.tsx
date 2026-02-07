@@ -36,7 +36,7 @@ const mockUsePendingTimeOffRequests = jest.fn();
 const mockUseReviewTimeOffRequest = jest.fn();
 const mockUseCancelTimeOffRequest = jest.fn();
 
-jest.mock("@/app/(pages)/time-off/hooks", () => ({
+jest.mock("@/features/time-off", () => ({
   useMyTimeOffRequests: (status?: string) => mockUseMyTimeOffRequests(status),
   useTeamTimeOff: () => mockUseTeamTimeOff(),
   usePendingTimeOffRequests: () => mockUsePendingTimeOffRequests(),

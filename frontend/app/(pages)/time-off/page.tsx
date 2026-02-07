@@ -3,7 +3,7 @@ import {
   getMyTimeOffRequestsServer,
   getPendingTimeOffRequestsServer,
 } from "@/lib/server-api";
-import { TimeOffPageClient } from "./TimeOffPageClient";
+import { TimeOffPageClient } from "@/features/time-off";
 
 export default async function TimeOffPage() {
   const currentUser = await getCurrentUserServer();

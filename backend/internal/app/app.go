@@ -35,8 +35,8 @@ import (
 type App struct {
 	Config *config.Config
 	Logger *logger.Logger
-	DB     *pgxpool.Pool // PostgreSQL pool (nil in local dev mode)
-	db     dbx.DB        // Database interface (works with both PostgreSQL and SQLite)
+	DB     *pgxpool.Pool // PostgreSQL connection pool
+	db     dbx.DB        // Database interface
 	Router chi.Router
 	Server *http.Server
 
@@ -65,14 +65,12 @@ type App struct {
 	calendarBFFService *services.CalendarBFFService
 	emailService       *services.EmailService
 	jiraOAuthService   *jira.OAuthService
-	jiraFactory        *jira.ClientFactory
 	oauthStateStore    oauth.StateStore
 	authzService       *services.AuthorizationService
 
 	// Auth
-	authMiddleware      *middleware.AuthMiddleware
-	localAuthMiddleware *middleware.LocalAuthMiddleware
-	auth0Client         *auth0.ManagementClient
+	authMiddleware *middleware.AuthMiddleware
+	auth0Client    *auth0.ManagementClient
 
 	// GraphQL
 	graphServer *handler.Server
@@ -119,37 +117,6 @@ func New(cfg *config.Config, log *logger.Logger) (*App, error) {
 }
 
 func (a *App) initDatabase() error {
-	if a.Config.IsLocalDev() {
-		return a.initSQLiteDatabase()
-	}
-	return a.initPostgresDatabase()
-}
-
-func (a *App) initSQLiteDatabase() error {
-	a.Logger.Info("Using SQLite database for local development", "path", a.Config.SQLitePath)
-
-	// Create initial connection for migrations
-	sqliteDB, err := dbx.NewSQLiteDB(a.Config.SQLitePath)
-	if err != nil {
-		return fmt.Errorf("failed to create SQLite database: %w", err)
-	}
-
-	if err := database.RunSQLiteMigrations(sqliteDB.DB()); err != nil {
-		return fmt.Errorf("failed to run SQLite migrations: %w", err)
-	}
-
-	// Reconnect after migrations (golang-migrate closes the db connection)
-	sqliteDB, err = dbx.NewSQLiteDB(a.Config.SQLitePath)
-	if err != nil {
-		return fmt.Errorf("failed to reconnect to SQLite after migrations: %w", err)
-	}
-
-	a.db = sqliteDB
-	a.Logger.Info("SQLite database initialized successfully")
-	return nil
-}
-
-func (a *App) initPostgresDatabase() error {
 	// Run migrations first (before creating the connection pool)
 	if err := database.RunMigrations(a.Config.DatabaseURL); err != nil {
 		return fmt.Errorf("failed to run migrations: %w", err)
@@ -227,14 +194,6 @@ func (a *App) initServices() error {
 		a.Logger.Info("Jira OAuth not configured - using legacy API token auth only")
 	}
 
-	// Initialize Jira client factory for local dev mode
-	if a.Config.IsLocalDev() {
-		if sqliteDB, ok := a.db.(*dbx.SQLiteDB); ok {
-			a.jiraFactory = jira.NewClientFactory(true, sqliteDB.DB())
-			a.Logger.Info("Mock Jira client factory initialized for local development")
-		}
-	}
-
 	// Initialize Resend email service (optional)
 	if a.Config.IsResendEnabled() {
 		a.emailService = services.NewEmailService(a.Config)
@@ -273,12 +232,6 @@ func (a *App) initServices() error {
 }
 
 func (a *App) initAuth() error {
-	if a.Config.IsLocalDevAuth() {
-		a.localAuthMiddleware = middleware.NewLocalAuthMiddleware(a.userRepo)
-		a.Logger.Info("Local auth middleware enabled - bypassing Auth0 authentication")
-		return nil
-	}
-
 	authMiddleware, err := middleware.NewAuthMiddleware(a.Config.Auth0Domain, a.Config.Auth0Audience, a.userRepo, a.Config.JWKSCacheTTLMinutes)
 	if err != nil {
 		return err
@@ -296,11 +249,8 @@ func (a *App) initAuth() error {
 	return nil
 }
 
-// getAuthMiddleware returns the appropriate auth middleware based on config
+// getAuthMiddleware returns the auth middleware
 func (a *App) getAuthMiddleware() func(http.Handler) http.Handler {
-	if a.localAuthMiddleware != nil {
-		return a.localAuthMiddleware.Authenticate
-	}
 	return a.authMiddleware.Authenticate
 }
 
@@ -308,7 +258,7 @@ func (a *App) initHandlers() error {
 	a.handlers = handlers.New(a.userRepo, a.squadRepo, a.departmentRepo)
 	a.avatarHandlers = handlers.NewAvatarHandlersWithConfig(a.userRepo, a.avatarService, a.Config.AvatarMaxSizeMB)
 	a.invitationHandlers = handlers.NewInvitationHandlers(a.invitationRepo, a.userRepo, a.emailService)
-	a.jiraHandlers = handlers.NewJiraHandlersWithConfig(a.userRepo, a.orgJiraRepo, a.timeOffRepo, a.jiraOAuthService, a.oauthStateStore, a.Config.FrontendURL, a.Config.JiraMaxUsersPagination, 0, a.Logger, a.jiraFactory)
+	a.jiraHandlers = handlers.NewJiraHandlersWithConfig(a.userRepo, a.orgJiraRepo, a.timeOffRepo, a.jiraOAuthService, a.oauthStateStore, a.Config.FrontendURL, a.Config.JiraMaxUsersPagination, 0, a.Logger)
 	a.orgChartHandlers = handlers.NewOrgChartHandlers(a.orgChartRepo, a.userRepo)
 	a.timeOffHandlers = handlers.NewTimeOffHandlers(a.timeOffRepo, a.userRepo)
 	a.calendarHandlers = handlers.NewCalendarHandlersWithUserRepo(a.calendarBFFService, a.taskRepo, a.meetingRepo, a.userRepo)
@@ -331,24 +281,17 @@ func (a *App) initRouter() {
 	// - Stricter limits for sensitive endpoints (invitations, user creation, etc.)
 	// - Skip paths for health checks and metrics
 	// - Metrics callback for monitoring rate limit violations
-	// - Relaxed limits in local dev mode for better DX
 	rateLimiterCfg := middleware.RateLimiterConfig{
 		MaxVisitors:            a.Config.RateLimiterMaxVisitors,
 		CleanupIntervalMinutes: a.Config.RateLimiterCleanupIntervalMinutes,
 		VisitorTimeoutMinutes:  a.Config.RateLimiterVisitorTimeoutMinutes,
 	}
 
-	// Use relaxed rate limits in local dev mode
-	var endpointLimits []middleware.EndpointRateLimit
-	if !a.Config.IsLocalDev() {
-		endpointLimits = middleware.SensitiveEndpointLimits
-	}
-
 	rateLimiter := middleware.NewEndpointRateLimiter(
 		rate.Limit(a.Config.RateLimitRPS),
 		a.Config.RateLimitBurst,
 		rateLimiterCfg,
-		endpointLimits,
+		middleware.SensitiveEndpointLimits,
 		middleware.WithSkipPaths([]string{"/health", "/ready", "/live", "/metrics"}),
 		middleware.WithRateLimitedCallback(a.metrics.RecordRateLimited),
 	)
@@ -746,18 +689,15 @@ func (a *App) checkDatabase(ctx context.Context) HealthCheck {
 		}
 	}
 
-	// Get pool statistics (PostgreSQL only)
-	details := map[string]any{}
-	if a.DB != nil {
-		stats := a.DB.Stat()
-		details["total_conns"] = stats.TotalConns()
-		details["acquired_conns"] = stats.AcquiredConns()
-		details["idle_conns"] = stats.IdleConns()
-		details["max_conns"] = stats.MaxConns()
-		details["empty_acquire"] = stats.EmptyAcquireCount()
-		details["canceled_acquire"] = stats.CanceledAcquireCount()
-	} else {
-		details["database_type"] = "sqlite"
+	// Get pool statistics
+	stats := a.DB.Stat()
+	details := map[string]any{
+		"total_conns":      stats.TotalConns(),
+		"acquired_conns":   stats.AcquiredConns(),
+		"idle_conns":       stats.IdleConns(),
+		"max_conns":        stats.MaxConns(),
+		"empty_acquire":    stats.EmptyAcquireCount(),
+		"canceled_acquire": stats.CanceledAcquireCount(),
 	}
 
 	return HealthCheck{

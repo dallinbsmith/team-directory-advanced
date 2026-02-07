@@ -1,12 +1,10 @@
 package jira
 
 import (
-	"database/sql"
-
 	"github.com/smith-dallin/manager-dashboard/internal/models"
 )
 
-// JiraClient is the interface that both real and mock clients implement
+// JiraClient is the interface for Jira API clients
 type JiraClient interface {
 	TestConnection() error
 	GetMyIssues(maxResults int) ([]models.JiraIssue, error)
@@ -18,36 +16,19 @@ type JiraClient interface {
 }
 
 // ClientFactory creates Jira clients based on configuration
-type ClientFactory struct {
-	localDev bool
-	db       *sql.DB
-}
+type ClientFactory struct{}
 
 // NewClientFactory creates a new client factory
-func NewClientFactory(localDev bool, db *sql.DB) *ClientFactory {
-	return &ClientFactory{
-		localDev: localDev,
-		db:       db,
-	}
+func NewClientFactory() *ClientFactory {
+	return &ClientFactory{}
 }
 
 // CreateFromUser creates a Jira client from user credentials
 func (f *ClientFactory) CreateFromUser(user *models.User) (JiraClient, error) {
-	if f.localDev && f.db != nil {
-		return NewMockClient(f.db), nil
-	}
 	return NewClientFromUser(user)
 }
 
 // CreateFromOrgSettings creates a Jira client from organization settings
 func (f *ClientFactory) CreateFromOrgSettings(settings *models.OrgJiraSettings) JiraClient {
-	if f.localDev && f.db != nil {
-		return NewMockClient(f.db)
-	}
 	return NewOAuthClient(settings.OAuthAccessToken, settings.CloudID, settings.SiteURL)
-}
-
-// CreateMock creates a mock client (for testing or local dev)
-func (f *ClientFactory) CreateMock() JiraClient {
-	return NewMockClient(f.db)
 }

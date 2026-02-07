@@ -6,7 +6,6 @@ package testing
 
 import (
 	"context"
-	"fmt"
 	"os"
 	"testing"
 	"time"
@@ -17,13 +16,12 @@ import (
 
 // TestDB wraps a database connection for testing
 type TestDB struct {
-	DB       dbx.DB
-	Cleanup  func()
-	IsSQLite bool
+	DB      dbx.DB
+	Cleanup func()
 }
 
 // SetupTestDB creates a test database connection.
-// It uses DATABASE_URL environment variable if set, otherwise falls back to SQLite.
+// It requires TEST_DATABASE_URL or DATABASE_URL environment variable to be set.
 //
 // Usage in tests:
 //
@@ -40,76 +38,47 @@ func SetupTestDB(t *testing.T) *TestDB {
 		dbURL = os.Getenv("DATABASE_URL")
 	}
 
-	if dbURL != "" {
-		return setupPostgresTestDB(t, dbURL)
+	if dbURL == "" {
+		t.Fatal("TEST_DATABASE_URL or DATABASE_URL environment variable is required for integration tests")
 	}
 
-	return setupSQLiteTestDB(t)
+	return setupPostgresTestDB(t, dbURL)
 }
 
 // setupPostgresTestDB connects to a PostgreSQL database for testing
 func setupPostgresTestDB(t *testing.T, dbURL string) *TestDB {
 	t.Helper()
 
-	cfg := &dbx.PoolConfig{
+	cfg := &database.PoolConfig{
 		MaxConns:        5,
 		MinConns:        1,
 		MaxConnLifetime: time.Minute * 5,
 		MaxConnIdleTime: time.Minute,
 	}
 
-	db, err := dbx.NewPostgresDB(context.Background(), dbURL, cfg, nil)
+	pool, err := database.Connect(dbURL, cfg)
 	if err != nil {
 		t.Fatalf("Failed to connect to test database: %v", err)
 	}
 
 	// Run migrations
 	if err := database.RunMigrations(dbURL); err != nil {
-		db.Close()
+		pool.Close()
 		t.Fatalf("Failed to run migrations: %v", err)
 	}
 
+	db := dbx.NewPostgresDB(pool)
+
 	return &TestDB{
-		DB:       db,
-		IsSQLite: false,
+		DB: db,
 		Cleanup: func() {
-			// Clean up test data but don't drop tables
 			cleanupTestData(context.Background(), db)
-			db.Close()
+			pool.Close()
 		},
 	}
 }
 
-// setupSQLiteTestDB creates an in-memory SQLite database for testing
-func setupSQLiteTestDB(t *testing.T) *TestDB {
-	t.Helper()
-
-	// Use unique file for each test to avoid conflicts
-	dbPath := fmt.Sprintf("/tmp/test_%d_%s.db", time.Now().UnixNano(), t.Name())
-
-	db, err := dbx.NewSQLiteDB(dbPath)
-	if err != nil {
-		t.Fatalf("Failed to create SQLite test database: %v", err)
-	}
-
-	// Run SQLite migrations
-	if err := database.RunSQLiteMigrations(db.DB()); err != nil {
-		db.Close()
-		os.Remove(dbPath)
-		t.Fatalf("Failed to run SQLite migrations: %v", err)
-	}
-
-	return &TestDB{
-		DB:       db,
-		IsSQLite: true,
-		Cleanup: func() {
-			db.Close()
-			os.Remove(dbPath)
-		},
-	}
-}
-
-// cleanupTestData removes all test data from tables (for PostgreSQL)
+// cleanupTestData removes all test data from tables
 func cleanupTestData(ctx context.Context, db dbx.DB) {
 	tables := []string{
 		"meeting_attendees",
@@ -122,7 +91,6 @@ func cleanupTestData(ctx context.Context, db dbx.DB) {
 		"squads",
 		"departments",
 		"org_jira_settings",
-		"mock_jira_issues",
 	}
 
 	for _, table := range tables {
@@ -134,17 +102,9 @@ func cleanupTestData(ctx context.Context, db dbx.DB) {
 func SeedTestUser(ctx context.Context, db dbx.DB, email, firstName, lastName, role string) (int64, error) {
 	query := `
 		INSERT INTO users (auth0_id, email, first_name, last_name, role, title, department, is_active, created_at, updated_at)
-		VALUES ($1, $2, $3, $4, $5, 'Test Title', 'Engineering', true, datetime('now'), datetime('now'))
+		VALUES ($1, $2, $3, $4, $5, 'Test Title', 'Engineering', true, NOW(), NOW())
 		RETURNING id
 	`
-	// For PostgreSQL, use NOW() instead of datetime('now')
-	if !isSQLite(db) {
-		query = `
-			INSERT INTO users (auth0_id, email, first_name, last_name, role, title, department, is_active, created_at, updated_at)
-			VALUES ($1, $2, $3, $4, $5, 'Test Title', 'Engineering', true, NOW(), NOW())
-			RETURNING id
-		`
-	}
 
 	var id int64
 	err := db.QueryRow(ctx, query, "auth0|"+email, email, firstName, lastName, role).Scan(&id)
@@ -164,13 +124,6 @@ func SeedTestSquad(ctx context.Context, db dbx.DB, name string) (int64, error) {
 	var id int64
 	err := db.QueryRow(ctx, query, name).Scan(&id)
 	return id, err
-}
-
-// isSQLite checks if the database is SQLite (simple heuristic)
-func isSQLite(db dbx.DB) bool {
-	// Try a SQLite-specific query
-	_, err := db.Exec(context.Background(), "SELECT sqlite_version()")
-	return err == nil
 }
 
 // AssertNoError fails the test if err is not nil

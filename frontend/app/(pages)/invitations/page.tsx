@@ -5,7 +5,7 @@ import {
   getSquadsServer,
   getDepartmentsServer,
 } from "@/lib/server-api";
-import { InvitationsPageClient } from "./InvitationsPageClient";
+import { InvitationsPageClient } from "@/features/invitations";
 
 export default async function InvitationsPage() {
   const currentUser = await getCurrentUserServer();

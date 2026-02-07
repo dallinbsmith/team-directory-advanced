@@ -7,11 +7,11 @@ import {
   useTeamTasks,
   useTeamMembers,
 } from "../hooks";
-import * as timeOffActions from "@/app/(pages)/time-off/actions";
+import * as timeOffActions from "@/features/time-off";
 import * as jiraActions from "@/features/jira/actions";
 import * as authHook from "@/hooks/useAuth";
 
-jest.mock("@/app/(pages)/time-off/actions");
+jest.mock("@/features/time-off");
 jest.mock("@/features/jira/actions");
 jest.mock("@/hooks/useAuth");
 

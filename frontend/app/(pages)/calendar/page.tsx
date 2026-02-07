@@ -3,7 +3,7 @@ import {
   getCurrentUserServer,
   getCalendarEventsServer,
 } from "@/lib/server-api";
-import { CalendarPageClient } from "./CalendarPageClient";
+import { CalendarPageClient } from "@/features/calendar";
 
 export default async function CalendarPage() {
   const currentUser = await getCurrentUserServer();

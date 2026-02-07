@@ -4,7 +4,7 @@ import {
   getJiraUsersServer,
   getAllUsersServer,
 } from "@/lib/server-api";
-import { SettingsPageClient } from "./SettingsPageClient";
+import { SettingsPageClient } from "@/features/settings";
 
 export default async function SettingsPage() {
   const [currentUser, jiraSettings] = await Promise.all([

@@ -4,7 +4,7 @@ import {
   getDepartmentsServer,
   getAllUsersServer,
 } from "@/lib/server-api";
-import TeamsPageClient from "./TeamsPageClient";
+import { TeamsPageClient } from "@/features/teams";
 
 export default async function TeamsPage() {
   const currentUser = await getCurrentUserServer();

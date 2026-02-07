@@ -11,7 +11,7 @@ import {
   usePendingTimeOffRequests,
   useReviewTimeOffRequest,
   useCancelTimeOffRequest,
-} from "@/app/(pages)/time-off/hooks";
+} from "@/features/time-off";
 import { TimeOffRequest, TIME_OFF_TYPE_LABELS } from "@/lib/types";
 import Avatar from "@/components/ui/Avatar";
 import Pagination from "@/components/ui/Pagination";

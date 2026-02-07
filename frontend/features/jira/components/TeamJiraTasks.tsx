@@ -9,7 +9,7 @@ import { useCurrentUser } from "@/providers/CurrentUserProvider";
 import Avatar from "@/components/ui/Avatar";
 import { getStatusColor, DueDateDisplay } from "@/lib/jira-utils";
 import { JIRA_LIMITS } from "@/lib/constants";
-import TimeOffIndicator from "@/app/(pages)/time-off/components/TimeOffIndicator";
+import { TimeOffIndicator } from "@/features/time-off";
 import {
   FilterDropdown,
   FilterSection,

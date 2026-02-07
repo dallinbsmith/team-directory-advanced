@@ -9,7 +9,7 @@ import {
   validateInvitation,
   acceptInvitation,
   ValidateInvitationResponse,
-} from "@/app/(pages)/invitations/actions";
+} from "@/features/invitations";
 import { InviteStep } from "./types";
 import {
   LoadingStep,

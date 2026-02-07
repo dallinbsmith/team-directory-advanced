@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Users, UsersRound, CheckSquare, CalendarDays } from "lucide-react";
 import { getMyJiraTasks } from "@/features/jira/actions";
-import { getCalendarEvents } from "@/app/(pages)/calendar/actions";
+import { getCalendarEvents } from "@/features/calendar";
 import { JIRA_LIMITS, ANIMATION, UI, TIME } from "@/lib/constants";
 import { StatsCardsProps } from "./types";
 
